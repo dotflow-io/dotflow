@@ -125,6 +125,15 @@ When opening a PR, fill out the provided template:
 - [ ] No new warnings introduced
 - [ ] Documentation updated (if applicable)
 
+## Releases
+
+Releases are cut by [Action Platform](https://cloud.actionplatform.io), never by hand:
+
+- Promote `develop` to `master` with a pull request.
+- Release from `master`. The platform computes the version from the Conventional Commits, updates `LAST_VERSION`, `pyproject.toml`, `dotflow/__init__.py` and `CHANGELOG.md`, tags and publishes the GitHub release.
+- The published release runs the tests and code quality checks, then publishes to PyPI.
+- A release from any other branch is a pre-release (`X.Y.Z-rc.N`) and goes to TestPyPI.
+
 ## Code Quality
 
 ### Linting & Formatting
