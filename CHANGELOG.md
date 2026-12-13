@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.5 — 2026-12-13
+
+### CI
+- **deploy:** publish to PyPI through the platform scopes (#326)
+- **release:** publish the releases cut by the platform (#323)
+
 ## v1.0.4 — 2026-12-13
 
 ### Bug Fixes
