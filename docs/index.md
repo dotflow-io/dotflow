@@ -34,18 +34,21 @@ We use GitHub issues for tracking bugs and feature requests and have limited ban
 
 ## Commit Style
 
-| Icon | Type      | Description                                |
-|------|-----------|--------------------------------------------|
-| ⚙️   | FEATURE   | New feature                                |
-| 📝   | PEP8      | Formatting fixes following PEP8            |
-| 📌   | ISSUE     | Reference to issue                         |
-| 🪲   | BUG       | Bug fix                                    |
-| 📘   | DOCS      | Documentation changes                      |
-| 📦   | PyPI      | PyPI releases                              |
-| ❤️️   | TEST      | Automated tests                            |
-| ⬆️   | CI/CD     | Changes in continuous integration/delivery |
-| ⚠️   | SECURITY  | Security improvements                      |
+Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope)!: description`. The scope is optional and `!` marks a breaking change.
 
+| Type       | Description                                  |
+|------------|----------------------------------------------|
+| `feat`     | New feature                                  |
+| `fix`      | Bug fix                                      |
+| `docs`     | Documentation changes                        |
+| `style`    | Formatting only, no change in behavior       |
+| `refactor` | Code change that neither fixes nor adds      |
+| `perf`     | Performance improvement                      |
+| `test`     | Automated tests                              |
+| `build`    | Build system, packaging or dependencies      |
+| `ci`       | Continuous integration and delivery          |
+| `chore`    | Maintenance that fits no other type          |
+| `revert`   | Revert of an earlier commit                  |
 
 ## License
 
