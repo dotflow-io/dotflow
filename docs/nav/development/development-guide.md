@@ -11,7 +11,7 @@ We use GitHub issues for tracking bugs and feature requests and have limited ban
 
 ## Git Workflow
 
-This project follows a **Git Flow** branching model. All development happens on the `develop` branch — never commit directly to `master`.
+This project follows a **Git Flow** branching model. Work starts from the `develop` branch — never commit directly to `master` or `develop`.
 
 ```mermaid
 ---
@@ -26,18 +26,18 @@ gitGraph
     commit id: "start dev"
     branch feature/173
     checkout feature/173
-    commit id: "FEATURE-#173"
-    commit id: "PEP8-#173"
+    commit id: "feat: deployer"
+    commit id: "style: format"
     checkout develop
     merge feature/173 id: "PR #183"
-    branch bug/143
-    checkout bug/143
-    commit id: "BUG-#143"
+    branch bugfix/143
+    checkout bugfix/143
+    commit id: "fix: retry"
     checkout develop
-    merge bug/143 id: "PR #159"
+    merge bugfix/143 id: "PR #159"
     branch docs/95
     checkout docs/95
-    commit id: "DOCS-#95"
+    commit id: "docs: readme"
     checkout develop
     merge docs/95 id: "PR develop"
     checkout master
@@ -46,14 +46,17 @@ gitGraph
 
 ### Branch Naming
 
-All branches must be created **from `develop`** and follow the pattern:
+Branches follow `<kind>/<code>[-slug]`, where `code` is the issue number:
 
-| Type | Pattern | Example | When to use |
-|------|---------|---------|-------------|
-| Feature | `feature/<ISSUE-NUMBER>` | `feature/173` | New functionality |
-| Bug Fix | `bug/<ISSUE-NUMBER>` | `bug/143` | Fixing a reported bug |
-| Documentation | `docs/<ISSUE-NUMBER>` | `docs/95` | Documentation-only changes |
-| Release | `release/<VERSION>` | `release/1.0.0` | Preparing a new release |
+| Kind | Example | Created from | Merged into |
+|------|---------|--------------|-------------|
+| `feature` | `feature/173` | `develop` | `develop` |
+| `bugfix` | `bugfix/143` | `develop` | `develop` |
+| `docs` | `docs/95` | `develop` | `develop` |
+| `chore`, `refactor`, `test`, `ci`, `perf` | `refactor/201-storage` | `develop` | `develop` |
+| `release` | `release/1.0.0` | `develop` | `master` and `develop` |
+| `hotfix` | `hotfix/316` | `master` | `master` and `develop` |
+| `support` | `support/0.15` | `master` | not merged |
 
 ### Creating a Branch
 
@@ -65,42 +68,46 @@ git checkout -b feature/123
 
 ## Commit Style
 
-Every commit must follow the format:
+Every commit follows [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
 
 ```
-<emoji> <TYPE>-#<ISSUE-NUMBER>: <Description>
+type(scope)!: description
 ```
 
-| Icon | Type      | Description                                |
-|------|-----------|--------------------------------------------|
-| ⚙️   | FEATURE   | New feature                                |
-| 📝   | PEP8      | Formatting fixes following PEP8            |
-| 📌   | ISSUE     | Reference to issue                         |
-| 🪲   | BUG       | Bug fix                                    |
-| 📘   | DOCS      | Documentation changes                      |
-| 📦   | PyPI      | PyPI releases                              |
-| ❤️️   | TEST      | Automated tests                            |
-| ⬆️   | CI/CD     | Changes in continuous integration/delivery |
-| ⚠️   | SECURITY  | Security improvements                      |
+The scope is optional and `!` marks a breaking change. Git hooks (`action-platform install`) and CI enforce the format.
+
+| Type       | Description                                  |
+|------------|----------------------------------------------|
+| `feat`     | New feature                                  |
+| `fix`      | Bug fix                                      |
+| `docs`     | Documentation changes                        |
+| `style`    | Formatting only, no change in behavior       |
+| `refactor` | Code change that neither fixes nor adds      |
+| `perf`     | Performance improvement                      |
+| `test`     | Automated tests                              |
+| `build`    | Build system, packaging or dependencies      |
+| `ci`       | Continuous integration and delivery          |
+| `chore`    | Maintenance that fits no other type          |
+| `revert`   | Revert of an earlier commit                  |
 
 ### Examples
 
 ```
-⚙️ FEATURE-#173: Add GitHub Actions deployer with PyGithub SDK
-🪲 BUG-#143: Fix retry=0 causing zero execution attempts
-📘 DOCS-#173: Add documentation section and references to README
-📝 PEP8-#173: Apply ruff format to CLI commands
-❤️ TEST-#173: Add tests for all Lambda variant deployers
-📌 ISSUE-#173: Resolve merge conflict with develop
-📦 PyPI: Update version to 0.15.0.dev2
+feat(deploy): add GitHub Actions deployer with PyGithub SDK
+fix(retry): run the task once when retry=0
+docs: add documentation section and references to README
+style(cli): apply ruff format to the commands
+test(deploy): cover every Lambda variant deployer
+build(deps): restrict tox dev dependency to Python >= 3.11
+feat(storage)!: require a TTL on every stored context
 ```
 
 ## Pull Requests
 
 ### Target Branch
 
-- Feature/bug/docs branches → open PR against **`develop`**
-- Release branches → open PR against **`master`**
+- `feature`, `bugfix`, `docs`, `chore`, `refactor`, `test`, `ci` and `perf` branches → open PR against **`develop`**
+- `release` and `hotfix` branches → open PR against **`master`**, then bring the change back to `develop`
 
 ### PR Guidelines
 
@@ -176,7 +183,7 @@ poetry shell
 ## Summary
 
 1. **Branch from `develop`** using the naming convention
-2. **Commit** with emoji + type + issue number
+2. **Commit** with Conventional Commits
 3. **Open a PR** against `develop` (or `master` for releases)
 4. **Pass all checks** — linting, tests, and self-review
 5. Wait for code review and approval before merging
