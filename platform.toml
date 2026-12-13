@@ -11,3 +11,13 @@ repo = "dotflow-io/dotflow"
 [release]
 strategy = "semver"
 changelog = "conventional"
+
+[deploy]
+
+[[deploy.targets]]
+name = "pypi"
+kind = "pypi"
+run_by = "github_actions"
+workflow = "python-publish-pypi.yml"
+package = "dotflow"
+stages = ["pypi", "testpypi"]
