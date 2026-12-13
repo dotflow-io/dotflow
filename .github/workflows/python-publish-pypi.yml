@@ -58,7 +58,7 @@ jobs:
       - name: 💾 Commit and push
         uses: ./.github/actions/commit-push
         with:
-          message: "📦 PyPI: Update version to ${{ steps.extract_version.outputs.version }}"
+          message: "chore(release): ${{ steps.extract_version.outputs.version }}"
           files: "LAST_VERSION pyproject.toml dotflow/__init__.py"
           branch: ${{ steps.get_branch.outputs.branch }}
 
