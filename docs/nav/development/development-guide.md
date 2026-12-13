@@ -131,8 +131,13 @@ Releases are cut by [Action Platform](https://cloud.actionplatform.io), never by
 
 - Promote `develop` to `master` with a pull request.
 - Release from `master`. The platform computes the version from the Conventional Commits, updates `LAST_VERSION`, `pyproject.toml`, `dotflow/__init__.py` and `CHANGELOG.md`, tags and publishes the GitHub release.
-- The published release runs the tests and code quality checks, then publishes to PyPI.
-- A release from any other branch is a pre-release (`X.Y.Z-rc.N`) and goes to TestPyPI.
+- A release from any other branch is a pre-release (`X.Y.Z-rc.N`).
+- Deploy the release to a scope on the platform. It runs the publish workflow on the tag, which checks and publishes the package.
+
+| Scope | Takes | Publishes to |
+|---|---|---|
+| `pypi` | stable releases | PyPI |
+| `testpypi` | pre-releases and stable releases | TestPyPI |
 
 ## Code Quality
 
