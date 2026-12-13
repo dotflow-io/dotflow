@@ -1,10 +1,21 @@
 name: 📦 Package PyPI
 
-# The platform release bumps the version files and the changelog, tags and
-# publishes the GitHub release. This workflow only checks and publishes it.
+# Deploys are started by Action Platform: it runs this workflow on the release
+# tag with the version and the registry of the chosen scope.
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release to publish, such as 1.2.3
+        required: true
+        type: string
+      registry:
+        description: Destination registry
+        required: true
+        type: choice
+        options:
+          - pypi
+          - testpypi
 
 permissions:
   contents: read
@@ -22,7 +33,7 @@ jobs:
     secrets: inherit
 
   deploy:
-    name: Deploy to ${{ github.event.release.prerelease && 'TestPyPI' || 'PyPI' }}
+    name: Deploy to ${{ inputs.registry }}
     needs: [test, code-quality]
     runs-on: ubuntu-latest
 
@@ -33,7 +44,7 @@ jobs:
       - name: 🔍 Verify version
         uses: ./.github/actions/verify-version
         with:
-          expected: ${{ github.event.release.tag_name }}
+          expected: ${{ inputs.version }}
 
       - name: 📦 Build Package
         uses: ./.github/actions/build-package
@@ -41,7 +52,7 @@ jobs:
           python-version: "3.10"
 
       - name: 📦 Publish Package to TestPyPI
-        if: github.event.release.prerelease == true
+        if: inputs.registry == 'testpypi'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
@@ -49,5 +60,5 @@ jobs:
           verbose: true
 
       - name: 📦 Publish Package to PyPI
-        if: github.event.release.prerelease == false
+        if: inputs.registry == 'pypi'
         uses: pypa/gh-action-pypi-publish@release/v1
