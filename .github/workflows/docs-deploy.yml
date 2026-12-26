@@ -1,0 +1,55 @@
+name: 📘 Deploy docs
+
+# Deploys are started by Action Platform: it runs this workflow on the release
+# tag with the version of the chosen scope.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release to publish, such as 1.2.3
+        required: true
+        type: string
+      registry:
+        description: Unused, sent by the platform
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: 🔍 Verify version
+        uses: ./.github/actions/verify-version
+        with:
+          expected: ${{ inputs.version }}
+
+      - name: 📦 Setup Poetry
+        uses: ./.github/actions/setup-poetry
+        with:
+          python-version: "3.11"
+          install-deps: docs
+
+      - name: 📘 Publish
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          poetry run mkdocs gh-deploy --message "docs: publish v${VERSION} ({sha})"
