@@ -93,3 +93,22 @@ def resolve(key: str, env_var: str) -> str | None:
         return env_value
 
     return load_cloud_config().get(key) or None
+
+
+def resolve_token(base_url: str | None) -> str | None:
+    """Token from the environment, or the saved one for its own host only."""
+    env_value = os.environ.get("SERVER_USER_TOKEN")
+
+    if env_value:
+        return env_value
+
+    saved = load_cloud_config()
+    saved_url = saved.get("base_url")
+
+    if not base_url or not saved_url:
+        return None
+
+    if base_url.rstrip("/") != saved_url.rstrip("/"):
+        return None
+
+    return saved.get("token") or None

@@ -9,8 +9,9 @@ from requests import patch, post
 from requests.exceptions import RequestException
 
 from dotflow.abc.server import Server
-from dotflow.core.config_file import resolve
+from dotflow.core.config_file import resolve, resolve_token
 from dotflow.logging import logger
+from dotflow.utils.url import is_secure_url
 
 
 def managed(method):
@@ -36,7 +37,14 @@ class ServerDefault(Server):
 
     def __init__(self) -> None:
         base_url = resolve(key="base_url", env_var="SERVER_BASE_URL")
-        user_token = resolve(key="token", env_var="SERVER_USER_TOKEN")
+        user_token = resolve_token(base_url)
+
+        if base_url and user_token and not is_secure_url(base_url):
+            logger.warning(
+                "Managed mode disabled: SERVER_BASE_URL must use https."
+            )
+            user_token = None
+
         self._managed = bool(base_url and user_token)
 
         self._base_url = base_url.rstrip("/") if base_url else None
