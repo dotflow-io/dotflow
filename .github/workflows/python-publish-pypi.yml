@@ -1,7 +1,5 @@
 name: 📦 Package PyPI
 
-# Deploys are started by Action Platform: it runs this workflow on the release
-# tag with the version and the registry of the chosen scope.
 on:
   workflow_dispatch:
     inputs:
