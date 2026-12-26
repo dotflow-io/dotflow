@@ -19,27 +19,27 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   test:
     name: Run Tests
     uses: ./.github/workflows/test.yml
-    secrets: inherit
 
   code-quality:
     name: Code Quality Checks
     uses: ./.github/workflows/code-quality.yml
-    secrets: inherit
 
   deploy:
     name: Deploy to ${{ inputs.registry }}
     needs: [test, code-quality]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: 🔍 Verify version
         uses: ./.github/actions/verify-version
@@ -53,7 +53,7 @@ jobs:
 
       - name: 📦 Publish Package to TestPyPI
         if: inputs.registry == 'testpypi'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true
@@ -61,4 +61,4 @@ jobs:
 
       - name: 📦 Publish Package to PyPI
         if: inputs.registry == 'pypi'
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1

@@ -12,9 +12,10 @@ runs:
   steps:
     - name: 🔍 Verify version
       shell: bash
+      env:
+        INPUT_EXPECTED: ${{ inputs.expected }}
       run: |
-        EXPECTED="${{ inputs.expected }}"
-        EXPECTED="${EXPECTED#v}"
+        EXPECTED="${INPUT_EXPECTED#v}"
         if [ -z "$EXPECTED" ]; then
           EXPECTED=$(grep -m1 '^__version__ = ' dotflow/__init__.py | sed 's/^__version__ = "\(.*\)"/\1/')
         fi
