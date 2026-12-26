@@ -47,7 +47,10 @@ class ECR(Registry):
         with contextlib.suppress(
             self._ecr.exceptions.RepositoryAlreadyExistsException
         ):
-            self._ecr.create_repository(repositoryName=name)
+            self._ecr.create_repository(
+                repositoryName=name,
+                imageScanningConfiguration={"scanOnPush": True},
+            )
 
     def login(self):
         """Authenticate Docker with ECR."""
