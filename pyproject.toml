@@ -61,8 +61,8 @@ deploy-gcp = ["google-cloud-run", "google-cloud-build", "google-cloud-artifact-r
 deploy-alibaba = ["alibabacloud-fc-open20210406", "alibabacloud-tea-openapi"]
 deploy-github = ["PyGithub", "GitPython"]
 scheduler = ["croniter"]
-otel = ["opentelemetry-api", "opentelemetry-sdk"]
-sentry = ["sentry-sdk"]
+otel = ["opentelemetry-api<1.46", "opentelemetry-sdk<1.46"]
+sentry = ["sentry-sdk<3"]
 
 [tool.poetry]
 name = "dotflow"
