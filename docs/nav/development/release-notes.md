@@ -10,6 +10,8 @@
 - [⚠️ Security: GitHub Actions deploy skips secret files and refuses public repositories (#334)](https://github.com/dotflow-io/dotflow/issues/334)
 - [⚠️ Security: Protect the cloud API token and validate storage keys (#335)](https://github.com/dotflow-io/dotflow/issues/335)
 - [⚠️ Security: Harden the publish pipeline (#336)](https://github.com/dotflow-io/dotflow/issues/336)
+- [🪲 Bug: `dotflow[sentry]` and `dotflow[otel]` install SDK versions that break the providers (#340)](https://github.com/dotflow-io/dotflow/issues/340)
+- [📌 CI: Publish the docs to GitHub Pages through a platform scope (#339)](https://github.com/dotflow-io/dotflow/issues/339)
 
 ## v1.0.5
 
