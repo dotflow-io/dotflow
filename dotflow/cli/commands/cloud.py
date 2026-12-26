@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from subprocess import run
@@ -15,11 +16,26 @@ from dotflow.cli.command import Command
 from dotflow.settings import Settings as settings
 
 
-def _get_template_dir() -> Path | None:
-    import tempfile
+def _is_owned(path: Path) -> bool:
+    if not hasattr(os, "getuid"):
+        return True
 
-    target = Path(tempfile.gettempdir()) / "dotflow-template"
+    return path.lstat().st_uid == os.getuid() and not path.is_symlink()
+
+
+def _get_template_dir() -> Path | None:
+    cache = Path.home() / ".dotflow"
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    target = cache / "templates"
     cloud_dir = target / settings.TEMPLATE_CLOUD_DIR
+
+    if target.exists() and not _is_owned(target):
+        print(
+            settings.ERROR_ALERT,
+            f"Template cache is not owned by you: {target}",
+        )
+        return None
 
     if cloud_dir.exists():
         run(
