@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from fnmatch import fnmatch
 from pathlib import Path
 
 from rich import print  # type: ignore
@@ -10,6 +11,22 @@ from rich import print  # type: ignore
 from dotflow.cloud.core import Deployer
 from dotflow.cloud.github.constants import PYGITHUB_NOT_FOUND, TOKEN_NOT_FOUND
 from dotflow.settings import Settings as settings
+
+SECRET_PATTERNS = (
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "id_rsa*",
+    "id_ed25519*",
+    "credentials.json",
+    "service-account*.json",
+    ".npmrc",
+    ".pypirc",
+    ".netrc",
+)
 
 
 class ActionsDeployer(Deployer):
@@ -39,6 +56,13 @@ class ActionsDeployer(Deployer):
         print(settings.INFO_ALERT, f"Deploying to GitHub Actions '{name}'...")
 
         repo = self._create_or_get_repo(name)
+
+        if not repo.private:
+            raise SystemExit(
+                f"Repository '{name}' is public. "
+                "Make it private or choose another project name."
+            )
+
         self._push_files(repo)
 
         print(f"  {settings.STEP_ICON} Repository: {repo.html_url}")
@@ -72,6 +96,10 @@ class ActionsDeployer(Deployer):
         for relative in tracked:
             filepath = project_dir / relative
 
+            if self._is_secret_file(relative):
+                print(f"  {settings.STEP_ICON} Skipped (secret): {relative}")
+                continue
+
             try:
                 content = filepath.read_text()
             except UnicodeDecodeError:
@@ -81,6 +109,15 @@ class ActionsDeployer(Deployer):
             count += 1
 
         print(f"  {settings.STEP_ICON} Pushed {count} files")
+
+    @staticmethod
+    def _is_secret_file(relative: str) -> bool:
+        name = Path(relative).name.lower()
+
+        if name in (".env.example", ".env.sample", ".env.template"):
+            return False
+
+        return any(fnmatch(name, pattern) for pattern in SECRET_PATTERNS)
 
     def _get_tracked_files(self, project_dir: Path) -> list[str]:
         """Get files that git would track, respecting .gitignore."""
