@@ -1,5 +1,15 @@
 # Release Notes
 
+## v1.0.6
+
+- [⚠️ Security: Lambda API Gateway routes require AWS IAM authorization (#330)](https://github.com/dotflow-io/dotflow/issues/330)
+- [⚠️ Security: Least-privilege EventBridge role for ECS schedules and ECR scan on push (#331)](https://github.com/dotflow-io/dotflow/issues/331)
+- [⚠️ Security: Redact Telegram token and Discord webhook URL from logs (#332)](https://github.com/dotflow-io/dotflow/issues/332)
+- [⚠️ Security: Cache cloud templates in the user directory (#333)](https://github.com/dotflow-io/dotflow/issues/333)
+- [⚠️ Security: GitHub Actions deploy skips secret files and refuses public repositories (#334)](https://github.com/dotflow-io/dotflow/issues/334)
+- [⚠️ Security: Protect the cloud API token and validate storage keys (#335)](https://github.com/dotflow-io/dotflow/issues/335)
+- [⚠️ Security: Harden the publish pipeline (#336)](https://github.com/dotflow-io/dotflow/issues/336)
+
 ## v1.0.3
 
 - [⚠️ Security: Resolve remaining filelock alerts — restrict tox dev dependency to Python >= 3.11 (#315)](https://github.com/dotflow-io/dotflow/pull/316)
