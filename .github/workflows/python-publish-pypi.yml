@@ -39,7 +39,7 @@ jobs:
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: 🔍 Verify version
         uses: ./.github/actions/verify-version
@@ -53,7 +53,7 @@ jobs:
 
       - name: 📦 Publish Package to TestPyPI
         if: inputs.registry == 'testpypi'
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true
@@ -61,4 +61,4 @@ jobs:
 
       - name: 📦 Publish Package to PyPI
         if: inputs.registry == 'pypi'
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

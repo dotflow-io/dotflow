@@ -1,7 +1,5 @@
 name: 📘 Deploy docs
 
-# Deploys are started by Action Platform: it runs this workflow on the release
-# tag with the version of the chosen scope.
 on:
   workflow_dispatch:
     inputs:
@@ -30,7 +28,7 @@ jobs:
 
     steps:
       - name: 📥 Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
           fetch-depth: 0
