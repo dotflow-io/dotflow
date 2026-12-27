@@ -28,11 +28,6 @@ def action_step_counted():
     return {"foo": "bar"}
 
 
-class FailingStorage(StorageDefault):
-    def post(self, *args, **kwargs):
-        raise ConnectionError("storage is down")
-
-
 class StorageWithoutDelete(StorageDefault):
     def delete(self, key):
         raise NotImplementedError
@@ -40,6 +35,11 @@ class StorageWithoutDelete(StorageDefault):
 
 class StorageWithFailingDelete(StorageDefault):
     def delete(self, key):
+        raise ConnectionError("storage is down")
+
+
+class FailingStorage(StorageDefault):
+    def post(self, *args, **kwargs):
         raise ConnectionError("storage is down")
 
 
