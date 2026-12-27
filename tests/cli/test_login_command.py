@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from dotflow.cli.commands.login import LoginCommand
+from dotflow.cli.commands.login import DEFAULT_INTERVAL, LoginCommand
 from dotflow.cli.commands.logout import LogoutCommand
 
 
@@ -53,10 +53,12 @@ class TestLoginDeviceFlow:
             patch(
                 "dotflow.cli.commands.login.webbrowser.open"
             ) as mock_browser,
+            patch("dotflow.cli.commands.login.time.sleep") as mock_sleep,
         ):
             cmd.setup()
 
         assert mock_post.call_count == 3
+        mock_sleep.assert_called_once_with(DEFAULT_INTERVAL)
         mock_browser.assert_called_once_with(
             "https://cloud.dotflow.io/cli?code=ABCD-1234"
         )

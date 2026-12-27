@@ -25,9 +25,12 @@ from dotflow.core.engine import TaskEngine
 from dotflow.core.exception import InvalidTimeoutMode
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus, TypeTimeout
+from dotflow.core.workflow import Parallel
 from tests.mocks import simple_step
 from tests.mocks.step_timeout import (
     StepClass,
+    deadline_after_first_tick,
+    run_with_deadline_after_first_tick,
     step_exits,
     step_ignores_sigterm,
     step_outlives_its_worker,
@@ -37,6 +40,7 @@ from tests.mocks.step_timeout import (
     step_returns_lock,
     step_returns_pid,
     step_ticks_forever,
+    wait_for_ticks,
 )
 
 ROOT = Path(__file__).parents[2]
@@ -154,13 +158,18 @@ class TestProcessTimeout(unittest.TestCase):
 
     def test_step_is_stopped_at_the_deadline(self):
         started = monotonic()
-        task = run_step(step_ticks_forever, initial_context=str(self.path))
+
+        with deadline_after_first_tick(str(self.path)):
+            task = run_step(step_ticks_forever, initial_context=str(self.path))
 
         self.assertLess(monotonic() - started, 20)
         self.assert_step_stopped(task)
 
     def test_step_that_ignores_sigterm_is_killed(self):
-        with patch("dotflow.core.isolation.STOP_GRACE_SECONDS", 1):
+        with (
+            patch("dotflow.core.isolation.STOP_GRACE_SECONDS", 1),
+            deadline_after_first_tick(str(self.path)),
+        ):
             task = run_step(
                 step_ignores_sigterm, initial_context=str(self.path)
             )
@@ -168,11 +177,26 @@ class TestProcessTimeout(unittest.TestCase):
         self.assert_step_stopped(task)
 
     def test_step_is_stopped_inside_a_parallel_worker(self):
+        start_worker = Parallel._start_worker
+
+        def start_with_deadline_after_first_tick(flow, target, *args):
+            return start_worker(
+                flow,
+                run_with_deadline_after_first_tick,
+                str(self.path),
+                target,
+                *args,
+            )
+
         workflow = DotFlow()
         workflow.task.add(
             step=step_ticks_forever, initial_context=str(self.path)
         )
-        workflow.start(mode="parallel")
+
+        with patch.object(
+            Parallel, "_start_worker", start_with_deadline_after_first_tick
+        ):
+            workflow.start(mode="parallel")
 
         self.assert_step_stopped(workflow.task.queue[0])
 
@@ -265,6 +289,7 @@ class TestProcessTimeout(unittest.TestCase):
             with (
                 self.subTest(name),
                 patch.dict(os.environ, {"DOTFLOW_MP_CONTEXT": name}),
+                deadline_after_first_tick(str(self.path)),
             ):
                 task = run_step(
                     step_ticks_forever, initial_context=str(self.path)
@@ -290,7 +315,7 @@ class TestProcessTimeout(unittest.TestCase):
                 )
                 self.addCleanup(workflow.kill)
 
-                self.assertTrue(self.wait_for_ticks())
+                self.assertTrue(wait_for_ticks(str(self.path)))
 
                 workflow.kill()
                 workflow.wait()
@@ -299,17 +324,6 @@ class TestProcessTimeout(unittest.TestCase):
                 sleep(0.5)
 
                 self.assertEqual(self.path.stat().st_size, size)
-
-    def wait_for_ticks(self) -> bool:
-        deadline = monotonic() + 30
-
-        while monotonic() < deadline:
-            if self.path.exists() and self.path.stat().st_size:
-                return True
-
-            sleep(0.05)
-
-        return False
 
     def test_parallel_run_ends_when_a_worker_is_killed(self):
         started = monotonic()

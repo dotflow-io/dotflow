@@ -7,6 +7,7 @@ Combine cron-based scheduling with checkpoint resume to build resilient pipeline
 1. `SchedulerCron` runs the workflow on a cron schedule
 2. `StorageFile` (or S3/GCS) persists task output after each step
 3. If a step fails, the next scheduled run skips completed steps and resumes from the failure point
+4. After a run that completes, the next one starts from the first step again
 
 ## Example
 
@@ -40,8 +41,8 @@ graph LR
 
 ## Requirements
 
-- A **fixed `workflow_id`** — so checkpoints persist across scheduled runs
-- A **persistent storage provider** — `StorageFile`, `StorageS3`, or `StorageGCS`
+- A **running scheduler process** — it remembers which run to resume, so a restart starts a new run
+- A **storage provider** — use `StorageFile`, `StorageS3`, or `StorageGCS` to keep the outputs outside the process
 - `resume=True` passed to `workflow.schedule()`
 
 ## References

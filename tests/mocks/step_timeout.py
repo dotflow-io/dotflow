@@ -2,17 +2,51 @@
 
 import os
 import signal
+from contextlib import contextmanager
 from multiprocessing import current_process, parent_process
 from pathlib import Path
 from threading import Lock
 from time import monotonic, sleep
+from unittest.mock import patch
 
+from dotflow.core import isolation
 from dotflow.core.action import Action as action
 
 
 class CustomError(Exception):
     def __init__(self, code: int, reason: str) -> None:
         super().__init__(f"{code}: {reason}")
+
+
+def wait_for_ticks(path: str) -> bool:
+    deadline = monotonic() + 30
+
+    while monotonic() < deadline:
+        if Path(path).exists() and Path(path).stat().st_size:
+            return True
+
+        sleep(0.05)
+
+    return False
+
+
+@contextmanager
+def deadline_after_first_tick(path: str):
+    """Starts the deadline of the step when its process is running it."""
+    wait = isolation.wait
+
+    def wait_after_first_tick(items, timeout=None):
+        wait_for_ticks(path)
+
+        return wait(items, timeout=timeout)
+
+    with patch.object(isolation, "wait", wait_after_first_tick):
+        yield
+
+
+def run_with_deadline_after_first_tick(path: str, target, *args) -> None:
+    with deadline_after_first_tick(path):
+        target(*args)
 
 
 def _tick_forever(path: str) -> None:
@@ -23,12 +57,12 @@ def _tick_forever(path: str) -> None:
         sleep(0.05)
 
 
-@action(timeout=5, timeout_mode="process")
+@action(timeout=1, timeout_mode="process")
 def step_ticks_forever(initial_context):
     _tick_forever(initial_context.storage)
 
 
-@action(timeout=5, timeout_mode="process")
+@action(timeout=1, timeout_mode="process")
 def step_ignores_sigterm(initial_context):
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     _tick_forever(initial_context.storage)

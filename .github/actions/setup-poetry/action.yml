@@ -25,11 +25,31 @@ runs:
         allow-prereleases: true
 
     - name: 📦 Install Poetry
-      uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263
-      with:
-        version: ${{ inputs.poetry-version }}
-        virtualenvs-create: true
-        virtualenvs-in-project: true
+      shell: bash
+      env:
+        POETRY_VERSION: ${{ inputs.poetry-version }}
+        PYTHON_PATH: ${{ steps.python.outputs.python-path }}
+        PIPX_HOME: ${{ runner.temp }}/pipx
+        PIPX_BIN_DIR: ${{ runner.temp }}/pipx/bin
+      run: |
+        delay=5
+
+        for attempt in 1 2 3 4 5; do
+          if pipx install --force --python "$PYTHON_PATH" "poetry==$POETRY_VERSION"; then
+            break
+          fi
+
+          if [ "$attempt" -eq 5 ]; then
+            exit 1
+          fi
+
+          sleep "$delay"
+          delay=$((delay * 2))
+        done
+
+        echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
+        "$PIPX_BIN_DIR/poetry" config virtualenvs.create true
+        "$PIPX_BIN_DIR/poetry" config virtualenvs.in-project true
 
     - name: 💾 Cache Poetry dependencies
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9

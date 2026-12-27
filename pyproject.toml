@@ -128,6 +128,7 @@ pylint = "^4.0.9"
 pyzmq = "^26.2.1"
 boto3 = "^1.42.83"
 moto = "^5.1.22"
+pytest-xdist = "^3.8.0"
 
 
 [tool.poetry.group.code-quality.dependencies]

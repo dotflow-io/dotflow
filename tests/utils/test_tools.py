@@ -2,17 +2,16 @@
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from dotflow.utils.tools import read_file, write_file
 
 
 class TestWriteFile(unittest.TestCase):
     def setUp(self):
-        self.file_path = Path("tests", "test_tools.txt")
-
-    def tearDown(self):
-        if self.file_path.exists():
-            self.file_path.unlink()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file_path = Path(directory.name, "test_tools.txt")
 
     def test_write_mode_creates_file_with_content(self):
         write_file(path=str(self.file_path), content="hello", mode="w")
@@ -33,14 +32,12 @@ class TestWriteFile(unittest.TestCase):
 
 class TestReadFile(unittest.TestCase):
     def setUp(self):
-        self.file_path = Path("tests", "test_read.txt")
-
-    def tearDown(self):
-        if self.file_path.exists():
-            self.file_path.unlink()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file_path = Path(directory.name, "test_read.txt")
 
     def test_returns_none_when_file_does_not_exist(self):
-        result = read_file(path=Path("tests", "nonexistent.txt"))
+        result = read_file(path=self.file_path)
 
         self.assertIsNone(result)
 

@@ -7,6 +7,7 @@ from functools import partial
 from uuid import uuid4
 
 from dotflow.core.config import Config
+from dotflow.core.scheduled import ScheduledRunner
 from dotflow.core.task import TaskBuilder
 from dotflow.core.workflow import Manager
 from dotflow.logging import logger
@@ -50,7 +51,8 @@ class DotFlow:
 
         start (Manager):
 
-        schedule (Scheduler):
+        schedule (Scheduler): Runs the workflow on every scheduler tick,
+            independently of the duplicate call protection of **start**.
     """
 
     def __init__(
@@ -77,7 +79,7 @@ class DotFlow:
             self._config.server.create_workflow(workflow=self)
 
         self.schedule = partial(
-            self._config.scheduler.start, workflow=self.start
+            self._config.scheduler.start, workflow=ScheduledRunner(self)
         )
 
     def start(self, **kwargs) -> Manager:

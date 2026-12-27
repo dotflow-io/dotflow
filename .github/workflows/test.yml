@@ -41,7 +41,7 @@ jobs:
 
       - name: 🧪 Run tests with pytest and coverage
         run: |
-          poetry run pytest tests/ -v --tb=short --cov=dotflow --cov-report=xml --cov-report=term-missing
+          poetry run pytest tests/ -v --tb=short -n auto --dist worksteal --durations=20 --cov=dotflow --cov-report=xml --cov-report=term-missing
 
       - name: ✅ Test Summary
         if: always()
