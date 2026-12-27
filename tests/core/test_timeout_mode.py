@@ -1,6 +1,7 @@
 """Test the timeout modes"""
 
 import os
+import pickle
 import unittest
 from multiprocessing import active_children
 from pathlib import Path
@@ -17,6 +18,7 @@ from dotflow.core.engine import TaskEngine
 from dotflow.core.exception import InvalidTimeoutMode
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus, TypeTimeout
+from tests.mocks import simple_step
 from tests.mocks.step_timeout import (
     StepClass,
     step_exits,
@@ -54,6 +56,15 @@ class TestTimeoutOption(unittest.TestCase):
 
     def test_mode_reaches_the_decorated_step(self):
         self.assertEqual(step_ticks_forever.timeout_mode, TypeTimeout.PROCESS)
+
+    def test_mode_survives_the_trip_to_a_worker_process(self):
+        step = action(timeout=5, timeout_mode=TypeTimeout.PROCESS)(simple_step)
+        task = Task(task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV", step=step)
+
+        restored = pickle.loads(pickle.dumps(task))
+
+        self.assertEqual(restored.step.timeout, 5)
+        self.assertEqual(restored.step.timeout_mode, TypeTimeout.PROCESS)
 
     def test_unknown_mode_is_rejected(self):
         with self.assertRaises(InvalidTimeoutMode):
