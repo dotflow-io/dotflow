@@ -1,0 +1,128 @@
+"""Tests for the reports that worker processes send to the parent."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+
+from dotflow import Config, action
+from dotflow.core.exception import CallableNotImportable
+from dotflow.core.task import Task
+from dotflow.core.types import TypeStatus
+from dotflow.core.workflow import Parallel, SequentialGroup, grouper
+from tests.mocks import action_step, simple_callback
+
+ROOT = Path(__file__).parents[2]
+
+SCRIPT = """
+import sys
+
+from dotflow import DotFlow, action
+
+
+@action
+def large():
+    return "x" * 5_000_000
+
+
+if __name__ == "__main__":
+    workflow = DotFlow()
+    workflow.task.add(step=[large, large], group_name="a")
+    workflow.task.add(step=large, group_name="b")
+    workflow.start(mode=sys.argv[1])
+
+    for task in workflow.result_task():
+        print(task.status, len(task.current_context.storage))
+"""
+
+
+@action
+def exits_without_reporting():
+    os._exit(1)
+
+
+@action
+def returns_what_cannot_be_pickled():
+    return lambda: None
+
+
+def build_tasks(steps):
+    return [
+        Task(
+            task_id=f"01ARZ3NDEKTSV4RRFFQ69G5FA{index}",
+            step=step,
+            callback=simple_callback,
+            config=Config(),
+            group_name=str(index),
+        )
+        for index, step in enumerate(steps)
+    ]
+
+
+def run(flow, tasks):
+    return flow(
+        tasks=tasks,
+        workflow_id=uuid4(),
+        ignore=False,
+        groups=grouper(tasks=tasks),
+    ).get_tasks()
+
+
+@pytest.mark.parametrize(
+    "mode", ["parallel", "sequential_group", "sequential"]
+)
+def test_large_output_does_not_block_the_workflow(mode, tmp_path):
+    script = tmp_path / "large_output.py"
+    script.write_text(SCRIPT, encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, str(script), mode],
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.stdout.splitlines() == ["Completed 5000000"] * 3
+
+
+@pytest.mark.parametrize("flow", [Parallel, SequentialGroup])
+class TestWorkerReports:
+    def test_dead_worker_fails_only_its_task(self, flow):
+        tasks = run(flow, build_tasks([exits_without_reporting, action_step]))
+
+        assert tasks[0].status == TypeStatus.FAILED
+        assert "without reporting" in tasks[0].errors[-1].message
+        assert tasks[1].status == TypeStatus.COMPLETED
+
+    def test_output_that_cannot_be_pickled_names_the_cause(self, flow):
+        tasks = run(flow, build_tasks([returns_what_cannot_be_pickled]))
+
+        assert tasks[0].status == TypeStatus.FAILED
+        assert "lambda" in tasks[0].errors[-1].message
+
+    def test_workers_are_terminated_when_one_cannot_start(
+        self, flow, monkeypatch
+    ):
+        started = []
+        start_worker = flow._start_worker
+
+        def fail_on_second(self, target, *args):
+            if self._processes:
+                started.extend(self._processes)
+                raise CallableNotImportable(name="step")
+
+            start_worker(self, target, *args)
+
+        monkeypatch.setattr(flow, "_start_worker", fail_on_second)
+
+        with pytest.raises(CallableNotImportable):
+            run(flow, build_tasks([action_step, action_step]))
+
+        started[0].join(timeout=30)
+
+        assert not started[0].is_alive()
