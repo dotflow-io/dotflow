@@ -197,10 +197,10 @@ class TestWorkflowStartMethod:
 def run_python(*args):
     return subprocess.run(
         [sys.executable, *args],
-        env={**os.environ, "PYTHONPATH": str(ROOT)},
+        env={**os.environ, "PYTHONPATH": str(ROOT), "PYTHONUTF8": "1"},
         stdin=subprocess.DEVNULL,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         timeout=60,
     )
 
