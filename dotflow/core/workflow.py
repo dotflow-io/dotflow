@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import os
-import sys
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import datetime
-from multiprocessing import get_context
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
 from uuid import UUID, uuid4
@@ -28,21 +26,11 @@ from dotflow.core.fingerprint import (
     read_fingerprint,
     write_fingerprint,
 )
+from dotflow.core.start_method import resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
-
-if sys.platform == "win32":
-    _mp = get_context("spawn")
-else:
-    import multiprocessing
-
-    if sys.platform == "darwin" and hasattr(
-        multiprocessing, "set_forkserver_preload"
-    ):
-        os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
-    _mp = get_context("fork")
 
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
@@ -437,10 +425,11 @@ class ProcessFlow(Flow):
             self._start_worker(*pending.pop(0))
 
     def _start_worker(self, target: Callable, *args) -> BaseProcess:
-        receiver, sender = _mp.Pipe(duplex=False)
+        context = resolve_context()
+        receiver, sender = context.Pipe(duplex=False)
 
         with sender:
-            process = _mp.Process(
+            process = context.Process(
                 target=self._work, args=(sender, target, *args)
             )
             process.start()

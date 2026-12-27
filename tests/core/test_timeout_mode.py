@@ -2,8 +2,15 @@
 
 import os
 import pickle
+import subprocess
+import sys
 import unittest
-from multiprocessing import active_children, get_all_start_methods
+from concurrent.futures import ThreadPoolExecutor
+from multiprocessing import (
+    active_children,
+    current_process,
+    get_all_start_methods,
+)
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -23,6 +30,7 @@ from tests.mocks.step_timeout import (
     StepClass,
     step_exits,
     step_ignores_sigterm,
+    step_outlives_its_worker,
     step_raises_custom_error,
     step_raises_value_error,
     step_returns_large_output,
@@ -30,6 +38,37 @@ from tests.mocks.step_timeout import (
     step_returns_pid,
     step_ticks_forever,
 )
+
+ROOT = Path(__file__).parents[2]
+
+TICKS_SCRIPT = """
+import sys
+
+from dotflow import DotFlow
+from tests.mocks.step_timeout import step_ticks_forever
+
+if __name__ == "__main__":
+    step_ticks_forever.timeout = 60
+    workflow = DotFlow()
+    workflow.task.add(step=step_ticks_forever, initial_context=sys.argv[1])
+    workflow.start()
+"""
+
+MODES_SCRIPT = """
+from dotflow import DotFlow
+from tests.mocks.step_timeout import step_returns_pid
+
+if __name__ == "__main__":
+    for mode in ("sequential", "parallel", "sequential_group"):
+        workflow = DotFlow()
+        workflow.task.add(step=step_returns_pid)
+        workflow.start(mode=mode)
+        print(mode, workflow.task.queue[0].status)
+"""
+
+
+def script_environment(**extra) -> dict:
+    return {**os.environ, "PYTHONPATH": str(ROOT), **extra}
 
 
 def run_step(
@@ -241,3 +280,71 @@ class TestProcessTimeout(unittest.TestCase):
 
         self.assertEqual(task.status, TypeStatus.FAILED)
         self.assertIn("unknown", task.errors[-1].message)
+
+    def test_step_ends_when_the_workflow_process_is_killed(self):
+        for name in get_all_start_methods():
+            self.path.unlink(missing_ok=True)
+
+            with self.subTest(name):
+                workflow = subprocess.Popen(
+                    [sys.executable, "-c", TICKS_SCRIPT, str(self.path)],
+                    env=script_environment(DOTFLOW_MP_CONTEXT=name),
+                )
+                self.addCleanup(workflow.kill)
+
+                self.assertTrue(self.wait_for_ticks())
+
+                workflow.kill()
+                workflow.wait()
+                sleep(2)
+                size = self.path.stat().st_size
+                sleep(0.5)
+
+                self.assertEqual(self.path.stat().st_size, size)
+
+    def wait_for_ticks(self) -> bool:
+        deadline = monotonic() + 30
+
+        while monotonic() < deadline:
+            if self.path.exists() and self.path.stat().st_size:
+                return True
+
+            sleep(0.05)
+
+        return False
+
+    def test_parallel_run_ends_when_a_worker_is_killed(self):
+        started = monotonic()
+        workflow = DotFlow()
+        workflow.task.add(step=step_outlives_its_worker)
+        workflow.start(mode="parallel")
+
+        self.assertLess(monotonic() - started, 30)
+        self.assertEqual(workflow.task.queue[0].status, TypeStatus.FAILED)
+
+    def test_every_mode_works_with_every_start_method(self):
+        for name in get_all_start_methods():
+            with self.subTest(name):
+                result = subprocess.run(
+                    [sys.executable, "-c", MODES_SCRIPT],
+                    env=script_environment(DOTFLOW_MP_CONTEXT=name),
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+
+                for mode in ("sequential", "parallel", "sequential_group"):
+                    self.assertIn(f"{mode} Completed", result.stdout)
+
+    def test_step_runs_from_a_background_thread(self):
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            task = pool.submit(run_step, step_returns_large_output).result()
+
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+
+    def test_daemonic_process_fails_the_task(self):
+        with patch.dict(current_process()._config, {"daemon": True}):
+            task = run_step(step_returns_large_output)
+
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertIn("daemonic", task.errors[-1].message)

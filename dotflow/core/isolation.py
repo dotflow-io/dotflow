@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import pickle
 import signal
 from collections.abc import Callable
 from contextlib import suppress
 from multiprocessing.connection import Connection, wait
-from multiprocessing.process import BaseProcess
+from multiprocessing.process import BaseProcess, parent_process
+from threading import Thread
 from typing import Any
 
 from dotflow.core.exception import (
@@ -34,7 +36,11 @@ def run_in_process(
     with reader:
         with writer:
             process = context.Process(target=_worker, args=(writer, function))
-            process.start()
+
+            try:
+                process.start()
+            except AssertionError as error:
+                raise RuntimeError(str(error)) from error
 
         try:
             if not wait([reader, process.sentinel], timeout=seconds):
@@ -81,8 +87,15 @@ def _stop(process: BaseProcess) -> None:
         logger.warning("Step process %s did not stop", process.pid)
 
 
+def _exit_with_parent() -> None:
+    parent_process().join()
+    os._exit(1)
+
+
 def _worker(writer: Connection, function: Callable[[], Any]) -> None:
+    """Runs the function and ends early if the parent process dies."""
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    Thread(target=_exit_with_parent, daemon=True).start()
 
     try:
         payload = _dump_result(function())

@@ -2,10 +2,10 @@
 
 import os
 import signal
-from multiprocessing import current_process
+from multiprocessing import current_process, parent_process
 from pathlib import Path
 from threading import Lock
-from time import sleep
+from time import monotonic, sleep
 
 from dotflow.core.action import Action as action
 
@@ -32,6 +32,15 @@ def step_ticks_forever(initial_context):
 def step_ignores_sigterm(initial_context):
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     _tick_forever(initial_context.storage)
+
+
+@action(timeout=120, timeout_mode="process")
+def step_outlives_its_worker():
+    os.kill(parent_process().pid, signal.SIGTERM)
+    deadline = monotonic() + 40
+
+    while monotonic() < deadline:
+        sleep(0.05)
 
 
 @action(timeout=60, timeout_mode="process")

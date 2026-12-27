@@ -11,9 +11,9 @@ class TestMultiprocessingContext(unittest.TestCase):
         if sys.platform == "win32":
             self.skipTest("Not applicable on Windows")
 
-        from dotflow.core import workflow
+        from dotflow.core.start_method import resolve_context
 
-        self.assertEqual(workflow._mp.get_start_method(), "fork")
+        self.assertEqual(resolve_context().get_start_method(), "fork")
 
     def test_spawn_context_on_windows(self):
         """On Windows, spawn context must be used (simulated)."""
@@ -21,9 +21,9 @@ class TestMultiprocessingContext(unittest.TestCase):
             ctx = get_context("spawn")
             self.assertEqual(ctx.get_start_method(), "spawn")
         else:
-            from dotflow.core import workflow
+            from dotflow.core.start_method import resolve_context
 
-            self.assertEqual(workflow._mp.get_start_method(), "spawn")
+            self.assertEqual(resolve_context().get_start_method(), "spawn")
 
     def test_workflow_importable_on_current_platform(self):
         """Importing workflow module must never raise on any supported platform."""

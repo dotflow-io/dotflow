@@ -3,7 +3,6 @@
 import logging
 import pickle
 from functools import partial
-from multiprocessing import get_context
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -137,7 +136,7 @@ class TestSpawnedWorkers:
             for index in range(2)
         ]
 
-        with patch("dotflow.core.workflow._mp", get_context("spawn")):
+        with patch.dict("os.environ", {"DOTFLOW_MP_CONTEXT": "spawn"}):
             result = flow(
                 tasks=tasks,
                 workflow_id=uuid4(),

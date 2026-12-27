@@ -15,4 +15,7 @@ def resolve_context(name: str | None = None) -> BaseContext:
     if name is None:
         name = os.environ.get("DOTFLOW_MP_CONTEXT") or DEFAULT_START_METHOD
 
+    if name == "fork" and sys.platform == "darwin":
+        os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
+
     return get_context(name)

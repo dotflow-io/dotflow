@@ -2,14 +2,14 @@
 
 Set a maximum execution time for a task with `timeout`, in seconds, on the `@action` decorator. When the step exceeds it, the task is marked as failed with a `TimeoutError`. A timeout is not retried, even when `retry` is set.
 
-What happens to the step itself depends on `timeout_mode`.
+What happens to the step itself depends on `timeout_mode`, which has no effect without `timeout`.
 
 | | `thread` (default) | `process` |
 |---|---|---|
 | Task fails at the deadline | Yes | Yes |
 | Step stops at the deadline | **No** | Yes |
 | Step shares memory with the workflow | Yes | No |
-| Contexts and result must be picklable | No | Result always, contexts with `spawn` |
+| Contexts and result must be picklable | No | Result always, contexts with `spawn` and `forkserver` |
 | Cost | Low | One new process per attempt |
 
 ## Thread mode
@@ -30,7 +30,7 @@ Use this mode when the step can get stuck, such as in an endless loop or in a li
 
 ### Start method
 
-The process starts with `fork` on Linux and macOS and with `spawn` on Windows. Set `DOTFLOW_MP_CONTEXT` to `spawn`, `fork` or `forkserver` to choose another method that the system supports.
+The process starts with `fork` on Linux and macOS and with `spawn` on Windows. Set `DOTFLOW_MP_CONTEXT` to `spawn`, `fork` or `forkserver` to choose another method that the system supports. The worker processes of `parallel` and `sequential_group` use it too.
 
 ```bash
 export DOTFLOW_MP_CONTEXT=spawn
@@ -47,7 +47,8 @@ With `spawn` and `forkserver` the task is sent to the process, so the step must 
 - An exception that cannot be rebuilt in the workflow process is reported as a `RuntimeError` with its original name, message and traceback.
 - With `fork`, starting the process from a program with several threads can, in rare cases, block it before the step begins. The timeout still ends it.
 - A process blocked inside the operating system, for example on an unresponsive network disk, ends only when that call returns. A warning is logged and the task still fails.
-- Daemonic processes, such as Celery prefork workers, cannot start other processes, so this mode does not work inside them.
+- If the workflow process dies, the step process ends too. The exception is a step blocked in native code that does not release the GIL.
+- Daemonic processes, such as the workers of a `multiprocessing.Pool`, cannot start other processes, so in them the task fails.
 
 ## References
 
