@@ -4,9 +4,10 @@ import os
 import subprocess
 import sys
 import threading
-from multiprocessing import get_all_start_methods
+from multiprocessing import get_all_start_methods, get_context
 from multiprocessing.context import SpawnProcess
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -18,7 +19,7 @@ from dotflow.core.exception import (
     TaskNotPicklable,
 )
 from dotflow.core.start_method import resolve_context
-from dotflow.core.types import TypeStatus
+from dotflow.core.types import TypeStatus, WorkflowStatus
 from dotflow.utils import basic_callback
 from tests.mocks import action_step
 
@@ -31,12 +32,12 @@ from dotflow import DotFlow, action
 
 
 @action
-def step():
+def step(initial_context):
     return 1
 
 
 workflow = DotFlow()
-workflow.task.add(step=step)
+workflow.task.add(step=step, initial_context="x" * {size})
 workflow.start(mode="parallel")
 print([task.status for task in workflow.result_task()])
 """
@@ -47,6 +48,12 @@ def start_method():
     from multiprocessing import current_process
 
     return type(current_process()).__name__
+
+
+@action
+def use_lock(initial_context):
+    with initial_context.storage:
+        return "locked"
 
 
 @pytest.fixture(autouse=True)
@@ -129,14 +136,13 @@ class TestWorkflowStartMethod:
             (None, lambda _: None, CallableNotImportable),
         ],
     )
-    def test_refused_task_leaves_no_process_on_windows(
+    def test_refused_task_starts_no_process(
         self, mode, context, callback, error, monkeypatch
     ):
         started = []
         monkeypatch.setattr(
             SpawnProcess, "start", lambda process: started.append(process)
         )
-        monkeypatch.setattr(start_method_module.sys, "platform", "win32")
 
         workflow = DotFlow()
         workflow.task.add(
@@ -147,6 +153,31 @@ class TestWorkflowStartMethod:
             workflow.start(mode=mode)
 
         assert started == []
+
+    def test_refused_run_ends_as_failed(self, mode):
+        config = Config()
+        config.server = MagicMock()
+        config.metrics = MagicMock()
+
+        workflow = DotFlow(config=config)
+        workflow.task.add(step=action_step, callback=lambda _: None)
+
+        with pytest.raises(CallableNotImportable):
+            workflow.start(mode=mode)
+
+        status = config.server.update_workflow.call_args.kwargs["status"]
+
+        assert status == WorkflowStatus.FAILED
+        config.metrics.workflow_failed.assert_called_once()
+
+    def test_lock_shared_by_the_context_reaches_the_worker(self, mode):
+        workflow = DotFlow()
+        workflow.task.add(
+            step=use_lock, initial_context=get_context("spawn").Lock()
+        )
+        workflow.start(mode=mode)
+
+        assert workflow.result_storage() == ["locked"]
 
     @pytest.mark.skipif(
         "fork" not in START_METHODS, reason="This system cannot fork"
@@ -163,12 +194,9 @@ class TestWorkflowStartMethod:
         assert workflow.result_task()[0].status == TypeStatus.COMPLETED
 
 
-def test_script_without_main_guard_ends(tmp_path):
-    script = tmp_path / "unguarded.py"
-    script.write_text(UNGUARDED, encoding="utf-8")
-
-    result = subprocess.run(
-        [sys.executable, str(script)],
+def run_python(*args):
+    return subprocess.run(
+        [sys.executable, *args],
         env={**os.environ, "PYTHONPATH": str(ROOT)},
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -176,5 +204,35 @@ def test_script_without_main_guard_ends(tmp_path):
         timeout=60,
     )
 
+
+@pytest.mark.parametrize("size", [1, 5_000_000])
+def test_script_without_main_guard_ends(size, tmp_path):
+    script = tmp_path / "unguarded.py"
+    script.write_text(UNGUARDED.replace("{size}", str(size)), encoding="utf-8")
+
+    result = run_python(str(script))
+
     assert "['Failed']" in result.stdout
     assert "if __name__ == '__main__'" in result.stderr
+
+
+def test_step_of_an_inline_script_is_refused():
+    result = run_python("-c", UNGUARDED.replace("{size}", "1"))
+
+    assert result.returncode == 1
+    assert "CallableNotImportable: '__main__.step'" in result.stderr
+
+
+def test_cli_shows_the_invalid_start_method():
+    result = run_python(
+        "-c",
+        "import os, sys\n"
+        "os.environ['DOTFLOW_MP_CONTEXT'] = 'unknown'\n"
+        "sys.argv = ['dotflow', 'start', '--step',"
+        " 'tests.mocks.action_step', '--mode', 'parallel']\n"
+        "from dotflow.main import main\n"
+        "main()\n",
+    )
+
+    assert "start method must be one of" in result.stdout
+    assert "Unknown error" not in result.stdout

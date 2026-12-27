@@ -36,7 +36,7 @@ Before this change Linux and macOS used `fork`. Check these points, or set `DOTF
 
 A worker receives the task through `pickle`:
 
-- **Steps and callbacks** travel as an import path. Define them at the top level of a module. A function inside another function, a lambda, or a function typed in a notebook cannot be imported and raises `CallableNotImportable`.
+- **Steps and callbacks** travel as an import path. Define them at the top level of a module. A function inside another function, a lambda, or a function typed in a notebook or in `python -c` cannot be imported and raises `CallableNotImportable`. A step defined under the `if __name__ == "__main__":` guard does not exist in the worker, and its task is marked as failed.
 - **`initial_context` and results** travel as data. Numbers, strings, lists, dictionaries, dataclasses and data frames work. Open files, locks, sockets and database connections do not: in `initial_context` they raise `TaskNotPicklable`, and as the result of a step they mark the task as failed.
 - **Providers** included in dotflow are supported. A custom provider that holds a client or a lock must create it in the worker, for example with `__getstate__` and `__setstate__`.
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import sys
-from contextlib import suppress
 from multiprocessing import get_all_start_methods, get_context
 from multiprocessing.context import BaseContext
 from multiprocessing.reduction import ForkingPickler
@@ -31,10 +30,12 @@ def resolve_context(name: str | None = None) -> BaseContext:
     return get_context(name)
 
 
-def check_picklable(value: Any) -> None:
-    """Raises before Windows creates a process that cannot get its task."""
-    if sys.platform != "win32":
-        return
+def dump_work(context: BaseContext, work: Any) -> Any:
+    """Pickled work, or None when only the start of a process can carry it."""
+    if context.get_start_method() == "fork":
+        return None
 
-    with suppress(RuntimeError):
-        ForkingPickler.dumps(value)
+    try:
+        return ForkingPickler.dumps(work)
+    except RuntimeError:
+        return None
