@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import pickle
+import sys
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -37,6 +38,8 @@ from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
 
 READY = "ready"
+WINDOWS_WAIT_LIMIT = 60
+WINDOWS_WAIT_INTERVAL = 0.05
 
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
@@ -515,6 +518,23 @@ class ProcessFlow(Flow):
         self._report_connection = connection
         target(*args)
 
+    @staticmethod
+    def _wait_any(items: list) -> None:
+        """Blocks until one item is ready, within the Windows handle limit."""
+        if sys.platform != "win32" or len(items) <= WINDOWS_WAIT_LIMIT:
+            wait(items)
+            return
+
+        batches = [
+            items[start : start + WINDOWS_WAIT_LIMIT]
+            for start in range(0, len(items), WINDOWS_WAIT_LIMIT)
+        ]
+
+        while not any(
+            wait(batch, timeout=WINDOWS_WAIT_INTERVAL) for batch in batches
+        ):
+            continue
+
     def _receive(self, connection: Connection) -> None:
         """Reads a report, or sends the work to a worker that is ready."""
         message = connection.recv()
@@ -529,7 +549,7 @@ class ProcessFlow(Flow):
         sentinels = [
             process.sentinel for process in self._connections.values()
         ]
-        wait([*self._connections, *sentinels])
+        self._wait_any([*self._connections, *sentinels])
 
         for connection, process in list(self._connections.items()):
             ended = not process.is_alive()
