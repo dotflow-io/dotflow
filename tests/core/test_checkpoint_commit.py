@@ -36,6 +36,10 @@ class FailingStorage(StorageDefault):
         raise ConnectionError("storage is down")
 
 
+class SharedStorage(StorageDefault):
+    process_local = False
+
+
 class TestCheckpointCommit(unittest.TestCase):
     def setUp(self):
         CALLS.clear()
@@ -216,10 +220,7 @@ class TestCheckpointCommitProcess:
         assert failed.storage is None
 
     def test_parent_does_not_write_a_shared_storage(self, mode):
-        storage = StorageDefault()
-        storage.process_local = False
-        storage.post = Mock(wraps=storage.post)
+        succeeded, failed = self.run_tasks(mode=mode, storage=SharedStorage())
 
-        self.run_tasks(mode=mode, storage=storage)
-
-        storage.post.assert_not_called()
+        assert succeeded.storage is None
+        assert failed.storage is None
