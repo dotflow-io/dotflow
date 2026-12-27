@@ -74,7 +74,7 @@ stateDiagram-v2
 
 ### `execute_with_retry()` — retry, timeout, and backoff
 
-Reads `retry`, `timeout`, `retry_delay`, and `backoff` from the `@action` decorator and manages the full retry loop:
+Reads `retry`, `timeout`, `timeout_mode`, `retry_delay`, and `backoff` from the `@action` decorator and manages the full retry loop:
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,8 @@ flowchart TD
     G -->|no| J["raise exception"]
 ```
 
-- If `timeout > 0`: uses `ThreadPoolExecutor` with a real deadline
+- If `timeout > 0` and `timeout_mode` is `"thread"` (default): runs the step in a thread and fails the task at the deadline; the thread keeps running until the step returns
+- If `timeout > 0` and `timeout_mode` is `"process"`: runs the step in its own process and stops that process at the deadline (see [Task timeout](../tutorial/task-timeout.md))
 - If execution fails and `attempt < max_attempts`: sets `status = RETRY`, waits, and retries
 - If `backoff = True`: doubles the delay after each failed attempt
 
