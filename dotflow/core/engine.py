@@ -32,6 +32,26 @@ from dotflow.core.types import TypeStatus
 from dotflow.logging import logger
 
 
+def discard_checkpoint(task: Task) -> None:
+    """Removes what an earlier run saved, so resume runs the task again."""
+    storage = task.config.storage
+
+    try:
+        key = storage.key(task=task)
+
+        try:
+            storage.delete(key=key)
+        except NotImplementedError:
+            if storage.get(key=key).storage is not None:
+                storage.post(key=key, context=Context())
+    except Exception as error:
+        logger.error(
+            "Could not remove the checkpoint of the failed task %s: %s",
+            task.task_id,
+            error,
+        )
+
+
 class TaskEngine:
     """Manages the execution lifecycle of a single task.
 
@@ -87,6 +107,7 @@ class TaskEngine:
             self.task.errors = err
             self.task.current_context = None
             self.task.status = TypeStatus.FAILED
+            discard_checkpoint(task=self.task)
         else:
             if self.task.status in (
                 TypeStatus.IN_PROGRESS,
