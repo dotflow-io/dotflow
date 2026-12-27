@@ -10,9 +10,15 @@ Requires `pip install dotflow[scheduler]`
 
 {* ./docs_src/scheduler/scheduler_cron.py hl[2,17,23] *}
 
+## Each tick is a new run
+
+Every tick runs all the steps on its own copy of the tasks, so runs do not share status, errors, context or checkpoints, even with `overlap="parallel"`. Each run gets a new `workflow_id`, unless you set one; a fixed `workflow_id` is kept and only the task ids change. Calling `workflow.start()` twice still runs the workflow once.
+
+In a scheduled run, `mode="background"` waits for the tasks to finish, so the overlap strategy applies to it too.
+
 ## With resume
 
-Combine scheduling with checkpoint-based resume. If a run fails, the next scheduled run picks up from the last completed step.
+Combine scheduling with checkpoint-based resume. If a run fails, the next scheduled run picks up from the last completed step. After a run that completes, the next one starts from the first step again. This state is kept by the running scheduler process.
 
 {* ./docs_src/scheduler/scheduler_resume.py hl[22:24,30] *}
 

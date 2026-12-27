@@ -10,9 +10,15 @@ Requer `pip install dotflow[scheduler]`
 
 {* ./docs_src/scheduler/scheduler_cron.py hl[4,17,24] *}
 
+## Cada tick é uma nova execução
+
+Cada tick roda todos os passos sobre uma cópia própria das tasks, então as execuções não compartilham status, erros, contexto nem checkpoints, mesmo com `overlap="parallel"`. Cada execução recebe um novo `workflow_id`, a menos que você defina um; um `workflow_id` fixo é mantido e só os ids das tasks mudam. Chamar `workflow.start()` duas vezes continua rodando o workflow uma única vez.
+
+Em uma execução agendada, `mode="background"` espera as tasks terminarem, então a estratégia de overlap também vale para ela.
+
 ## Com resume
 
-Combine agendamento com checkpoint. Se uma execução falhar, a próxima execução agendada continua do último passo concluído.
+Combine agendamento com checkpoint. Se uma execução falhar, a próxima execução agendada continua do último passo concluído. Depois de uma execução concluída, a seguinte começa novamente do primeiro passo. Esse estado é mantido pelo processo do scheduler em execução.
 
 {* ./docs_src/scheduler/scheduler_resume.py hl[22:24,32] *}
 
