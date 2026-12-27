@@ -1,0 +1,30 @@
+[project]
+name = "dotflow"
+type = "library"
+ci = "github"
+language = "python"
+
+[source_host]
+kind = "github"
+repo = "dotflow-io/dotflow"
+
+[release]
+strategy = "semver"
+changelog = "conventional"
+
+[deploy]
+
+[[deploy.targets]]
+name = "pypi"
+kind = "pypi"
+run_by = "github_actions"
+workflow = "python-publish-pypi.yml"
+package = "dotflow"
+stages = ["pypi", "testpypi"]
+
+[[deploy.targets]]
+name = "docs"
+kind = "github-pages"
+run_by = "github_actions"
+workflow = "docs-deploy.yml"
+stages = ["github-pages"]
