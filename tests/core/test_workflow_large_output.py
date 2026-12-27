@@ -134,7 +134,7 @@ def test_wait_stays_within_the_windows_handle_limit(monkeypatch):
     connections = [Mock(**{"poll.return_value": False}) for _ in range(70)]
     ready = connections[-1]
     ready.poll.return_value = True
-    ready.recv.return_value = {"task": "report"}
+    ready.recv.return_value = {"task": {"current_context": "done"}}
     sizes = []
 
     def limited_wait(items, timeout=None):
@@ -157,7 +157,7 @@ def test_wait_stays_within_the_windows_handle_limit(monkeypatch):
 
     flow._read_reports()
 
-    assert flow.queue == [{"task": "report"}]
+    assert flow.queue == [{"task": {"current_context": "done"}}]
     assert max(sizes) <= 63
 
 
