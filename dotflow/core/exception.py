@@ -34,6 +34,10 @@ MESSAGE_INVALID_ON_INPUT_CHANGE = (
     "on_input_change must be one of 'reuse', 'reset', 'raise'; got '{value}'."
 )
 
+MESSAGE_INVALID_CONCURRENCY_LIMIT = (
+    "{name} must be a positive integer or None; got '{value}'."
+)
+
 
 class MissingActionDecorator(Exception):
     def __init__(self):
@@ -97,6 +101,12 @@ class InputChangedError(Exception):
 class InvalidOnInputChange(Exception):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
+
+class InvalidConcurrencyLimit(Exception):
+    def __init__(self, name: str, value):
+        super().__init__(
+            MESSAGE_INVALID_CONCURRENCY_LIMIT.format(name=name, value=value)
+        )
 
 
 class TaskError:

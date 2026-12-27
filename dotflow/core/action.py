@@ -6,6 +6,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from types import FunctionType
 
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
 from dotflow.core.exception import ExecutionWithClassError
 
@@ -81,6 +82,9 @@ class Action:
 
         backoff (bool): Exponential backoff. Doubles retry_delay after each attempt.
 
+        max_concurrency (int): Maximum number of tasks of this step running
+            at the same time in parallel mode.
+
     """
 
     def __init__(
@@ -91,6 +95,7 @@ class Action:
         timeout: int = 0,
         retry_delay: int = 1,
         backoff: bool = False,
+        max_concurrency: int = None,
     ) -> None:
         self.func = func
         self.task = task
@@ -98,6 +103,9 @@ class Action:
         self.timeout = timeout
         self.retry_delay = retry_delay
         self.backoff = backoff
+        self.max_concurrency = validate_limit(
+            name="max_concurrency", value=max_concurrency
+        )
         self.params = []
 
     def __call__(self, *args, **kwargs):
@@ -144,6 +152,7 @@ class Action:
         action.timeout = self.timeout
         action.retry_delay = self.retry_delay
         action.backoff = self.backoff
+        action.max_concurrency = self.max_concurrency
 
         return action
 

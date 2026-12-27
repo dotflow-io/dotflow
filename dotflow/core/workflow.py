@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
+from collections import Counter
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import datetime
 from multiprocessing import get_context
 from queue import Empty
 from uuid import UUID, uuid4
 
 from dotflow.abc.flow import Flow
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
 from dotflow.core.exception import (
@@ -36,8 +40,6 @@ else:
     if sys.platform == "darwin" and hasattr(
         multiprocessing, "set_forkserver_preload"
     ):
-        import os
-
         os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
     _mp = get_context("fork")
 
@@ -96,6 +98,10 @@ class Manager:
 
         workflow_id (UUID): Workflow ID.
 
+        max_workers (int):
+            Maximum number of worker processes in **parallel** mode. Overrides
+            **Config.max_concurrency**. Defaults to the number of CPUs.
+
         resume (bool):
             If True, checks for existing checkpoints before executing each task.
             Tasks with a checkpoint are skipped and their saved context is used.
@@ -123,6 +129,7 @@ class Manager:
         on_input_change: str = "reuse",
         fingerprint: str | None = None,
         config=None,
+        max_workers: int | None = None,
     ) -> None:
         self.tasks = tasks
         self.on_success = on_success
@@ -130,6 +137,9 @@ class Manager:
         self.workflow_id = workflow_id or uuid4()
         self.started = datetime.now()
         self.config = config
+        self.max_workers = validate_limit(
+            name="max_workers", value=max_workers
+        ) or getattr(config, "max_concurrency", None)
 
         if on_input_change not in VALID_POLICIES:
             raise InvalidOnInputChange(value=on_input_change)
@@ -280,7 +290,7 @@ class Manager:
 
     def parallel(self, **kwargs) -> list[Task]:
         """Run task groups in parallel using multiprocessing."""
-        process = Parallel(**kwargs)
+        process = Parallel(max_workers=self.max_workers, **kwargs)
         return process.get_tasks()
 
 
@@ -460,14 +470,21 @@ class Background(Flow):
 
 
 class Parallel(Flow):
-    """Execute task groups in parallel using multiprocessing."""
+    """Execute tasks in parallel using a bounded number of processes."""
+
+    def __init__(
+        self, *args, max_workers: int | None = None, **kwargs
+    ) -> None:
+        self.max_workers = max_workers
+        super().__init__(*args, **kwargs)
 
     def setup_queue(self) -> None:
         self.queue = _mp.Queue()
         self._processes = []
+        self._results = {}
 
     def get_tasks(self) -> list[Task]:
-        contexts = {}
+        contexts = dict(self._results)
         while len(contexts) < len(self.tasks):
             try:
                 contexts.update(self.queue.get(timeout=0.1))
@@ -522,19 +539,48 @@ class Parallel(Flow):
 
     def run(self) -> None:
         previous_context = Context(workflow_id=self.workflow_id)
+        limit = self.max_workers or os.cpu_count() or 1
+        pending = list(self.tasks)
+        active = {}
+        results = {}
 
-        for task in self.tasks:
-            process = _mp.Process(
-                target=self._run_task,
-                args=(
-                    task,
-                    self.workflow_id,
-                    previous_context,
-                    self._flow_callback,
-                ),
-            )
-            process.start()
-            self._processes.append(process)
+        while pending or active:
+            while len(active) < limit:
+                task = self._next_task(pending=pending, active=active)
 
-        for process in self._processes:
-            process.join()
+                if task is None:
+                    break
+
+                process = _mp.Process(
+                    target=self._run_task,
+                    args=(
+                        task,
+                        self.workflow_id,
+                        previous_context,
+                        self._flow_callback,
+                    ),
+                )
+                process.start()
+                self._processes.append(process)
+                active[process] = task.step
+
+            with suppress(Empty):
+                results.update(self.queue.get(timeout=0.01))
+
+            for process in [item for item in active if not item.is_alive()]:
+                process.join()
+                del active[process]
+
+        self._results = results
+
+    @staticmethod
+    def _next_task(pending: list[Task], active: dict) -> Task | None:
+        running = Counter(active.values())
+
+        for index, task in enumerate(pending):
+            step_limit = getattr(task.step, "max_concurrency", None)
+
+            if step_limit is None or running[task.step] < step_limit:
+                return pending.pop(index)
+
+        return None
