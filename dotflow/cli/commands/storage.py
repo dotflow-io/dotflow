@@ -34,8 +34,10 @@ class StorageResolver:
         return resolver()
 
     def _resolve_local(self):
-        storage_cls = {"default": StorageDefault, "file": StorageFile}
-        return storage_cls[self.params.storage](path=self.params.path)
+        if self.params.storage == "default":
+            return StorageDefault()
+
+        return StorageFile(path=self.params.path)
 
     def _resolve_s3(self):
         self._require("bucket")
