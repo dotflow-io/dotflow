@@ -2,7 +2,9 @@
 
 import pickle
 import unittest
+from inspect import getmembers, isclass
 
+from dotflow.core import exception as exception_module
 from dotflow.core.exception import (
     MESSAGE_EXECUTION_NOT_EXIST,
     MESSAGE_MISSING_STEP_DECORATOR,
@@ -14,6 +16,7 @@ from dotflow.core.exception import (
     ExecutionWithClassError,
     ImportModuleError,
     InputChangedError,
+    InvalidChainGroups,
     InvalidFlowTarget,
     InvalidOnInputChange,
     InvalidWorkflowFactory,
@@ -59,12 +62,19 @@ class TestExceptionHierarchy(unittest.TestCase):
             ExecutionWithClassError(),
             InputChangedError(workflow_id="workflow"),
             InvalidOnInputChange(value="value"),
+            InvalidChainGroups(mode="parallel"),
         ]
 
         for exception in exceptions:
             with self.subTest(exception=type(exception).__name__):
                 self.assertIsInstance(exception, DotflowError)
                 self.assertIsInstance(exception, Exception)
+
+    def test_every_module_exception_inherits_from_root(self):
+        for name, value in getmembers(exception_module, isclass):
+            if issubclass(value, BaseException):
+                with self.subTest(exception=name):
+                    self.assertTrue(issubclass(value, DotflowError))
 
     def test_new_exceptions_inherit_from_root(self):
         for exception in (

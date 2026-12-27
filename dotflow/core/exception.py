@@ -40,6 +40,10 @@ MESSAGE_INVALID_ON_INPUT_CHANGE = (
 )
 MESSAGE_RETRY_EXHAUSTED = "Task {task_id} failed after {attempts} attempts"
 MESSAGE_TASK_TIMEOUT = "Task {task_id} exceeded timeout of {seconds}s"
+MESSAGE_CHAIN_GROUPS_MODE = (
+    "chain_groups cannot be used with the '{mode}' mode, where tasks do not "
+    "receive the context of other tasks."
+)
 
 
 class DotflowError(Exception):
@@ -152,6 +156,11 @@ class InputChangedError(DotflowError):
 class InvalidOnInputChange(DotflowError):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
+
+
+class InvalidChainGroups(DotflowError):
+    def __init__(self, mode: str):
+        super().__init__(MESSAGE_CHAIN_GROUPS_MODE.format(mode=mode))
 
 
 class TaskError:

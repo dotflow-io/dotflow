@@ -72,6 +72,7 @@ except DotflowError as error:
 | `ExecutionModeNotExist`   | The execution mode does not exist                            |
 | `ExecutionWithClassError` | A class step method is called without its instance           |
 | `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
+| `InvalidChainGroups`      | `chain_groups` is used with the `parallel` mode              |
 | `InputChangedError`       | `initial_context` differs from the stored checkpoint         |
 | `InvalidWorkflowFactory`  | `--workflow` does not return a `DotFlow` instance            |
 | `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |

@@ -37,3 +37,5 @@
 ::: dotflow.core.exception.InputChangedError
 
 ::: dotflow.core.exception.InvalidOnInputChange
+
+::: dotflow.core.exception.InvalidChainGroups
