@@ -20,6 +20,7 @@ from dotflow.core.engine import TaskEngine
 from dotflow.core.exception import (
     ExecutionModeNotExist,
     InputChangedError,
+    InvalidChainGroups,
     InvalidOnInputChange,
 )
 from dotflow.core.fingerprint import (
@@ -107,6 +108,11 @@ class Manager:
             Tasks with a checkpoint are skipped and their saved context is used.
             Requires a persistent storage provider and a fixed workflow_id.
 
+        chain_groups (bool):
+            If True, groups run one after another, in the order in which they
+            were added, and the last context of a group is the previous
+            context of the next one. By default groups are independent.
+
     Attributes:
         on_success (Callable):
 
@@ -130,6 +136,7 @@ class Manager:
         fingerprint: str | None = None,
         config=None,
         max_workers: int | None = None,
+        chain_groups: bool = False,
     ) -> None:
         self.tasks = tasks
         self.on_success = on_success
@@ -140,6 +147,9 @@ class Manager:
         self.max_workers = validate_limit(
             name="max_workers", value=max_workers
         ) or getattr(config, "max_concurrency", None)
+
+        if chain_groups and mode == TypeExecution.PARALLEL:
+            raise InvalidChainGroups(mode=mode)
 
         if on_input_change not in VALID_POLICIES:
             raise InvalidOnInputChange(value=on_input_change)
@@ -175,6 +185,13 @@ class Manager:
             raise ExecutionModeNotExist()
 
         execution = getattr(self, mode)
+
+        if chain_groups:
+            tasks = [task for group in groups.values() for task in group]
+            groups = {"default": tasks}
+
+            if mode != TypeExecution.BACKGROUND:
+                execution = self.sequential
 
         self.tasks = execution(
             tasks=tasks,
