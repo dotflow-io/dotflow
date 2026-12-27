@@ -1,277 +1,267 @@
-"""Workflow visualizer — terminal and Mermaid rendering."""
+"""Workflow visualizer for terminal and Mermaid output."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from rich.cells import cell_len, set_cell_size
 from rich.console import Console
 from rich.text import Text
+
+from dotflow.core.types.execution import TypeExecution
+from dotflow.core.types.status import TypeStatus
+from dotflow.core.workflow import grouper
 
 if TYPE_CHECKING:
     from dotflow.core.task import Task
 
 console = Console()
 
-# ── Box-drawing constants ─────────────────────────────────────────────────────
-
-_TL = "┌"
-_TR = "┐"
-_BL = "└"
-_BR = "┘"
-_H = "─"
-_V = "│"
-_ARR = "──▶"
-_FORK = "┬"
-_JOIN_TOP = "┐"
-_JOIN_BOT = "┘"
-_BRANCH_TOP = "┌"
-_BRANCH_BOT = "└"
+_BOX_WIDTH = 18
+_ARROW = " ──▶ "
+_GROUP_INDENT = "  "
 
 
 def _task_name(task: Task) -> str:
     step = task.step
 
     func = getattr(step, "func", None)
+
     if func is not None:
         return getattr(func, "__name__", None) or type(func).__name__
 
-    # @action(retry=N) wraps the original function in a closure.
-    # We must introspect __closure__ to recover the original function name
-    # because the wrapper doesn't preserve __name__.
-    if callable(step) and getattr(step, "__closure__", None):
+    if getattr(step, "__closure__", None):
         free_vars = step.__code__.co_freevars
-        cells = step.__closure__
+
         if "args" in free_vars:
-            args_cell = cells[free_vars.index("args")].cell_contents
-            if args_cell:
+            args = step.__closure__[free_vars.index("args")].cell_contents
+
+            if args:
                 return (
-                    getattr(args_cell[0], "__name__", None)
-                    or type(args_cell[0]).__name__
+                    getattr(args[0], "__name__", None)
+                    or type(args[0]).__name__
                 )
 
     return getattr(step, "__name__", None) or type(step).__name__
 
 
-def _action_instance(task: Task):
-    """Return the Action instance for a task regardless of decoration style."""
-    step = task.step
-    if hasattr(step, "retry"):
-        return step
-    if callable(step) and getattr(step, "__closure__", None):
-        free_vars = step.__code__.co_freevars
-        if "self" in free_vars:
-            return step.__closure__[free_vars.index("self")].cell_contents
-    return None
-
-
 def _task_config(task: Task) -> list[str]:
-    """Return notable config lines for the box body (retry, timeout)."""
+    """Return the retry and timeout lines of a task box."""
     lines = []
-    action = _action_instance(task)
-    if action is None:
-        return lines
-    if getattr(action, "retry", 1) != 1:
-        lines.append(f"retry: {action.retry}")
-    if getattr(action, "timeout", 0):
-        lines.append(f"timeout: {action.timeout}s")
+    retry = getattr(task.step, "retry", 1)
+    timeout = getattr(task.step, "timeout", 0)
+
+    if retry != 1:
+        lines.append(f"retry: {retry}")
+
+    if timeout:
+        lines.append(f"timeout: {timeout}s")
+
     return lines
 
 
-def _task_status(task: Task) -> str | None:
-    """Return a status line if the task has already been executed."""
-    from dotflow.core.types.status import TypeStatus
+def _task_status(task: Task) -> list[str]:
+    """Return the status lines of an executed task."""
+    if task.status == TypeStatus.NOT_STARTED:
+        return []
 
-    status = getattr(task, "_status", None)
-    if status is None or status == TypeStatus.NOT_STARTED:
-        return None
+    symbol = (TypeStatus.get_symbol(task.status) or "").replace("\ufe0f", "")
+    duration = "" if task.duration is None else f" {task.duration:.2f}s"
+    lines = [f"{symbol}{duration}".strip()]
 
-    symbol = TypeStatus.get_symbol(status) or ""
-    duration = getattr(task, "_duration", None)
-    dur_str = f" {duration:.2f}s" if duration is not None else ""
-    errors = getattr(task, "_errors", None) or []
-    err_str = ""
-    if errors:
-        last = errors[-1]
-        exc = getattr(last, "exception", None)
-        if exc:
-            err_str = f"\n{exc}"
-    return f"{symbol}{dur_str}{err_str}".strip()
+    if task.errors:
+        lines.append(str(task.errors[-1].exception))
+
+    return lines
 
 
-# ── Box builder ───────────────────────────────────────────────────────────────
+def _fit(text: str, width: int) -> str:
+    """Pad or truncate text to an exact number of terminal cells."""
+    if cell_len(text) > width:
+        return set_cell_size(text, width - 1) + "…"
+
+    return set_cell_size(text, width)
 
 
-def _build_box(task: Task, width: int = 16) -> list[str]:
-    """Return a list of strings representing a single task box."""
-    name = _task_name(task)
-    config_lines = _task_config(task)
-    status_line = _task_status(task)
+def _build_box(task: Task, width: int = _BOX_WIDTH) -> list[str]:
+    """Return the lines of a single task box."""
+    content = [_task_name(task)]
+    config = _task_config(task)
 
-    inner = width - 2
+    if config:
+        content += ["", *config]
 
-    def pad(text: str) -> str:
-        text = text[:inner]
-        return f"{_V} {text:<{inner - 1}}{_V}"
+    content += _task_status(task)
+    rows = [f"│ {_fit(line, width - 3)}│" for line in content]
 
-    top = _TL + _H * (width - 2) + _TR
-    bot = _BL + _H * (width - 2) + _BR
-
-    rows = [top, pad(name)]
-
-    if config_lines:
-        rows.append(pad(""))
-        for line in config_lines:
-            rows.append(pad(line))
-
-    if status_line:
-        for line in status_line.splitlines():
-            rows.append(pad(line))
-
-    rows.append(bot)
-    return rows
+    return [
+        "┌" + "─" * (width - 2) + "┐",
+        *rows,
+        "└" + "─" * (width - 2) + "┘",
+    ]
 
 
-# ── Sequential renderer ───────────────────────────────────────────────────────
+def _join_row(boxes: list[list[str]], lead: str) -> list[str]:
+    """Place boxes side by side, connected by arrows on the name row."""
+    height = max(len(box) for box in boxes)
+    filler = f"│{' ' * (_BOX_WIDTH - 2)}│"
+    padded = [
+        box[:-1] + [filler] * (height - len(box)) + box[-1:] for box in boxes
+    ]
+    lines = []
+
+    for row in range(height):
+        connector = _ARROW if row == 1 else " " * len(_ARROW)
+        prefix = connector if lead else ""
+        lines.append(prefix + connector.join(box[row] for box in padded))
+
+    return lines
 
 
-def _render_sequential(tasks: list[Task]) -> str:
+def _render_sequential(tasks: list[Task], width: int | None = None) -> str:
+    """Render a chain of tasks, continuing on new rows to fit the width."""
     if not tasks:
         return "(no tasks)"
 
-    box_w = 18
-    connector = f" {_ARR} "
-    boxes = [_build_box(t, width=box_w) for t in tasks]
-    height = max(len(b) for b in boxes)
+    boxes = [_build_box(task) for task in tasks]
+    per_row = len(boxes)
 
-    # Pad all boxes to same height (insert blank lines before bottom border)
-    padded = []
-    for box in boxes:
-        if len(box) < height:
-            inner_w = box_w - 2
-            filler = f"{_V} {' ' * (inner_w - 1)}{_V}"
-            box = box[:-1] + [filler] * (height - len(box)) + [box[-1]]
-        padded.append(box)
+    if width:
+        per_row = max(1, width // (_BOX_WIDTH + len(_ARROW)))
 
-    mid = 1
-    lines = []
-    for row in range(height):
-        parts = []
-        for i, box in enumerate(padded):
-            parts.append(box[row])
-            if i < len(padded) - 1:
-                parts.append(connector if row == mid else " " * len(connector))
-        lines.append("".join(parts))
+    rows = [
+        "\n".join(_join_row(boxes[start : start + per_row], _ARROW[:start]))
+        for start in range(0, len(boxes), per_row)
+    ]
 
-    return "\n".join(lines)
-
-
-# ── Parallel renderer ─────────────────────────────────────────────────────────
+    return "\n\n".join(rows)
 
 
 def _render_parallel(tasks: list[Task]) -> str:
-    """
-    Render parallel tasks as a fork/join diagram:
-
-        ┌──────────┐     ┌────────────┐
-        │ task_a   │─┬──▶│ parallel_1 │──┐
-        └──────────┘ │   └────────────┘  │  ┌──────────┐
-                     │   ┌────────────┐  ├─▶│  join?   │
-                     └──▶│ parallel_2 │──┘  └──────────┘
-                         └────────────┘
-    For dotflow parallel mode all tasks run concurrently so we just
-    show them stacked with a leading/trailing bracket.
-    """
+    """Render tasks stacked, joined by a bracket from the first to the last."""
     if not tasks:
         return "(no tasks)"
 
-    box_w = 18
-    boxes = [_build_box(t, width=box_w) for t in tasks]
-    box_h = max(len(b) for b in boxes)
-
-    padded = []
-    for box in boxes:
-        if len(box) < box_h:
-            inner_w = box_w - 2
-            filler = f"{_V} {' ' * (inner_w - 1)}{_V}"
-            box = box[:-1] + [filler] * (box_h - len(box)) + [box[-1]]
-        padded.append(box)
-
-    indent = "  "
-
     lines = []
-    for t_idx, box in enumerate(padded):
-        for b_row, b_line in enumerate(box):
-            if len(tasks) == 1:
-                bracket = "  "
-            elif t_idx == 0 and b_row == box_h // 2:
-                bracket = "┌─"
-            elif t_idx == len(tasks) - 1 and b_row == box_h // 2:
-                bracket = "└─"
-            elif b_row == box_h // 2:
-                bracket = "├─"
-            elif (
-                (t_idx == 0 and b_row > box_h // 2)
-                or (t_idx == len(tasks) - 1 and b_row < box_h // 2)
-                or t_idx > 0
-            ):
-                bracket = "│ "
-            else:
-                bracket = "  "
+    anchors = []
 
-            lines.append(f"{indent}{bracket}{b_line}")
+    for index, task in enumerate(tasks):
+        if index:
+            lines.append("")
 
-        if t_idx < len(tasks) - 1:
-            lines.append(f"{indent}│ ")
+        anchors.append(len(lines) + 1)
+        lines.extend(_build_box(task))
 
-    return "\n".join(lines)
+    if len(tasks) == 1:
+        return "\n".join(f"    {line}" for line in lines)
+
+    first, last = anchors[0], anchors[-1]
+    output = []
+
+    for row, line in enumerate(lines):
+        if row == first:
+            bracket = "┌─"
+        elif row == last:
+            bracket = "└─"
+        elif row in anchors:
+            bracket = "├─"
+        elif first < row < last:
+            bracket = "│ "
+        else:
+            bracket = "  "
+
+        output.append(f"  {bracket}{line}".rstrip())
+
+    return "\n".join(output)
 
 
-# ── Group renderer ────────────────────────────────────────────────────────────
-
-
-def _render_groups(groups: dict[str, list[Task]]) -> str:
-    """Render sequential groups — each group runs in its own process."""
+def _render_groups(
+    groups: dict[str, list[Task]], width: int | None = None
+) -> str:
+    """Render one chain per group."""
+    body_width = width - len(_GROUP_INDENT) * 2 if width else None
     sections = []
+
     for group_name, tasks in groups.items():
-        header = f"  ── group: {group_name} ──"
-        body = _render_sequential(tasks)
-        indented = "\n".join("  " + line for line in body.splitlines())
-        sections.append(f"{header}\n{indented}")
+        body = _render_sequential(tasks, width=body_width)
+        indented = "\n".join(
+            _GROUP_INDENT * 2 + line if line else ""
+            for line in body.splitlines()
+        )
+        sections.append(
+            f"{_GROUP_INDENT}── group: {group_name} ──\n{indented}"
+        )
+
     return "\n\n".join(sections)
 
 
-# ── Mermaid export ────────────────────────────────────────────────────────────
+def _mermaid_label(text: str) -> str:
+    return (
+        text.replace("#", "#35;")
+        .replace('"', "#quot;")
+        .replace("<", "#lt;")
+        .replace(">", "#gt;")
+    )
+
+
+def _resolve_mode(tasks: list[Task], mode: str) -> str:
+    """Return the mode the workflow runs in, detecting sequential groups."""
+    if mode == TypeExecution.SEQUENTIAL and len(grouper(tasks)) > 1:
+        return "sequential_group"
+
+    return mode
 
 
 def _render_mermaid(tasks: list[Task], mode: str) -> str:
-    lines = ["graph LR"]
-    names = [_task_name(t) for t in tasks]
-    # Use positional suffixes as node IDs to prevent Mermaid collapsing
-    # duplicate function names into a single node (self-loop).
-    node_ids = [f"{name}_{i}" for i, name in enumerate(names)]
+    mode = _resolve_mode(tasks, mode)
+    nodes = {
+        id(task): (f"n{index}", _mermaid_label(_task_name(task)))
+        for index, task in enumerate(tasks)
+    }
 
-    if mode == "parallel":
-        lines.append("  START:::hidden")
-        lines.append("  END:::hidden")
-        for node_id, name in zip(node_ids, names):
-            lines.append(f'  START --> {node_id}["{name}"]')
-            lines.append(f'  {node_id}["{name}"] --> END')
+    def declare(task: Task) -> str:
+        node_id, label = nodes[id(task)]
+        return f'{node_id}["{label}"]'
+
+    def chain(items: list[Task], indent: str) -> list[str]:
+        ids = [nodes[id(task)][0] for task in items]
+        declarations = [f"{indent}{declare(task)}" for task in items]
+        edges = [f"{indent}{a} --> {b}" for a, b in zip(ids, ids[1:])]
+        return declarations + edges
+
+    lines = ["graph LR"]
+
+    if mode == TypeExecution.PARALLEL:
+        lines += ["  START:::hidden", "  END:::hidden"]
+
+        for task in tasks:
+            lines.append(f"  START --> {declare(task)}")
+            lines.append(f"  {nodes[id(task)][0]} --> END")
+
         lines.append("  classDef hidden display:none")
-    else:
-        for i in range(len(node_ids) - 1):
+    elif mode == "sequential_group":
+        for index, (group_name, items) in enumerate(grouper(tasks).items()):
             lines.append(
-                f'  {node_ids[i]}["{names[i]}"] --> {node_ids[i + 1]}["{names[i + 1]}"]'
+                f'  subgraph g{index}["{_mermaid_label(group_name)}"]'
             )
+            lines += chain(items, "    ")
+            lines.append("  end")
+    else:
+        lines += chain(tasks, "  ")
 
     return "\n".join(lines)
 
 
-# ── Public API ────────────────────────────────────────────────────────────────
+def _print_raw(text: str) -> None:
+    """Print text as is: no markup, emoji codes or rich line wrapping."""
+    console.print(
+        text, markup=False, emoji=False, highlight=False, soft_wrap=True
+    )
 
 
 def visualize(
     tasks: list[Task],
-    mode: str = "sequential",
+    mode: str = TypeExecution.SEQUENTIAL,
     fmt: str = "terminal",
 ) -> None:
     """
@@ -279,43 +269,32 @@ def visualize(
 
     Args:
         tasks: The task list from a DotFlow / TaskBuilder instance.
-        mode:  Execution mode string — 'sequential', 'parallel',
-               'background', or 'sequential_group'.
-        fmt:   Output format — 'terminal' (default) or 'mermaid'.
+        mode:  Execution mode: 'sequential', 'parallel', 'background'
+               or 'sequential_group'.
+        fmt:   Output format: 'terminal' (default) or 'mermaid'.
     """
-    from dotflow.core.workflow import grouper
-
     if fmt == "mermaid":
-        console.print(_render_mermaid(tasks, mode), highlight=False)
+        _print_raw(_render_mermaid(tasks, mode))
         return
 
-    # ── Terminal output ───────────────────────────────────────────────────────
-    has_groups = len(grouper(tasks)) > 1
+    mode = _resolve_mode(tasks, mode)
 
-    if mode == "parallel":
+    if mode == TypeExecution.PARALLEL:
         diagram = _render_parallel(tasks)
-        mode_label = "parallel"
-    elif mode == "background":
-        diagram = _render_sequential(tasks)
-        mode_label = "background"
-    elif has_groups or mode == "sequential_group":
-        diagram = _render_groups(grouper(tasks))
-        mode_label = "sequential_group"
+    elif mode == "sequential_group" and tasks:
+        diagram = _render_groups(grouper(tasks), width=console.width)
     else:
-        diagram = _render_sequential(tasks)
-        mode_label = "sequential"
+        diagram = _render_sequential(tasks, width=console.width)
 
-    task_count = len(tasks)
+    count = len(tasks)
     header = Text()
-    header.append("dotflow viz", style="bold cyan")
-    header.append(
-        f"  ·  {task_count} task{'s' if task_count != 1 else ''}", style="dim"
-    )
+    header.append("dotflow flow", style="bold cyan")
+    header.append(f"  ·  {count} task{'s' if count != 1 else ''}", style="dim")
     header.append("  ·  mode: ", style="dim")
-    header.append(mode_label, style="bold yellow")
+    header.append(str(mode), style="bold yellow")
 
     console.print()
     console.print(header)
     console.print()
-    console.print(diagram)
+    _print_raw(diagram)
     console.print()

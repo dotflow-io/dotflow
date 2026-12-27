@@ -18,6 +18,10 @@ MESSAGE_MODULE_NOT_FOUND = (
 MESSAGE_INVALID_WORKFLOW_FACTORY = (
     "'{factory}' must be a callable that returns a DotFlow instance."
 )
+MESSAGE_INVALID_FLOW_TARGET = (
+    "'{target}' is not a DotFlow instance, a TaskBuilder or a list of tasks. "
+    "Use --workflow for a factory that returns a DotFlow instance."
+)
 MESSAGE_WORKFLOW_FLAG_CONFLICT = (
     "{flag} is only valid with --step and cannot be used with --workflow."
 )
@@ -68,6 +72,11 @@ class InvalidWorkflowFactory(Exception):
         super().__init__(
             MESSAGE_INVALID_WORKFLOW_FACTORY.format(factory=factory)
         )
+
+
+class InvalidFlowTarget(Exception):
+    def __init__(self, target: str):
+        super().__init__(MESSAGE_INVALID_FLOW_TARGET.format(target=target))
 
 
 class WorkflowFlagConflict(Exception):

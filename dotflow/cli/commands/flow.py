@@ -1,35 +1,50 @@
 """Command flow module"""
 
 from dotflow.cli.command import Command
+from dotflow.core.dotflow import DotFlow
+from dotflow.core.exception import InvalidFlowTarget, InvalidWorkflowFactory
 from dotflow.core.module import Module
+from dotflow.core.task import Task, TaskBuilder
 from dotflow.utils.visualizer import visualize
 
 
 class FlowCommand(Command):
     def setup(self):
-        step = self.params.step
-        mode = self.params.mode
-        fmt = self.params.format
+        if getattr(self.params, "workflow", None):
+            tasks = self._tasks_from_factory(self.params.workflow)
+        else:
+            tasks = self._extract_tasks(self.params.step)
 
-        loaded = Module(value=step)
-        tasks = self._extract_tasks(loaded)
-        visualize(tasks=tasks, mode=mode, fmt=fmt)
+        visualize(tasks=tasks, mode=self.params.mode, fmt=self.params.format)
 
     @staticmethod
-    def _extract_tasks(obj) -> list:
-        """
-        Accept any of the three common ways a user might point us at tasks:
-          1. A DotFlow instance          → obj.task.queue
-          2. A TaskBuilder instance      → obj.queue
-          3. A plain list[Task]          → obj
-        """
-        if hasattr(obj, "task") and hasattr(obj.task, "queue"):
-            return list(obj.task.queue)
+    def _tasks_from_factory(path: str) -> list:
+        factory = Module(path)
 
-        if hasattr(obj, "queue"):
-            return list(obj.queue)
+        if not callable(factory):
+            raise InvalidWorkflowFactory(factory=path)
 
-        if isinstance(obj, list):
-            return obj
+        workflow = factory()
 
-        return []
+        if not isinstance(workflow, DotFlow):
+            raise InvalidWorkflowFactory(factory=path)
+
+        return list(workflow.task.queue)
+
+    @staticmethod
+    def _extract_tasks(path: str) -> list:
+        """Return the tasks of a DotFlow, a TaskBuilder or a list of tasks."""
+        target = Module(path)
+
+        if isinstance(target, DotFlow):
+            return list(target.task.queue)
+
+        if isinstance(target, TaskBuilder):
+            return list(target.queue)
+
+        if isinstance(target, list) and all(
+            isinstance(item, Task) for item in target
+        ):
+            return target
+
+        raise InvalidFlowTarget(target=path)
