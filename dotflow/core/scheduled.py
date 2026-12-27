@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from contextlib import suppress
 from copy import copy
 from datetime import datetime
 from uuid import uuid4
@@ -10,6 +11,7 @@ from uuid import uuid4
 from ulid import ULID
 
 from dotflow.core.engine import discard_checkpoint
+from dotflow.core.fingerprint import fp_key
 from dotflow.core.task import Task, TaskBuilder
 from dotflow.core.types.execution import TypeExecution
 from dotflow.core.types.status import TypeStatus
@@ -31,14 +33,14 @@ class ScheduledRunner:
     """Turns each scheduler tick into an independent run of a DotFlow.
 
     Every run works on its own copy of the tasks. With ``resume=True``, a run
-    that did not complete leaves its identifiers to the next tick, which
+    that did not complete leaves its identifiers to a later tick, which
     continues from its checkpoints.
     """
 
     def __init__(self, workflow) -> None:
         self.workflow = workflow
         self._lock = threading.Lock()
-        self._unfinished: tuple | None = None
+        self._unfinished: list[tuple] = []
         self._first = True
 
     def __getstate__(self) -> dict:
@@ -57,30 +59,18 @@ class ScheduledRunner:
         resume = kwargs.get("resume", False) and mode != TypeExecution.PARALLEL
         identity = self._claim(resume=resume)
         run = self._build(identity=identity)
-        tasks = run.task.queue
 
         try:
-            manager = self._execute(run=run, **kwargs)
-        except BaseException:
-            self._keep(run=run, resume=resume)
-            raise
-
-        self._mirror(tasks=tasks)
-
-        if all(task.status == TypeStatus.COMPLETED for task in tasks):
-            self._release(tasks=tasks)
-        else:
-            self._keep(run=run, resume=resume)
-
-        return manager
+            return self._execute(run=run, **kwargs)
+        finally:
+            self._settle(run=run, resume=resume)
 
     def _claim(self, resume: bool) -> tuple:
         with self._lock:
             first, self._first = self._first, False
 
             if resume and self._unfinished:
-                identity, self._unfinished = self._unfinished, None
-                return identity
+                return self._unfinished.pop(0)
 
         declared = self.workflow.task.queue
         unused = self.workflow._manager is None
@@ -154,19 +144,23 @@ class ScheduledRunner:
 
         return manager
 
-    def _keep(self, run, resume: bool) -> None:
-        if not resume:
-            self._release(tasks=run.task.queue)
+    def _settle(self, run, resume: bool) -> None:
+        tasks = run.task.queue
+        self._mirror(tasks=tasks)
+        completed = all(task.status == TypeStatus.COMPLETED for task in tasks)
+
+        if completed or not resume:
+            self._release(run=run)
             return
 
         declared = self.workflow.task.queue
         ids = {
             origin.task_id: task.task_id
-            for origin, task in zip(declared, run.task.queue)
+            for origin, task in zip(declared, tasks)
         }
 
         with self._lock:
-            self._unfinished = (run.workflow_id, ids)
+            self._unfinished.append((run.workflow_id, ids))
 
     def _mirror(self, tasks: list[Task]) -> None:
         with self._lock:
@@ -174,9 +168,14 @@ class ScheduledRunner:
                 for name in RUN_STATE:
                     declared.__dict__[name] = task.__dict__.get(name)
 
-    @staticmethod
-    def _release(tasks: list[Task]) -> None:
+    def _release(self, run) -> None:
         """Frees what an in-memory storage holds for a run nobody resumes."""
-        for task in tasks:
+        for task in run.task.queue:
             if task.config.storage.process_local:
                 discard_checkpoint(task=task)
+
+        storage = run._config.storage
+
+        if storage.process_local and not self.workflow._externally_provided_id:
+            with suppress(NotImplementedError):
+                storage.delete(key=fp_key(run.workflow_id))

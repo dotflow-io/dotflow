@@ -167,9 +167,54 @@ class TestScheduledRuns(unittest.TestCase):
         storage = StorageDefault()
         workflow, _ = self.build(storage=storage)
 
-        workflow.schedule()
+        workflow.schedule(resume=True)
 
         self.assertEqual(list(storage.list_keys("")), [])
+
+    def test_error_after_completed_run_is_not_resumed(self):
+        workflow, scheduler = self.build(ticks=1)
+        on_success = MagicMock(side_effect=[RuntimeError("callback"), None])
+        runner = workflow.schedule.keywords["workflow"]
+
+        with self.assertRaises(RuntimeError):
+            runner(resume=True, on_success=on_success)
+
+        runner(resume=True, on_success=on_success)
+
+        self.assertEqual(calls, ["first", "second"] * 2)
+
+    def test_every_failed_overlapping_run_is_resumed(self):
+        barrier = threading.Barrier(2, timeout=10)
+        attempts = []
+
+        @action
+        def fail_once():
+            attempts.append("run")
+
+            if len(attempts) <= 2:
+                barrier.wait()
+                raise ValueError("boom")
+
+        workflow = DotFlow(config=Config(scheduler=SchedulerTicks(ticks=0)))
+        workflow.task.add(step=fail_once)
+        runner = workflow.schedule.keywords["workflow"]
+        failed = []
+        threads = [
+            threading.Thread(
+                target=lambda: failed.append(runner(resume=True).workflow_id)
+            )
+            for _ in range(2)
+        ]
+
+        for thread in threads:
+            thread.start()
+
+        for thread in threads:
+            thread.join(timeout=10)
+
+        resumed = [runner(resume=True).workflow_id for _ in range(2)]
+
+        self.assertEqual(set(resumed), set(failed))
 
     def test_new_runs_are_registered_on_the_server(self):
         server = ServerDefault()
