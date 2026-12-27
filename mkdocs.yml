@@ -262,6 +262,7 @@ nav:
         - nav/how-to/cli/with-workflow.md
         - nav/how-to/cli/with-resume.md
         - nav/how-to/cli/with-deploy.md
+        - nav/how-to/cli/flow.md
     - Integrations:
       - Overview: nav/integrations/index.md
       - "Use integrations": nav/integrations/use-integrations.md

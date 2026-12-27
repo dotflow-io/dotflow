@@ -1,5 +1,11 @@
 # Release Notes
 
+## v1.0.8
+
+- [📦 PyPI - Build 1.0.8](https://pypi.org/project/dotflow/1.0.8)
+- [⚙️ Feature: `dotflow flow` draws a workflow pipeline in the terminal or as Mermaid (#108)](https://github.com/dotflow-io/dotflow/issues/108)
+- [🪲 Bug: `dotflow flow` output survives narrow terminals, groups and unrecognized objects (#359)](https://github.com/dotflow-io/dotflow/issues/359)
+
 ## v1.0.7
 
 - [📦 PyPI - Build 1.0.7](https://pypi.org/project/dotflow/1.0.7)
