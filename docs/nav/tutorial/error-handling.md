@@ -46,6 +46,40 @@ if task.errors:
 `task.error` is deprecated. Use `task.errors` instead.
 ///
 
+## Exception Hierarchy
+
+Every exception that Dotflow defines inherits from `DotflowError`. Catch it to handle library failures apart from errors in your own code.
+
+```python
+from dotflow import DotFlow
+from dotflow.core.exception import DotflowError
+
+workflow = DotFlow()
+
+try:
+    workflow.start(mode="unknown")
+except DotflowError as error:
+    print(f"Dotflow refused the workflow: {error}")
+```
+
+| Exception                 | Raised when                                                  |
+|---------------------------|--------------------------------------------------------------|
+| `MissingActionDecorator`  | A step has no `@action` decorator                            |
+| `NotCallableObject`       | A step or callback is not callable                           |
+| `ImportModuleError`       | A step given as a string cannot be imported                  |
+| `ModuleNotFound`          | An optional dependency is not installed                      |
+| `ExecutionModeNotExist`   | The execution mode does not exist                            |
+| `ExecutionWithClassError` | A class step method is called without its instance           |
+| `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
+| `InputChangedError`       | `initial_context` differs from the stored checkpoint         |
+| `InvalidWorkflowFactory`  | `--workflow` does not return a `DotFlow` instance            |
+| `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |
+| `WorkflowFlagConflict`    | A `--step` only flag is used with `--workflow`               |
+
+`ProblemOrdering`, `RetryExhausted`, `TaskTimeout`, `CycleError` and `CompensationFailed` are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs, including `ExecutionWithClassError`, is not propagated by `start()`. It is recorded in `task.errors`, as are retries and timeouts.
+
+`TaskError` is a record of a failure, not an exception, so it does not inherit from `DotflowError`.
+
 ## References
 
 - [TaskError](https://dotflow-io.github.io/dotflow/nav/reference/task-error/)
