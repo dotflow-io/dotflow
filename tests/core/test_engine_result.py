@@ -1,6 +1,7 @@
 """Test context of execution result"""
 
 import unittest
+from collections import namedtuple
 from functools import partial
 from types import FunctionType
 from uuid import uuid4
@@ -9,6 +10,7 @@ from dotflow.core.action import Action as action
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
 from dotflow.core.task import Task
+from dotflow.core.types import TypeStatus
 from tests.mocks import simple_callback
 
 
@@ -19,6 +21,26 @@ def inside():
 class Inside:
     def __init__(self):
         pass
+
+
+Point = namedtuple("Point", "x y")
+
+
+def run_generated():
+    return {"run": True}
+
+
+Generated = type("Generated", (), {"run": action(run_generated)})
+
+
+@action
+def task_namedtuple():
+    return Point(1, 2)
+
+
+@action
+def task_generated_class():
+    return Generated()
 
 
 @action
@@ -116,3 +138,15 @@ class TestExecutionResult(unittest.TestCase):
     def test_execution_result_class(self):
         task = self._run(task_class)
         self.assertIsInstance(task.current_context.storage, Inside)
+
+    def test_execution_result_namedtuple(self):
+        task = self._run(task_namedtuple)
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertEqual(task.current_context.storage, Point(1, 2))
+
+    def test_execution_result_class_without_source(self):
+        task = self._run(task_generated_class)
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertEqual(
+            task.current_context.storage[0].storage, {"run": True}
+        )
