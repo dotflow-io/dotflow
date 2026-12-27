@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.8 — 2026-12-27
+
+### Features
+- add dotflow viz — terminal pipeline visualization command (#160)
+
+### Bug Fixes
+- **cli:** correct the defects of the dotflow flow diagram (#359) (#360)
+
 ## v1.0.7 — 2026-12-27
 
 ### Bug Fixes
