@@ -6,9 +6,10 @@ from typing import Any
 
 from dotflow.abc.tracer import Tracer
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 
 
-class TracerSentry(Tracer):
+class TracerSentry(Rebuildable, Tracer):
     """
     Import:
         You can import the **TracerSentry** class with:

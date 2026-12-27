@@ -20,6 +20,18 @@ class StorageDefault(Storage):
         self._expirations: dict[str, float] = {}
         self._lock = threading.RLock()
 
+    def __getstate__(self) -> dict:
+        with self._lock:
+            return {
+                name: value.copy()
+                for name, value in self.__dict__.items()
+                if name != "_lock"
+            }
+
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state)
+        self._lock = threading.RLock()
+
     def post(
         self,
         key: str,

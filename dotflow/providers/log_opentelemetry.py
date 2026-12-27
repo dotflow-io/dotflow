@@ -7,10 +7,11 @@ from pathlib import Path
 
 from dotflow.abc.log import LEVELS, Log
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 from dotflow.settings import Settings as settings
 
 
-class LogOpenTelemetry(Log):
+class LogOpenTelemetry(Rebuildable, Log):
     """
     Import:
         You can import the **LogOpenTelemetry** class with:
