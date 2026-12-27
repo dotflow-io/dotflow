@@ -317,9 +317,7 @@ class Sequential(Flow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
@@ -402,9 +400,7 @@ class SequentialGroup(Flow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
@@ -445,9 +441,7 @@ class Background(Flow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
