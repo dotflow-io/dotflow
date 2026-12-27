@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.1.0 — 2026-12-27
+
+### Breaking Changes
+- **core:** start worker processes with spawn on every system (#291) (#373)
+
+### Features
+- **core:** stop a timed-out step with timeout_mode="process" (#233) (#370)
+- **core:** add DotflowError exception hierarchy (#367)
+- **core:** bound the number of processes in parallel mode (#293) (#369)
+- **core:** pass the context from one group to the next (#248) (#368)
+
+### Bug Fixes
+- **providers:** pickle StorageDefault subclasses with plain attributes (#382)
+- **core:** remove the earlier checkpoint when a task fails (#376) (#383)
+- **core:** wait for workers in batches on Windows (#378) (#381)
+- **core:** fail only the task whose output cannot be unpickled (#380)
+- **cli:** write UTF-8 when the output encoding lacks emoji (#384) (#385)
+- **core:** keep worker results in the parent in-memory storage (#375)
+- **core:** commit the checkpoint outside the current_context setter (#372)
+- **core:** read worker reports while the workers run (#365) (#371)
+
+### Docs
+- rename the v1.0.9 release notes to v1.1.0 (#395) (#396)
+- add the v1.0.9 release notes (#392) (#393)
+
+### CI
+- remove macOS from the test matrix for now (#390) (#391)
+- cache the virtualenv per operating system and Python version (#387)
+- **test:** run the tests on Windows, macOS and Linux (#364) (#366)
+
 ## v1.0.8 — 2026-12-27
 
 ### Features
