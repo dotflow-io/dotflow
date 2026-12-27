@@ -325,8 +325,16 @@ class Sequential(Flow):
                 break
 
 
-class SequentialGroup(Flow):
-    """Execute task groups sequentially using multiprocessing per group."""
+class ProcessFlow(Flow):
+    """Base for the modes that run tasks in worker processes."""
+
+    def __getstate__(self) -> dict:
+        return {
+            **self.__dict__,
+            "tasks": [],
+            "groups": {},
+            "_processes": [],
+        }
 
     def setup_queue(self) -> None:
         self.queue = _mp.Queue()
@@ -371,6 +379,10 @@ class SequentialGroup(Flow):
             }
         }
         self.queue.put(current_task)
+
+
+class SequentialGroup(ProcessFlow):
+    """Execute task groups sequentially using multiprocessing per group."""
 
     def run(self) -> None:
         for _, group_tasks in self.groups.items():
@@ -459,52 +471,8 @@ class Background(Flow):
         self.thread.start()
 
 
-class Parallel(Flow):
+class Parallel(ProcessFlow):
     """Execute task groups in parallel using multiprocessing."""
-
-    def setup_queue(self) -> None:
-        self.queue = _mp.Queue()
-        self._processes = []
-
-    def get_tasks(self) -> list[Task]:
-        contexts = {}
-        while len(contexts) < len(self.tasks):
-            try:
-                contexts.update(self.queue.get(timeout=0.1))
-            except Empty:
-                if all(not p.is_alive() for p in self._processes):
-                    break
-
-        for task in self.tasks:
-            if task.task_id in contexts:
-                task.current_context = contexts[task.task_id][
-                    "current_context"
-                ]
-                task.duration = contexts[task.task_id]["duration"]
-                task.errors = contexts[task.task_id]["errors"]
-                task.retry_count = contexts[task.task_id]["retry_count"]
-                task.status = contexts[task.task_id]["status"]
-            else:
-                task.status = TypeStatus.FAILED
-                task.errors = TaskError(
-                    RuntimeError(
-                        "Worker process terminated without reporting a result"
-                    )
-                )
-
-        return self.tasks
-
-    def _flow_callback(self, task: Task) -> None:
-        current_task = {
-            task.task_id: {
-                "current_context": task.current_context,
-                "duration": task.duration,
-                "errors": task.errors,
-                "retry_count": task.retry_count,
-                "status": task.status,
-            }
-        }
-        self.queue.put(current_task)
 
     @staticmethod
     def _run_task(task, workflow_id, previous_context, flow_callback):

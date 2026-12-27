@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from dotflow.abc.log import Log
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 
 
-class LogSentry(Log):
+class LogSentry(Rebuildable, Log):
     """
     Import:
         You can import the **LogSentry** class with:

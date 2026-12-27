@@ -22,6 +22,8 @@
 
 ::: dotflow.core.exception.ProblemOrdering
 
+::: dotflow.core.exception.CallableNotImportable
+
 ::: dotflow.core.exception.InvalidWorkflowFactory
 
 ::: dotflow.core.exception.WorkflowFlagConflict

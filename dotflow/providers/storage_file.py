@@ -11,11 +11,12 @@ from typing import Any
 
 from dotflow.abc.storage import Storage
 from dotflow.core.context import Context
+from dotflow.core.pickling import Rebuildable
 from dotflow.settings import Settings as settings
 from dotflow.utils import read_file, write_file
 
 
-class StorageFile(Storage):
+class StorageFile(Rebuildable, Storage):
     """File-backed storage."""
 
     def __init__(self, *args, path: str = settings.START_PATH, **kwargs):

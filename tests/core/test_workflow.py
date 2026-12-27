@@ -63,7 +63,8 @@ class TestWorkflow(unittest.TestCase):
         Manager(tasks=self.tasks, mode=TypeExecution.SEQUENTIAL)
 
     def test_with_execution_mode_background(self):
-        Manager(tasks=self.tasks, mode=TypeExecution.BACKGROUND)
+        manager = Manager(tasks=self.tasks, mode=TypeExecution.BACKGROUND)
+        manager.cleanup.join()
 
     def test_with_execution_mode_parallel(self):
         Manager(tasks=self.tasks, mode=TypeExecution.PARALLEL)

@@ -66,6 +66,7 @@ except DotflowError as error:
 |---------------------------|--------------------------------------------------------------|
 | `MissingActionDecorator`  | A step has no `@action` decorator                            |
 | `NotCallableObject`       | A step or callback is not callable                           |
+| `CallableNotImportable`   | A step or callback cannot be sent to a worker process        |
 | `ImportModuleError`       | A step given as a string cannot be imported                  |
 | `ModuleNotFound`          | An optional dependency is not installed                      |
 | `ExecutionModeNotExist`   | The execution mode does not exist                            |

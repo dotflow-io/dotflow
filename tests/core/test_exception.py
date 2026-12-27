@@ -6,6 +6,7 @@ import unittest
 from dotflow.core.exception import (
     MESSAGE_EXECUTION_NOT_EXIST,
     MESSAGE_MISSING_STEP_DECORATOR,
+    CallableNotImportable,
     CompensationFailed,
     CycleError,
     DotflowError,
@@ -49,6 +50,7 @@ class TestExceptionHierarchy(unittest.TestCase):
             ExecutionModeNotExist(),
             ImportModuleError(module="module"),
             NotCallableObject(name="name"),
+            CallableNotImportable(name="name"),
             ProblemOrdering(name="name"),
             ModuleNotFound(module="module", library="library"),
             InvalidWorkflowFactory(factory="factory"),
