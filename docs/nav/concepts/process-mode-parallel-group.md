@@ -2,6 +2,10 @@
 
 Tasks are organized into named groups. Groups run in parallel, but tasks within each group run sequentially, passing context between them.
 
+/// note
+Worker processes start with `spawn`. Define steps at the top level of a module and call `start()` under `if __name__ == "__main__":`. See [Worker processes](worker-processes.md).
+///
+
 ## Implementation
 
 {* ./docs_src/process_mode/parallel_group.py hl[26] *}

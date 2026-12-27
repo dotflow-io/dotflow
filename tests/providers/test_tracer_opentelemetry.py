@@ -1,5 +1,6 @@
 """Test TracerOpenTelemetry"""
 
+import pickle
 import sys
 import unittest
 from unittest.mock import MagicMock
@@ -41,6 +42,20 @@ class TestTracerOpenTelemetry(unittest.TestCase):
         tracer.start_workflow(workflow_id="wf-1", mode="sequential")
 
         self.assertIn("wf-1", tracer._spans)
+
+    def test_worker_process_keeps_the_workflow_as_parent(self):
+        tracer = TracerOpenTelemetry(service_name="test")
+        span = MagicMock()
+        span.get_span_context.return_value = "span-context"
+        tracer._spans["wf-123"] = span
+
+        restored = pickle.loads(pickle.dumps(tracer))
+
+        restored._trace.NonRecordingSpan.assert_called_with("span-context")
+        self.assertIs(
+            restored._spans["wf-123"],
+            restored._trace.NonRecordingSpan.return_value,
+        )
 
     def test_end_workflow_removes_span(self):
         tracer = TracerOpenTelemetry(service_name="test")

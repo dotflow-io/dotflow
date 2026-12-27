@@ -38,6 +38,10 @@
 
 ::: dotflow.core.exception.InvalidOnInputChange
 
+::: dotflow.core.exception.InvalidStartMethod
+
+::: dotflow.core.exception.TaskNotPicklable
+
 ::: dotflow.core.exception.InvalidChainGroups
 
 ::: dotflow.core.exception.InvalidConcurrencyLimit

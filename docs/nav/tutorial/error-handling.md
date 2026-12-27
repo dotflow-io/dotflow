@@ -67,6 +67,8 @@ except DotflowError as error:
 | `MissingActionDecorator`  | A step has no `@action` decorator                            |
 | `NotCallableObject`       | A callback or a `Config` provider has the wrong type         |
 | `CallableNotImportable`   | A step or callback cannot be sent to a worker process        |
+| `TaskNotPicklable`        | `initial_context` or a provider cannot be sent to a worker process |
+| `InvalidStartMethod`      | `mp_context` or `DOTFLOW_MP_CONTEXT` has an unknown value    |
 | `ImportModuleError`       | A step given as a string cannot be imported                  |
 | `ModuleNotFound`          | An optional dependency is not installed                      |
 | `ExecutionModeNotExist`   | The execution mode does not exist                            |
