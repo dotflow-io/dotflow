@@ -222,6 +222,7 @@ nav:
         - nav/concepts/process-mode-sequential-group.md
         - nav/concepts/process-mode-parallel.md
         - nav/concepts/process-mode-parallel-group.md
+        - nav/concepts/worker-processes.md
     - How-to guides:
       - Overview: nav/how-to/index.md
       - Workflows:

@@ -6,6 +6,10 @@ To run the groups one after another and pass the context from one to the next, u
 
 This mode is automatically selected when you use `mode="sequential"` with multiple groups. You can also use `mode="sequential_group"` explicitly.
 
+/// note
+Worker processes start with `spawn`. Define steps at the top level of a module and call `start()` under `if __name__ == "__main__":`. See [Worker processes](worker-processes.md).
+///
+
 ## Implementation
 
 {* ./docs_src/process_mode/sequential_group.py hl[32] *}

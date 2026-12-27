@@ -150,6 +150,7 @@ def test_wait_stays_within_the_windows_handle_limit(monkeypatch):
 
     flow = object.__new__(SequentialGroup)
     flow.queue = []
+    flow._payloads = {}
     flow._connections = {
         connection: Mock(**{"is_alive.return_value": True})
         for connection in connections

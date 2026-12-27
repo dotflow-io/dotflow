@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable
 from importlib import import_module
 from types import FunctionType
@@ -52,6 +53,9 @@ class CallableReference:
         name = getattr(func, "__qualname__", None)
         found = _find(module, name)
 
+        if module == "__main__" and not _has_main_file():
+            raise CallableNotImportable(name=f"{module}.{name}")
+
         if found is value:
             return cls(module=module, name=name)
 
@@ -80,6 +84,10 @@ class CallableReference:
 
 def _rebuild(cls: type, args: tuple, kwargs: dict) -> Any:
     return cls(*args, **kwargs)
+
+
+def _has_main_file() -> bool:
+    return hasattr(sys.modules["__main__"], "__file__")
 
 
 def _find(module: str | None, name: str | None) -> Any:
