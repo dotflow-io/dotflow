@@ -38,6 +38,8 @@ export SERVER_USER_TOKEN="your-token"
 
 Env vars take precedence over the config file.
 
+The base URL must use `https`; plain `http` is accepted only for `localhost`. The token saved by `dotflow login` is sent only to the base URL it was issued for. For another host, set `SERVER_USER_TOKEN`.
+
 ## Lifecycle hooks
 
 The server provider is called automatically at these points:

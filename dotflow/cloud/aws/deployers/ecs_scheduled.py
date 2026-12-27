@@ -122,19 +122,51 @@ class ECSScheduledDeployer(ECSDeployer):
             ),
         )
 
-        iam._iam.attach_role_policy(
+        iam._iam.put_role_policy(
             RoleName=role_name,
-            PolicyArn=("arn:aws:iam::aws:policy/AmazonECS_FullAccess"),
-        )
-        iam._iam.attach_role_policy(
-            RoleName=role_name,
-            PolicyArn=("arn:aws:iam::aws:policy/CloudWatchEventsFullAccess"),
+            PolicyName=f"{name}-run-task",
+            PolicyDocument=json.dumps(self._events_policy(name)),
         )
 
         import time
 
         time.sleep(10)
         return response["Role"]["Arn"]
+
+    def _events_policy(self, name: str) -> dict:
+        """Least privilege for EventBridge to start the scheduled task."""
+        return {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Action": "ecs:RunTask",
+                    "Resource": [
+                        f"arn:aws:ecs:{self._region}:{self._account_id}"
+                        f":task-definition/{name}{revision}"
+                        for revision in ("", ":*")
+                    ],
+                    "Condition": {
+                        "ArnEquals": {
+                            "ecs:cluster": (
+                                f"arn:aws:ecs:{self._region}:"
+                                f"{self._account_id}:cluster/{name}-cluster"
+                            )
+                        }
+                    },
+                },
+                {
+                    "Effect": "Allow",
+                    "Action": "iam:PassRole",
+                    "Resource": self._execution_role_arn,
+                    "Condition": {
+                        "StringEquals": {
+                            "iam:PassedToService": "ecs-tasks.amazonaws.com"
+                        }
+                    },
+                },
+            ],
+        }
 
     def _get_default_subnets(self) -> list[str]:
         """Get default VPC subnets."""

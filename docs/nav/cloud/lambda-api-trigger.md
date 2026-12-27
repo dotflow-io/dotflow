@@ -50,9 +50,15 @@ sam deploy
 
 ## Invoke
 
+Routes created by `dotflow deploy` require AWS IAM authorization. Sign the request with SigV4:
+
 ```bash
-curl -X POST https://<api_id>.execute-api.us-east-1.amazonaws.com/workflow
+curl -X POST https://<api_id>.execute-api.us-east-1.amazonaws.com/workflow \
+  --aws-sigv4 "aws:amz:us-east-1:execute-api" \
+  --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY"
 ```
+
+With temporary credentials, also send `-H "x-amz-security-token: $AWS_SESSION_TOKEN"`.
 
 ## View logs
 
@@ -64,3 +70,4 @@ aws logs tail /aws/lambda/my_pipeline --region us-east-1 --since 5m
 
 - The endpoint accepts POST requests at `/workflow`
 - The request body is parsed as JSON and available in `handler.py`
+- An API deployed by dotflow 1.0.5 or earlier keeps its open route. Set its authorization to `AWS_IAM` in API Gateway, or delete the API and deploy again

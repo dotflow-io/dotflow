@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from json import dumps
 from typing import Any
+from urllib.parse import urlsplit
 
 from requests import post
 
@@ -83,8 +84,17 @@ class NotifyDiscord(Notify):
         except Exception as error:
             logger.error(
                 "Internal problem sending notification on Discord: %s",
-                str(error),
+                self._redact(str(error)),
             )
+
+    def _redact(self, message: str) -> str:
+        path = urlsplit(self.webhook_url).path
+
+        for secret in (self.webhook_url, path):
+            if len(secret) > 1:
+                message = message.replace(secret, "***")
+
+        return message
 
     def _build_embed(self, task: Any) -> dict:
         embed = {
