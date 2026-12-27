@@ -46,8 +46,12 @@ class TestLambdaSQSDeployer(unittest.TestCase):
             "EventSourceMappings": []
         }
 
-        deployer.deploy("test")
+        with patch(
+            "dotflow.cloud.aws.deployers.lambda_sqs.time.sleep"
+        ) as mock_sleep:
+            deployer.deploy("test")
 
+        mock_sleep.assert_called_once_with(10)
         mock_sqs.create_queue.assert_called_once()
         deployer._lambda.create_event_source_mapping.assert_called_once()
 
@@ -68,6 +72,10 @@ class TestLambdaSQSDeployer(unittest.TestCase):
             "EventSourceMappings": [{"UUID": "existing"}]
         }
 
-        deployer.deploy("test")
+        with patch(
+            "dotflow.cloud.aws.deployers.lambda_sqs.time.sleep"
+        ) as mock_sleep:
+            deployer.deploy("test")
 
+        mock_sleep.assert_called_once_with(10)
         deployer._lambda.create_event_source_mapping.assert_not_called()

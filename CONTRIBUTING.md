@@ -162,6 +162,12 @@ Run the test suite with:
 pytest
 ```
 
+To run it on several CPUs, as the CI does:
+
+```bash
+pytest -n 4 --dist worksteal
+```
+
 ## Project Structure
 
 ```
