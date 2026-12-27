@@ -10,11 +10,12 @@ from time import sleep
 
 from dotflow.abc.scheduler import Scheduler
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 from dotflow.core.types.overlap import TypeOverlap
 from dotflow.logging import logger
 
 
-class SchedulerCron(Scheduler):
+class SchedulerCron(Rebuildable, Scheduler):
     """
     Import:
         You can import the **SchedulerCron** class with:

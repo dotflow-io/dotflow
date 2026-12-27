@@ -6,9 +6,10 @@ from json import dumps, loads
 
 from dotflow.cloud.core import ObjectStorage
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 
 
-class GCS(ObjectStorage):
+class GCS(Rebuildable, ObjectStorage):
     """Google Cloud Storage object storage."""
 
     def __init__(self, bucket: str, prefix: str = "", project: str = None):

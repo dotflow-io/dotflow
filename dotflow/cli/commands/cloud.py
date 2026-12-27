@@ -78,7 +78,7 @@ def _load_registry(cloud_dir: Path) -> dict | None:
         return None
 
     try:
-        return json.loads(registry_path.read_text())
+        return json.loads(registry_path.read_text(encoding="utf-8"))
     except Exception as err:
         print(settings.ERROR_ALERT, f"Failed to read registry: {err}")
         return None
@@ -96,7 +96,7 @@ def _get_platforms(registry: dict) -> dict | None:
 def _read_project_name(pyproject: Path) -> str | None:
     try:
         in_project = False
-        for line in pyproject.read_text().splitlines():
+        for line in pyproject.read_text(encoding="utf-8").splitlines():
             stripped = line.strip()
             if stripped.startswith("["):
                 in_project = stripped in ("[project]", "[tool.poetry]")
@@ -181,12 +181,12 @@ class CloudGenerateCommand(Command):
                 )
                 continue
 
-            content = source.read_text()
+            content = source.read_text(encoding="utf-8")
             content = content.replace("{{PROJECT_NAME}}", project_name)
             content = content.replace("{{MODULE_NAME}}", module_name)
 
             filepath.parent.mkdir(parents=True, exist_ok=True)
-            filepath.write_text(content)
+            filepath.write_text(content, encoding="utf-8", newline="\n")
             print(f"  Created: {filepath}")
 
         print(settings.INFO_ALERT, "Done.")
