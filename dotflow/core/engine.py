@@ -27,8 +27,9 @@ except ImportError:
 from dotflow.core.action import Action
 from dotflow.core.context import Context
 from dotflow.core.exception import ExecutionWithClassError, TaskError
+from dotflow.core.isolation import run_in_process
 from dotflow.core.task import Task
-from dotflow.core.types import TypeStatus
+from dotflow.core.types import TypeStatus, TypeTimeout
 from dotflow.logging import logger
 
 
@@ -177,14 +178,24 @@ class TaskEngine:
         return current_context
 
     def _execute_with_timeout(self, seconds: int):
-        """Executes the task function with a real timeout using ThreadPoolExecutor."""
+        """Executes the task function once, failing it at the deadline.
+
+        In thread mode the step keeps running after the timeout, because
+        Python cannot stop a thread. In process mode the step is stopped.
+        """
+        if self.task.step.timeout_mode == TypeTimeout.PROCESS:
+            return run_in_process(self._execute_single, seconds=seconds)
+
         executor = ThreadPoolExecutor(max_workers=1)
         try:
             future = executor.submit(self._execute_single)
             return future.result(timeout=seconds)
         except (TimeoutError, FuturesTimeoutError):
             future.cancel()
-            raise TimeoutError() from None
+            raise TimeoutError(
+                f"Task exceeded the timeout of {seconds}s; "
+                "its thread keeps running until the step returns"
+            ) from None
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 

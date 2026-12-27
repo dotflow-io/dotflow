@@ -1,0 +1,113 @@
+"""Isolation module"""
+
+from __future__ import annotations
+
+import pickle
+import signal
+import sys
+from collections.abc import Callable
+from contextlib import suppress
+from multiprocessing import get_context
+from multiprocessing.connection import Connection, wait
+from multiprocessing.process import BaseProcess
+from typing import Any
+
+from dotflow.core.exception import (
+    RemoteTraceback,
+    ResultNotPicklable,
+    StepProcessTerminated,
+)
+from dotflow.logging import logger
+from dotflow.utils import traceback_error
+
+STOP_GRACE_SECONDS = 5
+
+_mp = get_context("spawn" if sys.platform == "win32" else "fork")
+
+
+def run_in_process(function: Callable[[], Any], seconds: float) -> Any:
+    """Runs the function in a new process and stops it at the deadline."""
+    reader, writer = _mp.Pipe(duplex=False)
+
+    with reader:
+        with writer:
+            process = _mp.Process(target=_worker, args=(writer, function))
+            process.start()
+
+        try:
+            if not wait([reader, process.sentinel], timeout=seconds):
+                raise TimeoutError(
+                    f"Task exceeded the timeout of {seconds}s; "
+                    "its process is being stopped"
+                )
+
+            result, error, trace = _receive(reader, process)
+            process.join(STOP_GRACE_SECONDS)
+        finally:
+            _stop(process)
+
+    if error is not None:
+        raise error from RemoteTraceback(trace)
+
+    return result
+
+
+def _receive(reader: Connection, process: BaseProcess) -> tuple:
+    payload = None
+
+    with suppress(EOFError, OSError):
+        if reader.poll():
+            payload = reader.recv_bytes()
+
+    if payload is None:
+        process.join(STOP_GRACE_SECONDS)
+
+        raise StepProcessTerminated(exit_code=process.exitcode)
+
+    return pickle.loads(payload)
+
+
+def _stop(process: BaseProcess) -> None:
+    for stop in (process.terminate, process.kill):
+        if not process.is_alive():
+            return
+
+        stop()
+        process.join(STOP_GRACE_SECONDS)
+
+    if process.is_alive():
+        logger.warning("Step process %s did not stop", process.pid)
+
+
+def _worker(writer: Connection, function: Callable[[], Any]) -> None:
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+
+    try:
+        payload = _dump_result(function())
+    except Exception as error:
+        payload = _dump_error(error)
+
+    writer.send_bytes(payload)
+    writer.close()
+
+
+def _dump_result(result: Any) -> bytes:
+    try:
+        return pickle.dumps((result, None, ""))
+    except Exception as error:
+        raise ResultNotPicklable(reason=str(error)) from error
+
+
+def _dump_error(error: Exception) -> bytes:
+    trace = traceback_error(error=error)
+
+    with suppress(Exception):
+        payload = pickle.dumps((None, error, trace))
+        _, restored, _ = pickle.loads(payload)
+
+        if str(restored) == str(error):
+            return payload
+
+    fallback = RuntimeError(f"{type(error).__name__}: {error}")
+
+    return pickle.dumps((None, fallback, trace))

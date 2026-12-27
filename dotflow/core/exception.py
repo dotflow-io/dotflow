@@ -33,6 +33,15 @@ MESSAGE_INPUT_CHANGED = (
 MESSAGE_INVALID_ON_INPUT_CHANGE = (
     "on_input_change must be one of 'reuse', 'reset', 'raise'; got '{value}'."
 )
+MESSAGE_INVALID_TIMEOUT_MODE = (
+    "timeout_mode must be one of 'thread', 'process'; got '{value}'."
+)
+MESSAGE_STEP_PROCESS_TERMINATED = (
+    "The step process ended without a result (exit code {exit_code})."
+)
+MESSAGE_RESULT_NOT_PICKLABLE = (
+    "The step result cannot be sent back from its process: {reason}"
+)
 
 
 class MissingActionDecorator(Exception):
@@ -88,6 +97,9 @@ class ExecutionWithClassError(Exception):
     def __init__(self):
         super().__init__("Unknown")
 
+    def __reduce__(self):
+        return type(self), ()
+
 
 class InputChangedError(Exception):
     def __init__(self, workflow_id: str):
@@ -97,6 +109,31 @@ class InputChangedError(Exception):
 class InvalidOnInputChange(Exception):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
+
+
+class InvalidTimeoutMode(Exception):
+    def __init__(self, value: str):
+        super().__init__(MESSAGE_INVALID_TIMEOUT_MODE.format(value=value))
+
+
+class StepProcessTerminated(Exception):
+    def __init__(self, exit_code: int):
+        super().__init__(
+            MESSAGE_STEP_PROCESS_TERMINATED.format(exit_code=exit_code)
+        )
+
+
+class ResultNotPicklable(Exception):
+    def __init__(self, reason: str):
+        super().__init__(MESSAGE_RESULT_NOT_PICKLABLE.format(reason=reason))
+        self.reason = reason
+
+    def __reduce__(self):
+        return type(self), (self.reason,)
+
+
+class RemoteTraceback(Exception):
+    """Traceback text of an error raised in another process."""
 
 
 class TaskError:
