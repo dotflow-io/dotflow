@@ -375,6 +375,7 @@ nav:
         - nav/reference/type-execution.md
         - nav/reference/type-overlap.md
         - nav/reference/type-status.md
+        - nav/reference/type-timeout.md
         - nav/reference/type-workflow-status.md
       - Abstract methods:
         - nav/reference/abc-tcp.md

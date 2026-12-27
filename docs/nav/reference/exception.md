@@ -15,3 +15,9 @@
 ::: dotflow.core.exception.InvalidWorkflowFactory
 
 ::: dotflow.core.exception.WorkflowFlagConflict
+
+::: dotflow.core.exception.InvalidTimeoutMode
+
+::: dotflow.core.exception.ResultNotPicklable
+
+::: dotflow.core.exception.StepProcessTerminated

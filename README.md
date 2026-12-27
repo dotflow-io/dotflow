@@ -243,6 +243,7 @@ def unreliable_api_call():
 |-----------|------|---------|-------------|
 | `retry` | `int` | `1` | Number of attempts before failing |
 | `timeout` | `int` | `0` | Max seconds per attempt (0 = no limit) |
+| `timeout_mode` | `str` | `"thread"` | `"thread"` fails the task but the step keeps running until it returns; `"process"` runs the step in its own process and stops it |
 | `retry_delay` | `int` | `1` | Seconds to wait between retries |
 | `backoff` | `bool` | `False` | Exponential backoff (delay doubles each retry) |
 
