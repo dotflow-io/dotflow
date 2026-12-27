@@ -815,6 +815,8 @@
       
         
       
+        
+      
     
     
     
@@ -985,6 +987,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -1411,6 +1441,17 @@
     <span class="md-ellipsis">
       
         Sequential Group Mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pass-context-between-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pass context between groups
       
     </span>
   </a>
@@ -6394,6 +6435,8 @@
       
         
       
+        
+      
     
     
     
@@ -6508,6 +6551,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7361,6 +7432,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pass-context-between-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pass context between groups
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7623,6 +7705,53 @@
 </div>
 </div>
 </details>
+<h2 id="pass-context-between-groups">Pass context between groups<a class="headerlink" href="#pass-context-between-groups" title="Permanent link">&para;</a></h2>
+<p>Groups are independent by default: they run at the same time and the first task of each group receives an empty <code>previous_context</code>. Start the workflow with <code>chain_groups=True</code> when a group needs the result of the group before it:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:1"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Python 3.8+</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><span class="kn">from</span><span class="w"> </span><span class="nn">dotflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DotFlow</span><span class="p">,</span> <span class="n">action</span>
+</span><span id="__span-4-2">
+</span><span id="__span-4-3">
+</span><span id="__span-4-4"><span class="nd">@action</span>
+</span><span id="__span-4-5"><span class="k">def</span><span class="w"> </span><span class="nf">fetch_users</span><span class="p">():</span>
+</span><span id="__span-4-6">    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;users&quot;</span><span class="p">:</span> <span class="p">[{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span> <span class="p">{</span><span class="s2">&quot;id&quot;</span><span class="p">:</span> <span class="mi">2</span><span class="p">}]}</span>
+</span><span id="__span-4-7">
+</span><span id="__span-4-8">
+</span><span id="__span-4-9"><span class="nd">@action</span>
+</span><span id="__span-4-10"><span class="k">def</span><span class="w"> </span><span class="nf">count_users</span><span class="p">(</span><span class="n">previous_context</span><span class="p">):</span>
+</span><span id="__span-4-11">    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">previous_context</span><span class="o">.</span><span class="n">storage</span><span class="p">[</span><span class="s2">&quot;users&quot;</span><span class="p">])</span>
+</span><span id="__span-4-12">
+</span><span id="__span-4-13">
+</span><span id="__span-4-14"><span class="nd">@action</span>
+</span><span id="__span-4-15"><span class="k">def</span><span class="w"> </span><span class="nf">report</span><span class="p">(</span><span class="n">previous_context</span><span class="p">):</span>
+</span><span id="__span-4-16">    <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">previous_context</span><span class="o">.</span><span class="n">storage</span><span class="si">}</span><span class="s2"> users&quot;</span>
+</span><span id="__span-4-17">
+</span><span id="__span-4-18">
+</span><span id="__span-4-19"><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+</span><span id="__span-4-20">    <span class="n">workflow</span> <span class="o">=</span> <span class="n">DotFlow</span><span class="p">()</span>
+</span><span id="__span-4-21">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">fetch_users</span><span class="p">,</span> <span class="n">group_name</span><span class="o">=</span><span class="s2">&quot;extract&quot;</span><span class="p">)</span>
+</span><span id="__span-4-22">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">count_users</span><span class="p">,</span> <span class="n">group_name</span><span class="o">=</span><span class="s2">&quot;transform&quot;</span><span class="p">)</span>
+</span><span id="__span-4-23">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">report</span><span class="p">,</span> <span class="n">group_name</span><span class="o">=</span><span class="s2">&quot;load&quot;</span><span class="p">)</span>
+</span><span id="__span-4-24">
+</span><span id="__span-4-25"><span class="hll">    <span class="n">workflow</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">chain_groups</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></span><span id="__span-4-26">
+</span><span id="__span-4-27">    <span class="k">return</span> <span class="n">workflow</span>
+</span><span id="__span-4-28">
+</span><span id="__span-4-29">
+</span><span id="__span-4-30"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+</span><span id="__span-4-31">    <span class="n">main</span><span class="p">()</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<ul>
+<li>Groups run one after another, in the order in which their first task was added, so they no longer run in parallel.</li>
+<li>The context of the last task of a group is the <code>previous_context</code> of the first task of the next group.</li>
+<li>All tasks run in the process that called <code>start()</code>.</li>
+<li>When a task fails, the groups after it do not run, unless <code>keep_going=True</code>.</li>
+</ul>
+<p>The option works with the default mode, <code>sequential_group</code> and <code>background</code>. The <code>parallel</code> mode does not pass context between tasks and refuses it.</p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://dotflow-io.github.io/dotflow/nav/concepts/process-mode-parallel-group/">Process Mode — Parallel Group</a></li>

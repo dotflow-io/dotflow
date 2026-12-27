@@ -811,6 +811,8 @@
       
         
       
+        
+      
     
     
     
@@ -981,6 +983,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -6303,6 +6333,8 @@
       
         
       
+        
+      
     
     
     
@@ -6417,6 +6449,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7261,6 +7321,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v108" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7647,6 +7718,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v110" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v108" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8027,6 +8109,27 @@
 
 
 <h1 id="release-notes">Release Notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
+<h2 id="v110">v1.1.0<a class="headerlink" href="#v110" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://pypi.org/project/dotflow/1.1.0">📦 PyPI - Build 1.1.0</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/291">⚙️ Feature: Behaviour change: worker processes start with <code>spawn</code> on every system; opt back with <code>Config(mp_context="fork")</code> or <code>DOTFLOW_MP_CONTEXT=fork</code> (#291)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/293">⚙️ Feature: Behaviour change: <code>parallel</code> mode runs at most as many task processes at a time as there are CPUs by default (#293)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/248">⚙️ Feature: <code>workflow.start(chain_groups=True)</code> runs the groups in order and passes the context from one to the next (#248)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/233">⚙️ Feature: <code>@action(timeout_mode="process")</code> stops a step that exceeds its timeout (#233)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/284">⚙️ Feature: <code>DotflowError</code> exception hierarchy, the common base of the library exceptions (#284)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/286">🪲 Bug: Behaviour change: failed tasks write no checkpoint, and a storage error while saving one no longer reruns the step (#286)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/376">🪲 Bug: A failed task removes the checkpoint of an earlier run, so <code>resume=True</code> does not reuse its output (#376)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/365">🪲 Bug: Large task results no longer hang <code>parallel</code> and group runs (#365)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/374">🪲 Bug: The in-memory storage of the parent process keeps the results of worker processes (#374)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/377">🪲 Bug: A result that cannot be unpickled fails only its own task (#377)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/364">🪲 Bug: <code>parallel</code>, <code>sequential_group</code>, multi-group workflows and <code>dotflow login</code> work on Windows (#364)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/378">🪲 Bug: Runs with 32 or more workers work on Windows (#378)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/379">🪲 Bug: <code>StorageDefault</code> subclasses with plain attributes reach worker processes (#379)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/384">🪲 Bug: CLI output no longer raises <code>UnicodeEncodeError</code> when the output encoding lacks emoji (#384)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/364">📌 CI: Run the tests on Windows as well as Linux (#364)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/386">📌 CI: Cache the virtualenv per operating system and Python version (#386)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/390">📌 CI: Remove macOS from the test matrix for now (#390)</a></li>
+</ul>
 <h2 id="v108">v1.0.8<a class="headerlink" href="#v108" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://pypi.org/project/dotflow/1.0.8">📦 PyPI - Build 1.0.8</a></li>

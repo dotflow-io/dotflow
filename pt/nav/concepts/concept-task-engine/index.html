@@ -939,6 +939,8 @@
       
         
       
+        
+      
     
     
     
@@ -1109,6 +1111,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -6431,6 +6461,8 @@
       
         
       
+        
+      
     
     
     
@@ -6545,6 +6577,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7576,7 +7636,7 @@
 <li>Always: ends the tracer span</li>
 </ol>
 <h3 id="execute_with_retry-retry-timeout-and-backoff"><code>execute_with_retry()</code> — retry, timeout, and backoff<a class="headerlink" href="#execute_with_retry-retry-timeout-and-backoff" title="Permanent link">&para;</a></h3>
-<p>Reads <code>retry</code>, <code>timeout</code>, <code>retry_delay</code>, and <code>backoff</code> from the <code>@action</code> decorator and manages the full retry loop:</p>
+<p>Reads <code>retry</code>, <code>timeout</code>, <code>timeout_mode</code>, <code>retry_delay</code>, and <code>backoff</code> from the <code>@action</code> decorator and manages the full retry loop:</p>
 <pre class="mermaid"><code>flowchart TD
     A["execute_with_retry()"] --&gt; B{"timeout &gt; 0?"}
     B --&gt;|yes| C["_execute_with_timeout()"]
@@ -7591,7 +7651,8 @@
     H --&gt;|no backoff| B
     G --&gt;|no| J["raise exception"]</code></pre>
 <ul>
-<li>If <code>timeout &gt; 0</code>: uses <code>ThreadPoolExecutor</code> with a real deadline</li>
+<li>If <code>timeout &gt; 0</code> and <code>timeout_mode</code> is <code>"thread"</code> (default): runs the step in a thread and fails the task at the deadline; the thread keeps running until the step returns</li>
+<li>If <code>timeout &gt; 0</code> and <code>timeout_mode</code> is <code>"process"</code>: runs the step in its own process and stops that process at the deadline (see <a href="../../tutorial/task-timeout/">Task timeout</a>)</li>
 <li>If execution fails and <code>attempt &lt; max_attempts</code>: sets <code>status = RETRY</code>, waits, and retries</li>
 <li>If <code>backoff = True</code>: doubles the delay after each failed attempt</li>
 </ul>

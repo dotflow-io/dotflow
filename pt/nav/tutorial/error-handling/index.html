@@ -815,6 +815,8 @@
       
         
       
+        
+      
     
     
     
@@ -985,6 +987,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -1741,6 +1771,17 @@
     <span class="md-ellipsis">
       
         Accessing the Last Error
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exception-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception Hierarchy
       
     </span>
   </a>
@@ -6416,6 +6457,8 @@
       
         
       
+        
+      
     
     
     
@@ -6530,6 +6573,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7405,6 +7476,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exception-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception Hierarchy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#references" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7599,6 +7681,94 @@
 <p class="admonition-title">Warning</p>
 <p><code>task.error</code> is deprecated. Use <code>task.errors</code> instead.</p>
 </div>
+<h2 id="exception-hierarchy">Exception Hierarchy<a class="headerlink" href="#exception-hierarchy" title="Permanent link">&para;</a></h2>
+<p>Every exception that Dotflow defines inherits from <code>DotflowError</code>. Catch it to handle Dotflow's own exceptions apart from errors in your own code. Some failures still raise built-in exceptions such as <code>ValueError</code> or <code>TypeError</code>.</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><span class="kn">from</span><span class="w"> </span><span class="nn">dotflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">DotFlow</span>
+</span><span id="__span-3-2"><span class="kn">from</span><span class="w"> </span><span class="nn">dotflow.core.exception</span><span class="w"> </span><span class="kn">import</span> <span class="n">DotflowError</span>
+</span><span id="__span-3-3">
+</span><span id="__span-3-4"><span class="n">workflow</span> <span class="o">=</span> <span class="n">DotFlow</span><span class="p">()</span>
+</span><span id="__span-3-5">
+</span><span id="__span-3-6"><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-3-7">    <span class="n">workflow</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">&quot;unknown&quot;</span><span class="p">)</span>
+</span><span id="__span-3-8"><span class="k">except</span> <span class="n">DotflowError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span id="__span-3-9">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Dotflow refused the workflow: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Raised when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MissingActionDecorator</code></td>
+<td>A step has no <code>@action</code> decorator</td>
+</tr>
+<tr>
+<td><code>NotCallableObject</code></td>
+<td>A callback or a <code>Config</code> provider has the wrong type</td>
+</tr>
+<tr>
+<td><code>CallableNotImportable</code></td>
+<td>A step or callback cannot be sent to a worker process</td>
+</tr>
+<tr>
+<td><code>TaskNotPicklable</code></td>
+<td><code>initial_context</code> or a provider cannot be sent to a worker process</td>
+</tr>
+<tr>
+<td><code>InvalidStartMethod</code></td>
+<td><code>mp_context</code> or <code>DOTFLOW_MP_CONTEXT</code> has an unknown value</td>
+</tr>
+<tr>
+<td><code>ImportModuleError</code></td>
+<td>A step given as a string cannot be imported</td>
+</tr>
+<tr>
+<td><code>ModuleNotFound</code></td>
+<td>An optional dependency is not installed</td>
+</tr>
+<tr>
+<td><code>ExecutionModeNotExist</code></td>
+<td>The execution mode does not exist</td>
+</tr>
+<tr>
+<td><code>ExecutionWithClassError</code></td>
+<td>A class step method is called without its instance</td>
+</tr>
+<tr>
+<td><code>InvalidOnInputChange</code></td>
+<td><code>on_input_change</code> has an unknown value</td>
+</tr>
+<tr>
+<td><code>InvalidChainGroups</code></td>
+<td><code>chain_groups</code> is used with the <code>parallel</code> mode</td>
+</tr>
+<tr>
+<td><code>InvalidConcurrencyLimit</code></td>
+<td>A concurrency limit is not a positive integer</td>
+</tr>
+<tr>
+<td><code>InputChangedError</code></td>
+<td><code>initial_context</code> changed, with <code>resume=True</code> and <code>on_input_change="raise"</code></td>
+</tr>
+<tr>
+<td><code>InvalidWorkflowFactory</code></td>
+<td><code>--workflow</code> does not return a <code>DotFlow</code> instance</td>
+</tr>
+<tr>
+<td><code>InvalidFlowTarget</code></td>
+<td>The <code>flow</code> command target is not a workflow or task list</td>
+</tr>
+<tr>
+<td><code>WorkflowFlagConflict</code></td>
+<td>A <code>--step</code> only flag is used with <code>--workflow</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>ProblemOrdering</code>, <code>RetryExhausted</code>, <code>TaskTimeout</code>, <code>CycleError</code> and <code>CompensationFailed</code> are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs, including <code>ExecutionWithClassError</code>, is not propagated by <code>start()</code>. It is recorded in <code>task.errors</code>, as are retries and timeouts.</p>
+<p><code>TaskError</code> is a record of a failure, not an exception, so it does not inherit from <code>DotflowError</code>.</p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://dotflow-io.github.io/dotflow/nav/reference/task-error/">TaskError</a></li>

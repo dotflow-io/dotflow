@@ -815,6 +815,8 @@
       
         
       
+        
+      
     
     
     
@@ -985,6 +987,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -5422,6 +5452,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dotflow.core.config.Config.mp_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;mp_context
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -6453,6 +6494,8 @@
       
         
       
+        
+      
     
     
     
@@ -6567,6 +6610,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7486,6 +7557,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dotflow.core.config.Config.mp_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;mp_context
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -7710,6 +7792,41 @@ from dotflow.providers import (
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>max_concurrency</code>
+            </td>
+            <td>
+                  <code><span title="Optional">Optional</span>[<span title="int">int</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Maximum number of worker processes
+in parallel mode. Defaults to the number of CPUs.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mp_context</code>
+            </td>
+            <td>
+                  <code><span title="Optional">Optional</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How worker processes start: <strong>spawn</strong>,
+<strong>fork</strong> or <strong>forkserver</strong>. Defaults to the environment variable
+DOTFLOW_MP_CONTEXT, then to <strong>spawn</strong>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -7814,6 +7931,32 @@ from dotflow.providers import (
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="dotflow.core.config.Config.max_concurrency">max_concurrency</span></code></td>
+            <td>
+                  <code><span title="Optional">Optional</span>[<span title="int">int</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;mp_context&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;mp_context&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-instance-attribute&quot;&gt;&lt;code&gt;instance-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;dotflow.core.config.Config.mp_context&lt;/code&gt;)" href="../../../../nav/reference/config/#dotflow.core.config.Config.mp_context">mp_context</a></code></td>
+            <td>
+                  <code><span title="Optional">Optional</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -7826,159 +7969,191 @@ from dotflow.providers import (
 
               <details class="quote">
                 <summary>Source code in <code>dotflow/core/config.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span>
-<span class="normal">66</span>
-<span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span>
-<span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span>
-<span class="normal">97</span>
-<span class="normal">98</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-22"><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
-</span><span id="__span-0-23"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-</span><span id="__span-0-24"><span class="sd">    Import:</span>
-</span><span id="__span-0-25"><span class="sd">        You can import the **Config** class with:</span>
-</span><span id="__span-0-26">
-</span><span id="__span-0-27"><span class="sd">            from dotflow import Config</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 24</span>
+<span class="normal"> 25</span>
+<span class="normal"> 26</span>
+<span class="normal"> 27</span>
+<span class="normal"> 28</span>
+<span class="normal"> 29</span>
+<span class="normal"> 30</span>
+<span class="normal"> 31</span>
+<span class="normal"> 32</span>
+<span class="normal"> 33</span>
+<span class="normal"> 34</span>
+<span class="normal"> 35</span>
+<span class="normal"> 36</span>
+<span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-24"><span class="k">class</span><span class="w"> </span><span class="nc">Config</span><span class="p">:</span>
+</span><span id="__span-0-25"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span id="__span-0-26"><span class="sd">    Import:</span>
+</span><span id="__span-0-27"><span class="sd">        You can import the **Config** class with:</span>
 </span><span id="__span-0-28">
-</span><span id="__span-0-29"><span class="sd">            from dotflow.providers import (</span>
-</span><span id="__span-0-30"><span class="sd">                StorageDefault,</span>
-</span><span id="__span-0-31"><span class="sd">                NotifyDefault,</span>
-</span><span id="__span-0-32"><span class="sd">                LogDefault,</span>
-</span><span id="__span-0-33"><span class="sd">                SchedulerDefault,</span>
-</span><span id="__span-0-34"><span class="sd">            )</span>
-</span><span id="__span-0-35">
-</span><span id="__span-0-36"><span class="sd">    Example:</span>
-</span><span id="__span-0-37"><span class="sd">        `class` dotflow.core.config.Config</span>
-</span><span id="__span-0-38">
-</span><span id="__span-0-39"><span class="sd">            config = Config(</span>
-</span><span id="__span-0-40"><span class="sd">                storage=StorageFile(path=&quot;.output&quot;),</span>
-</span><span id="__span-0-41"><span class="sd">                notify=NotifyDefault(),</span>
-</span><span id="__span-0-42"><span class="sd">                log=LogDefault()</span>
-</span><span id="__span-0-43"><span class="sd">            )</span>
-</span><span id="__span-0-44">
-</span><span id="__span-0-45"><span class="sd">    Args:</span>
-</span><span id="__span-0-46"><span class="sd">        storage (Optional[Storage]): Type of the storage.</span>
-</span><span id="__span-0-47"><span class="sd">        notify (Optional[Notify]): Type of the notify.</span>
-</span><span id="__span-0-48"><span class="sd">        log (Optional[Log]): Type of the log.</span>
-</span><span id="__span-0-49"><span class="sd">        scheduler (Optional[Scheduler]): Type of the scheduler.</span>
-</span><span id="__span-0-50"><span class="sd">        tracer (Optional[Tracer]): Type of the tracer.</span>
-</span><span id="__span-0-51"><span class="sd">        metrics (Optional[Metrics]): Type of the metrics.</span>
-</span><span id="__span-0-52">
-</span><span id="__span-0-53"><span class="sd">    Attributes:</span>
-</span><span id="__span-0-54"><span class="sd">        storage (Optional[Storage]):</span>
-</span><span id="__span-0-55"><span class="sd">        notify (Optional[Notify]):</span>
-</span><span id="__span-0-56"><span class="sd">        log (Optional[Log]):</span>
-</span><span id="__span-0-57"><span class="sd">        scheduler (Optional[Scheduler]):</span>
-</span><span id="__span-0-58"><span class="sd">        tracer (Optional[Tracer]):</span>
-</span><span id="__span-0-59"><span class="sd">        metrics (Optional[Metrics]):</span>
-</span><span id="__span-0-60"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-61">
-</span><span id="__span-0-62">    <span class="n">_PROVIDERS</span> <span class="o">=</span> <span class="p">{</span>
-</span><span id="__span-0-63">        <span class="s2">&quot;storage&quot;</span><span class="p">:</span> <span class="n">Storage</span><span class="p">,</span>
-</span><span id="__span-0-64">        <span class="s2">&quot;notify&quot;</span><span class="p">:</span> <span class="n">Notify</span><span class="p">,</span>
-</span><span id="__span-0-65">        <span class="s2">&quot;log&quot;</span><span class="p">:</span> <span class="n">Log</span><span class="p">,</span>
-</span><span id="__span-0-66">        <span class="s2">&quot;server&quot;</span><span class="p">:</span> <span class="n">Server</span><span class="p">,</span>
-</span><span id="__span-0-67">        <span class="s2">&quot;scheduler&quot;</span><span class="p">:</span> <span class="n">Scheduler</span><span class="p">,</span>
-</span><span id="__span-0-68">        <span class="s2">&quot;tracer&quot;</span><span class="p">:</span> <span class="n">Tracer</span><span class="p">,</span>
-</span><span id="__span-0-69">        <span class="s2">&quot;metrics&quot;</span><span class="p">:</span> <span class="n">Metrics</span><span class="p">,</span>
-</span><span id="__span-0-70">    <span class="p">}</span>
-</span><span id="__span-0-71">
-</span><span id="__span-0-72">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="__span-0-73">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-74">        <span class="n">storage</span><span class="p">:</span> <span class="n">Storage</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-75">        <span class="n">notify</span><span class="p">:</span> <span class="n">Notify</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-76">        <span class="n">log</span><span class="p">:</span> <span class="n">Log</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-77">        <span class="n">server</span><span class="p">:</span> <span class="n">Server</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-78">        <span class="n">scheduler</span><span class="p">:</span> <span class="n">Scheduler</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-79">        <span class="n">tracer</span><span class="p">:</span> <span class="n">Tracer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-80">        <span class="n">metrics</span><span class="p">:</span> <span class="n">Metrics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-81">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-82">        <span class="bp">self</span><span class="o">.</span><span class="n">storage</span> <span class="o">=</span> <span class="n">storage</span> <span class="k">if</span> <span class="n">storage</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">StorageDefault</span><span class="p">()</span>
-</span><span id="__span-0-83">        <span class="bp">self</span><span class="o">.</span><span class="n">notify</span> <span class="o">=</span> <span class="n">notify</span> <span class="k">if</span> <span class="n">notify</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">NotifyDefault</span><span class="p">()</span>
-</span><span id="__span-0-84">        <span class="bp">self</span><span class="o">.</span><span class="n">log</span> <span class="o">=</span> <span class="n">log</span> <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">LogDefault</span><span class="p">()</span>
-</span><span id="__span-0-85">        <span class="bp">self</span><span class="o">.</span><span class="n">server</span> <span class="o">=</span> <span class="n">server</span> <span class="k">if</span> <span class="n">server</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ServerDefault</span><span class="p">()</span>
-</span><span id="__span-0-86">        <span class="bp">self</span><span class="o">.</span><span class="n">scheduler</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-0-87">            <span class="n">scheduler</span> <span class="k">if</span> <span class="n">scheduler</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">SchedulerDefault</span><span class="p">()</span>
-</span><span id="__span-0-88">        <span class="p">)</span>
-</span><span id="__span-0-89">        <span class="bp">self</span><span class="o">.</span><span class="n">tracer</span> <span class="o">=</span> <span class="n">tracer</span> <span class="k">if</span> <span class="n">tracer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TracerDefault</span><span class="p">()</span>
-</span><span id="__span-0-90">        <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span> <span class="k">if</span> <span class="n">metrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">MetricsDefault</span><span class="p">()</span>
-</span><span id="__span-0-91">
-</span><span id="__span-0-92">        <span class="bp">self</span><span class="o">.</span><span class="n">_validate</span><span class="p">()</span>
-</span><span id="__span-0-93">
-</span><span id="__span-0-94">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-95">        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">abc</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_PROVIDERS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span id="__span-0-96">            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
-</span><span id="__span-0-97">            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">abc</span><span class="p">):</span>
-</span><span id="__span-0-98">                <span class="k">raise</span> <span class="n">NotCallableObject</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+</span><span id="__span-0-29"><span class="sd">            from dotflow import Config</span>
+</span><span id="__span-0-30">
+</span><span id="__span-0-31"><span class="sd">            from dotflow.providers import (</span>
+</span><span id="__span-0-32"><span class="sd">                StorageDefault,</span>
+</span><span id="__span-0-33"><span class="sd">                NotifyDefault,</span>
+</span><span id="__span-0-34"><span class="sd">                LogDefault,</span>
+</span><span id="__span-0-35"><span class="sd">                SchedulerDefault,</span>
+</span><span id="__span-0-36"><span class="sd">            )</span>
+</span><span id="__span-0-37">
+</span><span id="__span-0-38"><span class="sd">    Example:</span>
+</span><span id="__span-0-39"><span class="sd">        `class` dotflow.core.config.Config</span>
+</span><span id="__span-0-40">
+</span><span id="__span-0-41"><span class="sd">            config = Config(</span>
+</span><span id="__span-0-42"><span class="sd">                storage=StorageFile(path=&quot;.output&quot;),</span>
+</span><span id="__span-0-43"><span class="sd">                notify=NotifyDefault(),</span>
+</span><span id="__span-0-44"><span class="sd">                log=LogDefault()</span>
+</span><span id="__span-0-45"><span class="sd">            )</span>
+</span><span id="__span-0-46">
+</span><span id="__span-0-47"><span class="sd">    Args:</span>
+</span><span id="__span-0-48"><span class="sd">        storage (Optional[Storage]): Type of the storage.</span>
+</span><span id="__span-0-49"><span class="sd">        notify (Optional[Notify]): Type of the notify.</span>
+</span><span id="__span-0-50"><span class="sd">        log (Optional[Log]): Type of the log.</span>
+</span><span id="__span-0-51"><span class="sd">        scheduler (Optional[Scheduler]): Type of the scheduler.</span>
+</span><span id="__span-0-52"><span class="sd">        tracer (Optional[Tracer]): Type of the tracer.</span>
+</span><span id="__span-0-53"><span class="sd">        metrics (Optional[Metrics]): Type of the metrics.</span>
+</span><span id="__span-0-54"><span class="sd">        max_concurrency (Optional[int]): Maximum number of worker processes</span>
+</span><span id="__span-0-55"><span class="sd">            in parallel mode. Defaults to the number of CPUs.</span>
+</span><span id="__span-0-56"><span class="sd">        mp_context (Optional[str]): How worker processes start: **spawn**,</span>
+</span><span id="__span-0-57"><span class="sd">            **fork** or **forkserver**. Defaults to the environment variable</span>
+</span><span id="__span-0-58"><span class="sd">            DOTFLOW_MP_CONTEXT, then to **spawn**.</span>
+</span><span id="__span-0-59">
+</span><span id="__span-0-60"><span class="sd">    Attributes:</span>
+</span><span id="__span-0-61"><span class="sd">        storage (Optional[Storage]):</span>
+</span><span id="__span-0-62"><span class="sd">        notify (Optional[Notify]):</span>
+</span><span id="__span-0-63"><span class="sd">        log (Optional[Log]):</span>
+</span><span id="__span-0-64"><span class="sd">        scheduler (Optional[Scheduler]):</span>
+</span><span id="__span-0-65"><span class="sd">        tracer (Optional[Tracer]):</span>
+</span><span id="__span-0-66"><span class="sd">        metrics (Optional[Metrics]):</span>
+</span><span id="__span-0-67"><span class="sd">        max_concurrency (Optional[int]):</span>
+</span><span id="__span-0-68"><span class="sd">        mp_context (Optional[str]):</span>
+</span><span id="__span-0-69"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-70">
+</span><span id="__span-0-71">    <span class="n">_PROVIDERS</span> <span class="o">=</span> <span class="p">{</span>
+</span><span id="__span-0-72">        <span class="s2">&quot;storage&quot;</span><span class="p">:</span> <span class="n">Storage</span><span class="p">,</span>
+</span><span id="__span-0-73">        <span class="s2">&quot;notify&quot;</span><span class="p">:</span> <span class="n">Notify</span><span class="p">,</span>
+</span><span id="__span-0-74">        <span class="s2">&quot;log&quot;</span><span class="p">:</span> <span class="n">Log</span><span class="p">,</span>
+</span><span id="__span-0-75">        <span class="s2">&quot;server&quot;</span><span class="p">:</span> <span class="n">Server</span><span class="p">,</span>
+</span><span id="__span-0-76">        <span class="s2">&quot;scheduler&quot;</span><span class="p">:</span> <span class="n">Scheduler</span><span class="p">,</span>
+</span><span id="__span-0-77">        <span class="s2">&quot;tracer&quot;</span><span class="p">:</span> <span class="n">Tracer</span><span class="p">,</span>
+</span><span id="__span-0-78">        <span class="s2">&quot;metrics&quot;</span><span class="p">:</span> <span class="n">Metrics</span><span class="p">,</span>
+</span><span id="__span-0-79">    <span class="p">}</span>
+</span><span id="__span-0-80">
+</span><span id="__span-0-81">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-82">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-83">        <span class="n">storage</span><span class="p">:</span> <span class="n">Storage</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-84">        <span class="n">notify</span><span class="p">:</span> <span class="n">Notify</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-85">        <span class="n">log</span><span class="p">:</span> <span class="n">Log</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-86">        <span class="n">server</span><span class="p">:</span> <span class="n">Server</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-87">        <span class="n">scheduler</span><span class="p">:</span> <span class="n">Scheduler</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-88">        <span class="n">tracer</span><span class="p">:</span> <span class="n">Tracer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-89">        <span class="n">metrics</span><span class="p">:</span> <span class="n">Metrics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-90">        <span class="n">max_concurrency</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-91">        <span class="n">mp_context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-92">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-93">        <span class="bp">self</span><span class="o">.</span><span class="n">storage</span> <span class="o">=</span> <span class="n">storage</span> <span class="k">if</span> <span class="n">storage</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">StorageDefault</span><span class="p">()</span>
+</span><span id="__span-0-94">        <span class="bp">self</span><span class="o">.</span><span class="n">notify</span> <span class="o">=</span> <span class="n">notify</span> <span class="k">if</span> <span class="n">notify</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">NotifyDefault</span><span class="p">()</span>
+</span><span id="__span-0-95">        <span class="bp">self</span><span class="o">.</span><span class="n">log</span> <span class="o">=</span> <span class="n">log</span> <span class="k">if</span> <span class="n">log</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">LogDefault</span><span class="p">()</span>
+</span><span id="__span-0-96">        <span class="bp">self</span><span class="o">.</span><span class="n">server</span> <span class="o">=</span> <span class="n">server</span> <span class="k">if</span> <span class="n">server</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ServerDefault</span><span class="p">()</span>
+</span><span id="__span-0-97">        <span class="bp">self</span><span class="o">.</span><span class="n">scheduler</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-0-98">            <span class="n">scheduler</span> <span class="k">if</span> <span class="n">scheduler</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">SchedulerDefault</span><span class="p">()</span>
+</span><span id="__span-0-99">        <span class="p">)</span>
+</span><span id="__span-0-100">        <span class="bp">self</span><span class="o">.</span><span class="n">tracer</span> <span class="o">=</span> <span class="n">tracer</span> <span class="k">if</span> <span class="n">tracer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">TracerDefault</span><span class="p">()</span>
+</span><span id="__span-0-101">        <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span> <span class="k">if</span> <span class="n">metrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">MetricsDefault</span><span class="p">()</span>
+</span><span id="__span-0-102">        <span class="bp">self</span><span class="o">.</span><span class="n">max_concurrency</span> <span class="o">=</span> <span class="n">validate_limit</span><span class="p">(</span>
+</span><span id="__span-0-103">            <span class="n">name</span><span class="o">=</span><span class="s2">&quot;max_concurrency&quot;</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">max_concurrency</span>
+</span><span id="__span-0-104">        <span class="p">)</span>
+</span><span id="__span-0-105">        <span class="bp">self</span><span class="o">.</span><span class="n">mp_context</span> <span class="o">=</span> <span class="n">mp_context</span>
+</span><span id="__span-0-106">
+</span><span id="__span-0-107">        <span class="bp">self</span><span class="o">.</span><span class="n">_validate</span><span class="p">()</span>
+</span><span id="__span-0-108">
+</span><span id="__span-0-109">    <span class="k">def</span><span class="w"> </span><span class="nf">_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-110">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mp_context</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-111">            <span class="n">resolve_context</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">mp_context</span><span class="p">)</span>
+</span><span id="__span-0-112">
+</span><span id="__span-0-113">        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">abc</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_PROVIDERS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span id="__span-0-114">            <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+</span><span id="__span-0-115">            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">abc</span><span class="p">):</span>
+</span><span id="__span-0-116">                <span class="k">raise</span> <span class="n">NotCallableObject</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -8130,6 +8305,27 @@ from dotflow.providers import (
   </span>
 
 <a href="#dotflow.core.config.Config.metrics" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+          
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dotflow.core.config.Config.mp_context" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">mp_context</span> <span class="o">=</span> <span class="n">mp_context</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#dotflow.core.config.Config.mp_context" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">

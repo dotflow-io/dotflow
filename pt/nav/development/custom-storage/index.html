@@ -815,6 +815,8 @@
       
         
       
+        
+      
     
     
     
@@ -985,6 +987,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -6307,6 +6337,8 @@
       
         
       
+        
+      
     
     
     
@@ -6421,6 +6453,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7458,7 +7518,9 @@
 
 
 <h1 id="custom-storage">Custom Storage<a class="headerlink" href="#custom-storage" title="Permanent link">&para;</a></h1>
-<p>The <code>Storage</code> provider is called after every task completes, saving the task context so it can be retrieved by subsequent steps or used for checkpoint-based resume.</p>
+<p>The <code>Storage</code> provider is called once after every task that succeeds, saving the task context so it can be retrieved by subsequent steps or used for checkpoint-based resume. Failed tasks are not saved, and <code>delete</code> removes the checkpoint that an earlier run left. A storage without <code>delete</code> receives an empty context instead.</p>
+<p>If <code>post</code> raises, the task is marked as failed, the error is recorded in <code>task.errors</code> and the step is not retried.</p>
+<p>Set <code>process_local = True</code> on a storage that keeps data in the memory of the current process. In <code>parallel</code> and <code>sequential_group</code> modes, the parent process then stores the results of the workers again. <code>StorageDefault</code> already does this.</p>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>post(key, context)</code> — save a context object under the given key</li>

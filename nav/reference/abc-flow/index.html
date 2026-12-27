@@ -813,6 +813,8 @@
       
         
       
+        
+      
     
     
     
@@ -983,6 +985,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -6310,6 +6340,8 @@
       
         
       
+        
+      
     
     
     
@@ -6424,6 +6456,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -6697,6 +6757,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;ignore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dotflow.abc.flow.Flow.mp_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;mp_context
       
     </span>
   </a>
@@ -7465,6 +7536,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dotflow.abc.flow.Flow.mp_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;mp_context
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dotflow.abc.flow.Flow.queue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7671,8 +7753,7 @@
 
               <details class="quote">
                 <summary>Source code in <code>dotflow/abc/flow.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">12</span>
-<span class="normal">13</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">13</span>
 <span class="normal">14</span>
 <span class="normal">15</span>
 <span class="normal">16</span>
@@ -7722,58 +7803,77 @@
 <span class="normal">60</span>
 <span class="normal">61</span>
 <span class="normal">62</span>
-<span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><span class="k">class</span><span class="w"> </span><span class="nc">Flow</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
-</span><span id="__span-0-13">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="__span-0-14">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-15">        <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">],</span>
-</span><span id="__span-0-16">        <span class="n">workflow_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
-</span><span id="__span-0-17">        <span class="n">ignore</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span id="__span-0-18">        <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]],</span>
-</span><span id="__span-0-19">        <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-0-20">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-21">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="__span-0-22">        <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span>
-</span><span id="__span-0-23">        <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span> <span class="o">=</span> <span class="n">workflow_id</span>
-</span><span id="__span-0-24">        <span class="bp">self</span><span class="o">.</span><span class="n">ignore</span> <span class="o">=</span> <span class="n">ignore</span>
-</span><span id="__span-0-25">        <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">groups</span>
-</span><span id="__span-0-26">        <span class="bp">self</span><span class="o">.</span><span class="n">resume</span> <span class="o">=</span> <span class="n">resume</span>
-</span><span id="__span-0-27">
-</span><span id="__span-0-28">        <span class="bp">self</span><span class="o">.</span><span class="n">setup_queue</span><span class="p">()</span>
-</span><span id="__span-0-29">        <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-13"><span class="k">class</span><span class="w"> </span><span class="nc">Flow</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+</span><span id="__span-0-14">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-15">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-16">        <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">],</span>
+</span><span id="__span-0-17">        <span class="n">workflow_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+</span><span id="__span-0-18">        <span class="n">ignore</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span id="__span-0-19">        <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]],</span>
+</span><span id="__span-0-20">        <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-21">        <span class="n">mp_context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-22">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-23">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="__span-0-24">        <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span>
+</span><span id="__span-0-25">        <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span> <span class="o">=</span> <span class="n">workflow_id</span>
+</span><span id="__span-0-26">        <span class="bp">self</span><span class="o">.</span><span class="n">ignore</span> <span class="o">=</span> <span class="n">ignore</span>
+</span><span id="__span-0-27">        <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">groups</span>
+</span><span id="__span-0-28">        <span class="bp">self</span><span class="o">.</span><span class="n">resume</span> <span class="o">=</span> <span class="n">resume</span>
+</span><span id="__span-0-29">        <span class="bp">self</span><span class="o">.</span><span class="n">mp_context</span> <span class="o">=</span> <span class="n">mp_context</span>
 </span><span id="__span-0-30">
-</span><span id="__span-0-31">    <span class="nd">@abstractmethod</span>
-</span><span id="__span-0-32">    <span class="k">def</span><span class="w"> </span><span class="nf">setup_queue</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-33">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span id="__span-0-34">
-</span><span id="__span-0-35">    <span class="nd">@abstractmethod</span>
-</span><span id="__span-0-36">    <span class="k">def</span><span class="w"> </span><span class="nf">get_tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-37">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span>
-</span><span id="__span-0-38">
-</span><span id="__span-0-39">    <span class="nd">@abstractmethod</span>
-</span><span id="__span-0-40">    <span class="k">def</span><span class="w"> </span><span class="nf">_flow_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-41">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
-</span><span id="__span-0-42">
-</span><span id="__span-0-43">    <span class="nd">@abstractmethod</span>
-</span><span id="__span-0-44">    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-45">        <span class="k">return</span> <span class="kc">None</span>
-</span><span id="__span-0-46">
-</span><span id="__span-0-47">    <span class="k">def</span><span class="w"> </span><span class="nf">_try_restore_checkpoint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">):</span>
-</span><span id="__span-0-48"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Attempts to restore a checkpoint. Returns the Context if found, None otherwise.&quot;&quot;&quot;</span>
-</span><span id="__span-0-49">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">resume</span><span class="p">:</span>
-</span><span id="__span-0-50">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="__span-0-51">
-</span><span id="__span-0-52">        <span class="n">context</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-</span><span id="__span-0-53">            <span class="n">key</span><span class="o">=</span><span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>
-</span><span id="__span-0-54">        <span class="p">)</span>
-</span><span id="__span-0-55">
-</span><span id="__span-0-56">        <span class="k">if</span> <span class="n">context</span><span class="o">.</span><span class="n">storage</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-57">            <span class="k">return</span> <span class="kc">None</span>
-</span><span id="__span-0-58">
-</span><span id="__span-0-59">        <span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
-</span><span id="__span-0-60">        <span class="n">task</span><span class="o">.</span><span class="n">current_context</span> <span class="o">=</span> <span class="n">context</span>
-</span><span id="__span-0-61">        <span class="bp">self</span><span class="o">.</span><span class="n">_flow_callback</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>
-</span><span id="__span-0-62">
-</span><span id="__span-0-63">        <span class="k">return</span> <span class="n">context</span>
+</span><span id="__span-0-31">        <span class="bp">self</span><span class="o">.</span><span class="n">setup_queue</span><span class="p">()</span>
+</span><span id="__span-0-32">        <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</span><span id="__span-0-33">
+</span><span id="__span-0-34">    <span class="nd">@abstractmethod</span>
+</span><span id="__span-0-35">    <span class="k">def</span><span class="w"> </span><span class="nf">setup_queue</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-36">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span id="__span-0-37">
+</span><span id="__span-0-38">    <span class="nd">@abstractmethod</span>
+</span><span id="__span-0-39">    <span class="k">def</span><span class="w"> </span><span class="nf">get_tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-40">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span>
+</span><span id="__span-0-41">
+</span><span id="__span-0-42">    <span class="nd">@abstractmethod</span>
+</span><span id="__span-0-43">    <span class="k">def</span><span class="w"> </span><span class="nf">_flow_callback</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-44">        <span class="bp">self</span><span class="o">.</span><span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+</span><span id="__span-0-45">
+</span><span id="__span-0-46">    <span class="nd">@abstractmethod</span>
+</span><span id="__span-0-47">    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-48">        <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-0-49">
+</span><span id="__span-0-50">    <span class="k">def</span><span class="w"> </span><span class="nf">_output_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Context</span><span class="p">:</span>
+</span><span id="__span-0-51"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Returns the context a finished task hands to the next one.&quot;&quot;&quot;</span>
+</span><span id="__span-0-52">        <span class="k">if</span> <span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">FAILED</span><span class="p">:</span>
+</span><span id="__span-0-53">            <span class="k">return</span> <span class="n">Context</span><span class="p">(</span><span class="n">workflow_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">)</span>
+</span><span id="__span-0-54">
+</span><span id="__span-0-55">        <span class="k">return</span> <span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">))</span>
+</span><span id="__span-0-56">
+</span><span id="__span-0-57">    <span class="k">def</span><span class="w"> </span><span class="nf">_try_restore_checkpoint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Task</span><span class="p">):</span>
+</span><span id="__span-0-58"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Attempts to restore a checkpoint. Returns the Context if found, None otherwise.&quot;&quot;&quot;</span>
+</span><span id="__span-0-59">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">resume</span><span class="p">:</span>
+</span><span id="__span-0-60">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-0-61">
+</span><span id="__span-0-62">        <span class="n">context</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+</span><span id="__span-0-63">            <span class="n">key</span><span class="o">=</span><span class="n">task</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>
+</span><span id="__span-0-64">        <span class="p">)</span>
+</span><span id="__span-0-65">
+</span><span id="__span-0-66">        <span class="k">if</span> <span class="n">context</span><span class="o">.</span><span class="n">storage</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-67">            <span class="k">return</span> <span class="kc">None</span>
+</span><span id="__span-0-68">
+</span><span id="__span-0-69">        <span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
+</span><span id="__span-0-70">        <span class="n">task</span><span class="o">.</span><span class="n">current_context</span> <span class="o">=</span> <span class="n">context</span>
+</span><span id="__span-0-71">        <span class="bp">self</span><span class="o">.</span><span class="n">_flow_callback</span><span class="p">(</span><span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">)</span>
+</span><span id="__span-0-72">
+</span><span id="__span-0-73">        <span class="k">return</span> <span class="n">context</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -7820,6 +7920,27 @@
   </span>
 
 <a href="#dotflow.abc.flow.Flow.ignore" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+          
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="dotflow.abc.flow.Flow.mp_context" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <code class="highlight language-python"><span class="n">mp_context</span> <span class="o">=</span> <span class="n">mp_context</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#dotflow.abc.flow.Flow.mp_context" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents ">
@@ -7919,7 +8040,7 @@
 
 
 <h3 id="dotflow.abc.flow.Flow.__init__" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">,</span> <span class="n">ignore</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">resume</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">tasks</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">,</span> <span class="n">ignore</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="n">resume</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">mp_context</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#dotflow.abc.flow.Flow.__init__" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -7930,8 +8051,7 @@
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/flow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">13</span>
-<span class="normal">14</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">14</span>
 <span class="normal">15</span>
 <span class="normal">16</span>
 <span class="normal">17</span>
@@ -7946,23 +8066,28 @@
 <span class="normal">26</span>
 <span class="normal">27</span>
 <span class="normal">28</span>
-<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-13"><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="__span-0-14">    <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-15">    <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">],</span>
-</span><span id="__span-0-16">    <span class="n">workflow_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
-</span><span id="__span-0-17">    <span class="n">ignore</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-</span><span id="__span-0-18">    <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]],</span>
-</span><span id="__span-0-19">    <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-0-20"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-21">    <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span id="__span-0-22">    <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span>
-</span><span id="__span-0-23">    <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span> <span class="o">=</span> <span class="n">workflow_id</span>
-</span><span id="__span-0-24">    <span class="bp">self</span><span class="o">.</span><span class="n">ignore</span> <span class="o">=</span> <span class="n">ignore</span>
-</span><span id="__span-0-25">    <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">groups</span>
-</span><span id="__span-0-26">    <span class="bp">self</span><span class="o">.</span><span class="n">resume</span> <span class="o">=</span> <span class="n">resume</span>
-</span><span id="__span-0-27">
-</span><span id="__span-0-28">    <span class="bp">self</span><span class="o">.</span><span class="n">setup_queue</span><span class="p">()</span>
-</span><span id="__span-0-29">    <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-14"><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-15">    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-16">    <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">],</span>
+</span><span id="__span-0-17">    <span class="n">workflow_id</span><span class="p">:</span> <span class="n">UUID</span><span class="p">,</span>
+</span><span id="__span-0-18">    <span class="n">ignore</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+</span><span id="__span-0-19">    <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]],</span>
+</span><span id="__span-0-20">    <span class="n">resume</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-21">    <span class="n">mp_context</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-22"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-23">    <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span id="__span-0-24">    <span class="bp">self</span><span class="o">.</span><span class="n">tasks</span> <span class="o">=</span> <span class="n">tasks</span>
+</span><span id="__span-0-25">    <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span> <span class="o">=</span> <span class="n">workflow_id</span>
+</span><span id="__span-0-26">    <span class="bp">self</span><span class="o">.</span><span class="n">ignore</span> <span class="o">=</span> <span class="n">ignore</span>
+</span><span id="__span-0-27">    <span class="bp">self</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="n">groups</span>
+</span><span id="__span-0-28">    <span class="bp">self</span><span class="o">.</span><span class="n">resume</span> <span class="o">=</span> <span class="n">resume</span>
+</span><span id="__span-0-29">    <span class="bp">self</span><span class="o">.</span><span class="n">mp_context</span> <span class="o">=</span> <span class="n">mp_context</span>
+</span><span id="__span-0-30">
+</span><span id="__span-0-31">    <span class="bp">self</span><span class="o">.</span><span class="n">setup_queue</span><span class="p">()</span>
+</span><span id="__span-0-32">    <span class="bp">self</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7988,11 +8113,11 @@
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/flow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-35"><span class="nd">@abstractmethod</span>
-</span><span id="__span-0-36"><span class="k">def</span><span class="w"> </span><span class="nf">get_tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-37">    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-38"><span class="nd">@abstractmethod</span>
+</span><span id="__span-0-39"><span class="k">def</span><span class="w"> </span><span class="nf">get_tasks</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-40">    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">queue</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8018,11 +8143,11 @@
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/flow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-43"><span class="nd">@abstractmethod</span>
-</span><span id="__span-0-44"><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-45">    <span class="k">return</span> <span class="kc">None</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-46"><span class="nd">@abstractmethod</span>
+</span><span id="__span-0-47"><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-48">    <span class="k">return</span> <span class="kc">None</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8048,11 +8173,11 @@
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/flow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-31"><span class="nd">@abstractmethod</span>
-</span><span id="__span-0-32"><span class="k">def</span><span class="w"> </span><span class="nf">setup_queue</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-33">    <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="p">[]</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-34"><span class="nd">@abstractmethod</span>
+</span><span id="__span-0-35"><span class="k">def</span><span class="w"> </span><span class="nf">setup_queue</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-36">    <span class="bp">self</span><span class="o">.</span><span class="n">queue</span> <span class="o">=</span> <span class="p">[]</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>

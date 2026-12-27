@@ -820,6 +820,8 @@
       
         
       
+        
+      
     
     
     
@@ -1070,6 +1072,34 @@
     
   
     Parallel Group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker processes
   
 
     
@@ -6392,6 +6422,8 @@
       
         
       
+        
+      
     
     
     
@@ -6506,6 +6538,34 @@
     
   
     TypeStatus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/type-timeout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeTimeout
   
 
     
@@ -7456,8 +7516,13 @@
 
 
 <h1 id="sequential-group">Sequential Group<a class="headerlink" href="#sequential-group" title="Permanent link">&para;</a></h1>
-<p>Tasks are organized into named groups. Groups run sequentially one after another, and tasks within each group also run sequentially, passing context between them.</p>
+<p>Tasks are organized into named groups. Tasks within each group run sequentially, passing context between them. Groups are independent: each one runs in its own process, at the same time as the others.</p>
+<p>To run the groups one after another and pass the context from one to the next, use <code>workflow.start(chain_groups=True)</code>. See <a href="../../tutorial/groups/#pass-context-between-groups">Pass context between groups</a>.</p>
 <p>This mode is automatically selected when you use <code>mode="sequential"</code> with multiple groups. You can also use <code>mode="sequential_group"</code> explicitly.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Worker processes start with <code>spawn</code>. Define steps at the top level of a module and call <code>start()</code> under <code>if __name__ == "__main__":</code>. See <a href="../worker-processes/">Worker processes</a>.</p>
+</div>
 <h2 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python 3.8+</label></div>
 <div class="tabbed-content">
@@ -7507,12 +7572,13 @@
 <h2 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart TD
     A[Start] --&gt;|run| B[Group A]
+    A --&gt;|run| E[Group B]
     B --&gt; C[step_a]
     C --&gt;|response| D[step_b]
-    D --&gt; E[Group B]
     E --&gt; F[step_c]
     F --&gt;|response| G[step_d]
-    G --&gt; H[Finish]</code></pre>
+    D --&gt; H[Finish]
+    G --&gt; H</code></pre>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://dotflow-io.github.io/dotflow/nav/tutorial/groups/">Task Groups</a></li>
