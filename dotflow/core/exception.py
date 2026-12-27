@@ -47,6 +47,10 @@ MESSAGE_STEP_PROCESS_TERMINATED = (
 MESSAGE_RESULT_NOT_PICKLABLE = (
     "The step result cannot be sent back from its process: {reason}"
 )
+MESSAGE_CHAIN_GROUPS_MODE = (
+    "chain_groups cannot be used with the '{mode}' mode, where tasks do not "
+    "receive the context of other tasks."
+)
 
 
 class MissingActionDecorator(Exception):
@@ -144,6 +148,11 @@ class ResultNotPicklable(Exception):
 
 class RemoteTraceback(Exception):
     """Traceback text of an error raised in another process."""
+
+
+class InvalidChainGroups(Exception):
+    def __init__(self, mode: str):
+        super().__init__(MESSAGE_CHAIN_GROUPS_MODE.format(mode=mode))
 
 
 class TaskError:

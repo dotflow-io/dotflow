@@ -451,6 +451,8 @@ workflow.task.add(step=save_results, group_name="processing")
 workflow.start()  # groups run in parallel, tasks within each group run sequentially
 ```
 
+Use `workflow.start(chain_groups=True)` to run the groups one after another and pass the last context of each group to the next one.
+
 ---
 
 </details>

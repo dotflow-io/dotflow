@@ -21,3 +21,5 @@
 ::: dotflow.core.exception.ResultNotPicklable
 
 ::: dotflow.core.exception.StepProcessTerminated
+
+::: dotflow.core.exception.InvalidChainGroups
