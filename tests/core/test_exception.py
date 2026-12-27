@@ -17,6 +17,7 @@ from dotflow.core.exception import (
     ImportModuleError,
     InputChangedError,
     InvalidChainGroups,
+    InvalidConcurrencyLimit,
     InvalidFlowTarget,
     InvalidOnInputChange,
     InvalidWorkflowFactory,
@@ -63,6 +64,7 @@ class TestExceptionHierarchy(unittest.TestCase):
             InputChangedError(workflow_id="workflow"),
             InvalidOnInputChange(value="value"),
             InvalidChainGroups(mode="parallel"),
+            InvalidConcurrencyLimit(name="name", value=0),
         ]
 
         for exception in exceptions:

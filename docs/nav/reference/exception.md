@@ -39,3 +39,5 @@
 ::: dotflow.core.exception.InvalidOnInputChange
 
 ::: dotflow.core.exception.InvalidChainGroups
+
+::: dotflow.core.exception.InvalidConcurrencyLimit

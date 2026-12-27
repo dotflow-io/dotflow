@@ -73,6 +73,7 @@ except DotflowError as error:
 | `ExecutionWithClassError` | A class step method is called without its instance           |
 | `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
 | `InvalidChainGroups`      | `chain_groups` is used with the `parallel` mode              |
+| `InvalidConcurrencyLimit` | A concurrency limit is not a positive integer                |
 | `InputChangedError`       | `initial_context` differs from the stored checkpoint         |
 | `InvalidWorkflowFactory`  | `--workflow` does not return a `DotFlow` instance            |
 | `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |
