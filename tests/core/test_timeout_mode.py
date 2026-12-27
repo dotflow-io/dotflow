@@ -244,10 +244,8 @@ class TestProcessTimeout(unittest.TestCase):
                 )
 
     def test_config_wins_over_the_environment(self):
-        config = Config()
-
         for name in get_all_start_methods():
-            config.mp_context = name
+            config = Config(mp_context=name)
 
             with (
                 self.subTest(name),

@@ -18,6 +18,7 @@ class Flow(ABC):
         ignore: bool,
         groups: dict[str, list[Task]],
         resume: bool = False,
+        mp_context: str | None = None,
     ) -> None:
         self.queue = None
         self.tasks = tasks
@@ -25,6 +26,7 @@ class Flow(ABC):
         self.ignore = ignore
         self.groups = groups
         self.resume = resume
+        self.mp_context = mp_context
 
         self.setup_queue()
         self.run()

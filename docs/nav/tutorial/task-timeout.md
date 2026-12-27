@@ -9,7 +9,7 @@ What happens to the step itself depends on `timeout_mode`, which has no effect w
 | Task fails at the deadline | Yes | Yes |
 | Step stops at the deadline | **No** | Yes |
 | Step shares memory with the workflow | Yes | No |
-| Contexts and result must be picklable | No | Result always, contexts with `spawn` and `forkserver` |
+| Contexts and result must be picklable | No | Yes, unless it starts with `fork`: then only the result |
 | Cost | Low | One new process per attempt |
 
 ## Thread mode
@@ -30,13 +30,9 @@ Use this mode when the step can get stuck, such as in an endless loop or in a li
 
 ### Start method
 
-The process starts with `fork` on Linux and macOS and with `spawn` on Windows. Set `DOTFLOW_MP_CONTEXT` to `spawn`, `fork` or `forkserver` to choose another method that the system supports. The worker processes of `parallel` and `sequential_group` use it too.
+The process starts with `spawn` on every system, like the other [worker processes](../concepts/worker-processes.md). The step must be defined at the top level of a module, the contexts must be picklable and the script needs an `if __name__ == "__main__":` guard.
 
-```bash
-export DOTFLOW_MP_CONTEXT=spawn
-```
-
-With `spawn` and `forkserver` the task is sent to the process, so the step must be defined at the top level of a module, the contexts must be picklable and the script needs an `if __name__ == "__main__":` guard. With `fork` this does not apply.
+`Config(mp_context="fork")` or `DOTFLOW_MP_CONTEXT=fork` chooses another method.
 
 ### Limits
 

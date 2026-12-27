@@ -14,6 +14,8 @@ from dotflow.core.context import Context
 class StorageDefault(Storage):
     """In-memory storage."""
 
+    process_local = True
+
     def __init__(self):
         self._store: dict[str, Context] = {}
         self._fingerprints: dict[str, str] = {}
