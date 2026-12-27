@@ -182,7 +182,10 @@ class Manager:
                 self.thread.join()
                 self._callback_workflow(tasks=self.tasks)
 
-            threading.Thread(target=_background_cleanup, daemon=True).start()
+            self.cleanup = threading.Thread(
+                target=_background_cleanup, daemon=True
+            )
+            self.cleanup.start()
 
     def _enforce_input_fingerprint(self, tasks: list[Task]) -> None:
         storage = self.config.storage
