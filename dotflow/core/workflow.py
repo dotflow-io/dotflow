@@ -219,7 +219,9 @@ class Manager:
 
             def _background_cleanup():
                 self.thread.join()
-                self._callback_workflow(tasks=self.tasks)
+                self._callback_workflow(
+                    tasks=self.tasks, failed=self._background.failed
+                )
 
             self.cleanup = threading.Thread(
                 target=_background_cleanup, daemon=True
@@ -290,9 +292,9 @@ class Manager:
                 status=wf_status,
             )
 
-    def _callback_workflow(self, tasks: list[Task]):
+    def _callback_workflow(self, tasks: list[Task], failed: bool = False):
         final_status = [task.status for task in tasks]
-        failed = TypeStatus.FAILED in final_status
+        failed = failed or TypeStatus.FAILED in final_status
 
         self._end_workflow(failed=failed)
 
@@ -319,6 +321,7 @@ class Manager:
         """Run tasks in a background thread."""
         process = Background(**kwargs)
         self.thread = process.thread
+        self._background = process
         return process.get_tasks()
 
     def parallel(self, **kwargs) -> list[Task]:
@@ -618,7 +621,15 @@ class Background(Flow):
 
     def setup_queue(self) -> None:
         self.queue = []
+        self.error = None
         self._lock = threading.Lock()
+
+    @property
+    def failed(self) -> bool:
+        """Tells if the thread died or a task did not complete."""
+        return self.error is not None or any(
+            task.status != TypeStatus.COMPLETED for task in self.tasks
+        )
 
     def get_tasks(self) -> list[Task]:
         return self.tasks
@@ -653,10 +664,28 @@ class Background(Flow):
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
 
+    def _run_thread(self) -> None:
+        try:
+            self._run_sequential()
+        except BaseException as error:
+            self.error = error
+            self._fail_running_task(error=error)
+            raise
+
+    def _fail_running_task(self, error: BaseException) -> None:
+        """Fails the task that was running when the thread died."""
+        for task in self.tasks:
+            if task.status not in (TypeStatus.IN_PROGRESS, TypeStatus.RETRY):
+                continue
+
+            task.errors = TaskError(error)
+            task.current_context = None
+            task.status = TypeStatus.FAILED
+            discard_checkpoint(task=task)
+            task.config.server.update_task(task=task)
+
     def run(self) -> None:
-        self.thread = threading.Thread(
-            target=self._run_sequential, daemon=True
-        )
+        self.thread = threading.Thread(target=self._run_thread, daemon=True)
         self.thread.start()
 
 
