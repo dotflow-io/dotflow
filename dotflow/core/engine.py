@@ -184,7 +184,11 @@ class TaskEngine:
         Python cannot stop a thread. In process mode the step is stopped.
         """
         if self.task.step.timeout_mode == TypeTimeout.PROCESS:
-            return run_in_process(self._execute_single, seconds=seconds)
+            return run_in_process(
+                self._execute_single,
+                seconds=seconds,
+                mp_context=getattr(self.task.config, "mp_context", None),
+            )
 
         executor = ThreadPoolExecutor(max_workers=1)
         try:

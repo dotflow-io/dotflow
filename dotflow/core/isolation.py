@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import pickle
 import signal
-import sys
 from collections.abc import Callable
 from contextlib import suppress
-from multiprocessing import get_context
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
 from typing import Any
@@ -17,21 +15,25 @@ from dotflow.core.exception import (
     ResultNotPicklable,
     StepProcessTerminated,
 )
+from dotflow.core.start_method import resolve_context
 from dotflow.logging import logger
 from dotflow.utils import traceback_error
 
 STOP_GRACE_SECONDS = 5
 
-_mp = get_context("spawn" if sys.platform == "win32" else "fork")
 
-
-def run_in_process(function: Callable[[], Any], seconds: float) -> Any:
+def run_in_process(
+    function: Callable[[], Any],
+    seconds: float,
+    mp_context: str | None = None,
+) -> Any:
     """Runs the function in a new process and stops it at the deadline."""
-    reader, writer = _mp.Pipe(duplex=False)
+    context = resolve_context(mp_context)
+    reader, writer = context.Pipe(duplex=False)
 
     with reader:
         with writer:
-            process = _mp.Process(target=_worker, args=(writer, function))
+            process = context.Process(target=_worker, args=(writer, function))
             process.start()
 
         try:

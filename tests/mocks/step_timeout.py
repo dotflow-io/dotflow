@@ -2,6 +2,7 @@
 
 import os
 import signal
+from multiprocessing import current_process
 from pathlib import Path
 from threading import Lock
 from time import sleep
@@ -37,6 +38,7 @@ def step_ignores_sigterm(initial_context):
 def step_returns_pid(initial_context, previous_context):
     return {
         "pid": os.getpid(),
+        "process": type(current_process()).__name__,
         "initial": initial_context.storage,
         "previous": previous_context.storage,
     }

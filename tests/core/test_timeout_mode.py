@@ -3,7 +3,7 @@
 import os
 import pickle
 import unittest
-from multiprocessing import active_children
+from multiprocessing import active_children, get_all_start_methods
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -11,7 +11,7 @@ from time import monotonic, sleep
 from unittest.mock import patch
 from uuid import uuid4
 
-from dotflow import DotFlow
+from dotflow import Config, DotFlow
 from dotflow.core.action import Action as action
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
@@ -32,11 +32,14 @@ from tests.mocks.step_timeout import (
 )
 
 
-def run_step(step, initial_context=None, previous_context=None) -> Task:
+def run_step(
+    step, initial_context=None, previous_context=None, config=None
+) -> Task:
     task = Task(
         task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV",
         step=step,
         initial_context=initial_context,
+        config=config,
     )
     engine = TaskEngine(
         task=task,
@@ -187,3 +190,54 @@ class TestProcessTimeout(unittest.TestCase):
 
         self.assertEqual(task.status, TypeStatus.FAILED)
         self.assertIn("exit code 7", task.errors[-1].message)
+
+    def test_environment_chooses_the_start_method(self):
+        for name in get_all_start_methods():
+            with (
+                self.subTest(name),
+                patch.dict(os.environ, {"DOTFLOW_MP_CONTEXT": name}),
+            ):
+                task = run_step(step_returns_pid)
+
+                self.assertEqual(
+                    task.current_context.storage["process"].lower(),
+                    f"{name}process",
+                )
+
+    def test_config_wins_over_the_environment(self):
+        config = Config()
+
+        for name in get_all_start_methods():
+            config.mp_context = name
+
+            with (
+                self.subTest(name),
+                patch.dict(os.environ, {"DOTFLOW_MP_CONTEXT": "unknown"}),
+            ):
+                task = run_step(step_returns_pid, config=config)
+
+                self.assertEqual(
+                    task.current_context.storage["process"].lower(),
+                    f"{name}process",
+                )
+
+    def test_step_is_stopped_with_every_start_method(self):
+        for name in get_all_start_methods():
+            self.path.unlink(missing_ok=True)
+
+            with (
+                self.subTest(name),
+                patch.dict(os.environ, {"DOTFLOW_MP_CONTEXT": name}),
+            ):
+                task = run_step(
+                    step_ticks_forever, initial_context=str(self.path)
+                )
+
+                self.assert_step_stopped(task)
+
+    def test_unknown_start_method_fails_the_task(self):
+        with patch.dict(os.environ, {"DOTFLOW_MP_CONTEXT": "unknown"}):
+            task = run_step(step_returns_pid)
+
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertIn("unknown", task.errors[-1].message)
