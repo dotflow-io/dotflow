@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from uuid import uuid4
 
@@ -47,6 +48,23 @@ def exits_without_reporting():
 @action
 def returns_what_cannot_be_pickled():
     return lambda: None
+
+
+class TwoArgumentsError(Exception):
+    def __init__(self, first, second):
+        super().__init__(first)
+
+
+@action
+def returns_what_cannot_be_unpickled():
+    return [TwoArgumentsError(1, 2)]
+
+
+@action
+def finishes_later():
+    time.sleep(1)
+
+    return "done"
 
 
 def build_tasks(steps):
@@ -104,6 +122,17 @@ class TestWorkerReports:
 
         assert tasks[0].status == TypeStatus.FAILED
         assert "lambda" in tasks[0].errors[-1].message
+
+    def test_output_that_cannot_be_unpickled_fails_only_its_task(self, flow):
+        tasks = run(
+            flow,
+            build_tasks([returns_what_cannot_be_unpickled, finishes_later]),
+        )
+
+        assert tasks[0].status == TypeStatus.FAILED
+        assert tasks[0].errors[-1].exception == "TypeError"
+        assert tasks[1].status == TypeStatus.COMPLETED
+        assert tasks[1].current_context.storage == "done"
 
     def test_workers_are_terminated_when_one_cannot_start(
         self, flow, monkeypatch
