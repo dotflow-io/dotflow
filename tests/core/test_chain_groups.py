@@ -5,6 +5,7 @@ import os
 import pytest
 
 from dotflow import DotFlow, action
+from dotflow.core.context import Context
 from dotflow.core.exception import InvalidChainGroups
 from dotflow.core.types import TypeStatus
 from tests.mocks import action_step_with_error
@@ -101,7 +102,12 @@ def test_background_chains_the_groups_in_order():
 
 def test_resume_passes_the_saved_context_to_the_next_group():
     workflow = build(("extract", fetch), ("load", append))
-    workflow.result_task()[0].current_context = ["saved"]
+    task = workflow.result_task()[0]
+    storage = task.config.storage
+    storage.post(
+        key=storage.key(task=task), context=Context(storage=["saved"])
+    )
+
     workflow.start(resume=True, chain_groups=True)
 
     assert workflow.result_storage() == [["saved"], ["saved", "append"]]
