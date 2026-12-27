@@ -12,7 +12,7 @@ Requires `pip install dotflow[scheduler]`
 
 ## Each tick is a new run
 
-Every tick runs all the steps on its own copy of the tasks, so runs do not share status, errors, context or checkpoints, even with `overlap="parallel"`. Each run gets a new `workflow_id`, unless you set one; a fixed `workflow_id` is kept and only the task ids change. Calling `workflow.start()` twice still runs the workflow once.
+Every tick runs all the steps on its own copy of the tasks, so runs do not share status, errors, outputs or checkpoints, even with `overlap="parallel"`. The `initial_context` object is the same in every run, so do not mutate it. Each run gets a new `workflow_id`, unless you set one; a fixed `workflow_id` is kept and only the task ids change. Calling `workflow.start()` twice still runs the workflow once.
 
 In a scheduled run, `mode="background"` waits for the tasks to finish, so the overlap strategy applies to it too.
 
