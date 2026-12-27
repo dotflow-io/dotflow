@@ -461,6 +461,21 @@ class ProcessFlow(Flow):
 
         self._report_connection.send({task.task_id: report})
 
+    @staticmethod
+    def _finish_task(task: Task, flow_callback: Callable) -> None:
+        """Runs the task callback and reports the task even if it raises."""
+        try:
+            task.callback(task=task)
+        except Exception as error:
+            logger.error(
+                "The callback of the task %s raised an error: %s",
+                task.task_id,
+                error,
+                exc_info=True,
+            )
+        finally:
+            flow_callback(task=task)
+
     def _load_outputs(self, reports: dict) -> dict:
         """Unpickles each output; one that fails only fails its own task."""
         for report in reports.values():
@@ -608,8 +623,7 @@ class SequentialGroup(ProcessFlow):
             with engine.start():
                 engine.execute_with_retry()
 
-            task.callback(task=task)
-            self._flow_callback(task=task)
+            self._finish_task(task=task, flow_callback=self._flow_callback)
 
             previous_context = self._output_of(task=task)
 
@@ -745,17 +759,7 @@ class Parallel(ProcessFlow):
         with engine.start():
             engine.execute_with_retry()
 
-        try:
-            task.callback(task=task)
-        except Exception as error:
-            logger.error(
-                "The callback of the task %s raised an error: %s",
-                task.task_id,
-                error,
-                exc_info=True,
-            )
-        finally:
-            flow_callback(task=task)
+        ProcessFlow._finish_task(task=task, flow_callback=flow_callback)
 
     def run(self) -> None:
         previous_context = Context(workflow_id=self.workflow_id)

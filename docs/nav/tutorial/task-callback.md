@@ -24,7 +24,7 @@ The parameter `keep_going` was included to keep the workflow running even if a t
 
 ## Errors in a callback
 
-In `parallel` mode, an exception raised by a callback is logged, and the task keeps its status and result.
+In `parallel` and `sequential_group` modes, and in the default mode with more than one group, an exception raised by a callback is logged, the task keeps its status and result, and the other tasks still run.
 
 ## References
 
