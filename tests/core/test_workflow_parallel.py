@@ -1,11 +1,18 @@
 """Test context of controller"""
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import Mock
 from uuid import uuid4
 
+from dotflow import action
+from dotflow.core.config import Config
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import TypeStatus
-from dotflow.core.workflow import Parallel, grouper
+from dotflow.core.workflow import Manager, Parallel, grouper
+from dotflow.providers.storage_default import StorageDefault
+from dotflow.providers.storage_file import StorageFile
 from tests.mocks import (
     action_step,
     action_step_with_error,
@@ -128,3 +135,83 @@ class TestWorkflowParallel(unittest.TestCase):
 
         tasks = execution.get_tasks()
         self.assertEqual(tasks[0].task_id, "01ARZ3NDEKTSV4RRFFQ69G5FAV")
+
+
+@action
+def recording_step(initial_context):
+    path = Path(initial_context.storage)
+
+    with path.open("a") as file:
+        file.write("run\n")
+
+    return path.name
+
+
+class TestWorkflowParallelResume(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name)
+        self.workflow_id = uuid4()
+
+    def run_tasks(self, storage, names, **kwargs):
+        config = Config(storage=storage)
+        manager = Manager(
+            tasks=[
+                Task(
+                    task_id=name,
+                    step=recording_step,
+                    initial_context=str(self.path / name),
+                    workflow_id=self.workflow_id,
+                    config=config,
+                )
+                for name in names
+            ],
+            mode="parallel",
+            workflow_id=self.workflow_id,
+            config=config,
+            **kwargs,
+        )
+
+        return manager.tasks
+
+    def count_runs(self, name):
+        return len((self.path / name).read_text().splitlines())
+
+    def test_resume_runs_only_the_tasks_without_a_checkpoint(self):
+        for storage in (
+            StorageFile(path=self.path / "storage"),
+            StorageDefault(),
+        ):
+            with self.subTest(storage=type(storage).__name__):
+                first = f"{type(storage).__name__}-first"
+                second = f"{type(storage).__name__}-second"
+                on_success = Mock()
+                self.run_tasks(storage, [first])
+
+                tasks = self.run_tasks(
+                    storage,
+                    [first, second],
+                    resume=True,
+                    on_success=on_success,
+                )
+
+                self.assertEqual(self.count_runs(first), 1)
+                self.assertEqual(self.count_runs(second), 1)
+                self.assertEqual(
+                    [task.status for task in tasks],
+                    [TypeStatus.COMPLETED] * 2,
+                )
+                self.assertEqual(
+                    [task.current_context.storage for task in tasks],
+                    [first, second],
+                )
+                on_success.assert_called_once_with(tasks=tasks)
+
+    def test_without_resume_every_task_runs_again(self):
+        storage = StorageFile(path=self.path / "storage")
+
+        for _ in range(2):
+            self.run_tasks(storage, ["first"])
+
+        self.assertEqual(self.count_runs("first"), 2)

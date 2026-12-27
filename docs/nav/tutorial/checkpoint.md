@@ -55,7 +55,7 @@ graph LR
 | `sequential` | Yes |
 | `sequential_group` | Yes |
 | `background` | Yes |
-| `parallel` | No — tasks run independently, no sequential checkpointing |
+| `parallel` | Yes — only the tasks without a checkpoint run |
 
 ## References
 
