@@ -1,5 +1,12 @@
 # Release Notes
 
+## v1.1.1
+
+- [📦 PyPI - Build 1.1.1](https://pypi.org/project/dotflow/1.1.1)
+- [🪲 Bug: Behaviour change: scheduled workflows run on every tick, not only the first; with `resume=True`, an incomplete run is continued by the next tick of the same scheduler process, and a restart starts a new run (#399)](https://github.com/dotflow-io/dotflow/issues/399)
+- [📌 CI: Install Poetry from PyPI with retries (#388)](https://github.com/dotflow-io/dotflow/issues/388)
+- [📌 CI: Run the unit tests in parallel and without real retry delays (#401)](https://github.com/dotflow-io/dotflow/issues/401)
+
 ## v1.1.0
 
 - [📦 PyPI - Build 1.1.0](https://pypi.org/project/dotflow/1.1.0)
