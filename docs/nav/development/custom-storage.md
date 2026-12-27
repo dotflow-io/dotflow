@@ -1,6 +1,8 @@
 # Custom Storage
 
-The `Storage` provider is called after every task completes, saving the task context so it can be retrieved by subsequent steps or used for checkpoint-based resume.
+The `Storage` provider is called once after every task that succeeds, saving the task context so it can be retrieved by subsequent steps or used for checkpoint-based resume. Failed tasks are not saved.
+
+If `post` raises, the task is marked as failed, the error is recorded in `task.errors` and the step is not retried.
 
 ## Methods
 
