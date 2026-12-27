@@ -3567,6 +3567,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#each-tick-is-a-new-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Each tick is a new run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#with-resume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7441,6 +7452,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#each-tick-is-a-new-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Each tick is a new run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#with-resume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7622,8 +7644,11 @@
 </div>
 </div>
 </div>
+<h2 id="each-tick-is-a-new-run">Each tick is a new run<a class="headerlink" href="#each-tick-is-a-new-run" title="Permanent link">&para;</a></h2>
+<p>Every tick runs all the steps on its own copy of the tasks, so runs do not share status, errors, outputs or checkpoints, even with <code>overlap="parallel"</code>. The <code>initial_context</code> object is the same in every run, so do not mutate it. Each run gets a new <code>workflow_id</code>, unless you set one; a fixed <code>workflow_id</code> is kept and only the task ids change. Calling <code>workflow.start()</code> twice still runs the workflow once.</p>
+<p>In a scheduled run, <code>mode="background"</code> waits for the tasks to finish, so the overlap strategy applies to it too.</p>
 <h2 id="with-resume">With resume<a class="headerlink" href="#with-resume" title="Permanent link">&para;</a></h2>
-<p>Combine scheduling with checkpoint-based resume. If a run fails, the next scheduled run picks up from the last completed step.</p>
+<p>Combine scheduling with checkpoint-based resume. If a run fails, the next scheduled run picks up from the last completed step. After a run that completes, the next one starts from the first step again. This state is kept by the running scheduler process.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python 3.8+</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

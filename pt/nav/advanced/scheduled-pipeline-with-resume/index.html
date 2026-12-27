@@ -7548,6 +7548,7 @@
 <li><code>SchedulerCron</code> runs the workflow on a cron schedule</li>
 <li><code>StorageFile</code> (or S3/GCS) persists task output after each step</li>
 <li>If a step fails, the next scheduled run skips completed steps and resumes from the failure point</li>
+<li>After a run that completes, the next one starts from the first step again</li>
 </ol>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:1"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Python 3.8+</label></div>
@@ -7580,7 +7581,7 @@
 </span></span><span id="__span-0-25"><span class="hll">        <span class="n">scheduler</span><span class="o">=</span><span class="n">SchedulerCron</span><span class="p">(</span><span class="n">cron</span><span class="o">=</span><span class="s2">&quot;0 6 * * *&quot;</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="s2">&quot;skip&quot;</span><span class="p">),</span>
 </span></span><span id="__span-0-26"><span class="hll">    <span class="p">)</span>
 </span></span><span id="__span-0-27">
-</span><span id="__span-0-28"><span class="hll">    <span class="n">workflow</span> <span class="o">=</span> <span class="n">DotFlow</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">workflow_id</span><span class="o">=</span><span class="s2">&quot;etl-daily&quot;</span><span class="p">)</span>
+</span><span id="__span-0-28"><span class="hll">    <span class="n">workflow</span> <span class="o">=</span> <span class="n">DotFlow</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">workflow_id</span><span class="o">=</span><span class="s2">&quot;3f6c1e0a-8b2d-4c57-9a41-7e5d2b9c0f13&quot;</span><span class="p">)</span>
 </span></span><span id="__span-0-29">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">extract</span><span class="p">)</span>
 </span><span id="__span-0-30">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">transform</span><span class="p">)</span>
 </span><span id="__span-0-31">    <span class="n">workflow</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">load</span><span class="p">)</span>
@@ -7612,8 +7613,8 @@
     style C fill:#4caf50,color:#fff</code></pre>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A <strong>fixed <code>workflow_id</code></strong> — so checkpoints persist across scheduled runs</li>
-<li>A <strong>persistent storage provider</strong> — <code>StorageFile</code>, <code>StorageS3</code>, or <code>StorageGCS</code></li>
+<li>A <strong>running scheduler process</strong> — it remembers which run to resume, so a restart starts a new run</li>
+<li>A <strong>storage provider</strong> — use <code>StorageFile</code>, <code>StorageS3</code>, or <code>StorageGCS</code> to keep the outputs outside the process</li>
 <li><code>resume=True</code> passed to <code>workflow.schedule()</code></li>
 </ul>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>

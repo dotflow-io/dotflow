@@ -3569,6 +3569,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cada-tick-e-uma-nova-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cada tick é uma nova execução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#com-resume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7443,6 +7454,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cada-tick-e-uma-nova-execucao" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cada tick é uma nova execução
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#com-resume" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7624,8 +7646,11 @@
 </div>
 </div>
 </div>
+<h2 id="cada-tick-e-uma-nova-execucao">Cada tick é uma nova execução<a class="headerlink" href="#cada-tick-e-uma-nova-execucao" title="Permanent link">&para;</a></h2>
+<p>Cada tick roda todos os passos sobre uma cópia própria das tasks, então as execuções não compartilham status, erros, saídas nem checkpoints, mesmo com <code>overlap="parallel"</code>. O objeto <code>initial_context</code> é o mesmo em todas as execuções, então não o modifique. Cada execução recebe um novo <code>workflow_id</code>, a menos que você defina um; um <code>workflow_id</code> fixo é mantido e só os ids das tasks mudam. Chamar <code>workflow.start()</code> duas vezes continua rodando o workflow uma única vez.</p>
+<p>Em uma execução agendada, <code>mode="background"</code> espera as tasks terminarem, então a estratégia de overlap também vale para ela.</p>
 <h2 id="com-resume">Com resume<a class="headerlink" href="#com-resume" title="Permanent link">&para;</a></h2>
-<p>Combine agendamento com checkpoint. Se uma execução falhar, a próxima execução agendada continua do último passo concluído.</p>
+<p>Combine agendamento com checkpoint. Se uma execução falhar, a próxima execução agendada continua do último passo concluído. Depois de uma execução concluída, a seguinte começa novamente do primeiro passo. Esse estado é mantido pelo processo do scheduler em execução.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:1"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Python 3.8+</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
