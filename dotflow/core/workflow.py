@@ -394,6 +394,7 @@ class ProcessFlow(Flow):
                 task.errors = contexts[task.task_id]["errors"]
                 task.retry_count = contexts[task.task_id]["retry_count"]
                 task.status = contexts[task.task_id]["status"]
+                self._keep_result(task=task)
             else:
                 task.status = TypeStatus.FAILED
                 task.errors = TaskError(
@@ -403,6 +404,18 @@ class ProcessFlow(Flow):
                 )
 
         return self.tasks
+
+    def _keep_result(self, task: Task) -> None:
+        """Copies a worker result to a storage the parent does not share."""
+        storage = task.config.storage
+
+        if not storage.process_local or task.status == TypeStatus.FAILED:
+            return
+
+        storage.post(
+            key=storage.key(task=task),
+            context=task.current_context,
+        )
 
     def _flow_callback(self, task: Task) -> None:
         report = {
