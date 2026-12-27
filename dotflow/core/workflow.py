@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable
 from datetime import datetime
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
+from multiprocessing.reduction import ForkingPickler
 from pickle import PicklingError
 from uuid import UUID, uuid4
 
@@ -445,14 +446,34 @@ class ProcessFlow(Flow):
             return
 
         try:
-            self._report_connection.send({task.task_id: report})
-        except OSError:
-            raise
+            report["current_context"] = bytes(
+                ForkingPickler.dumps(task.current_context)
+            )
         except Exception as error:
-            report["current_context"] = Context()
-            report["errors"] = [*task.errors, TaskError(error)]
-            report["status"] = TypeStatus.FAILED
-            self._report_connection.send({task.task_id: report})
+            self._reject_output(report=report, error=error)
+
+        self._report_connection.send({task.task_id: report})
+
+    def _load_outputs(self, reports: dict) -> dict:
+        """Unpickles each output; one that fails only fails its own task."""
+        for report in reports.values():
+            if not isinstance(report["current_context"], bytes):
+                continue
+
+            try:
+                report["current_context"] = ForkingPickler.loads(
+                    report["current_context"]
+                )
+            except Exception as error:
+                self._reject_output(report=report, error=error)
+
+        return reports
+
+    @staticmethod
+    def _reject_output(report: dict, error: Exception) -> None:
+        report["current_context"] = Context()
+        report["errors"] = [*report["errors"], TaskError(error)]
+        report["status"] = TypeStatus.FAILED
 
     def _run_workers(self, jobs: Iterable[tuple]) -> None:
         """Runs one process per job and reads the reports while they work."""
@@ -512,7 +533,7 @@ class ProcessFlow(Flow):
             connection.send_bytes(self._payloads.pop(connection))
             return
 
-        self.queue.append(message)
+        self.queue.append(self._load_outputs(message))
 
     def _read_reports(self) -> None:
         sentinels = [
