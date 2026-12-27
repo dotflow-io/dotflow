@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Iterable
+from copy import copy
 from typing import Any
 
 from dotflow.abc.storage import Storage
@@ -23,7 +24,7 @@ class StorageDefault(Storage):
     def __getstate__(self) -> dict:
         with self._lock:
             return {
-                name: value.copy()
+                name: copy(value)
                 for name, value in self.__dict__.items()
                 if name != "_lock"
             }

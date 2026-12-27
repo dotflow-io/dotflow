@@ -83,7 +83,22 @@ class TestTaskPickling:
         assert restored.callback.keywords == {"extra": 1}
 
 
+class LabelledStorage(StorageDefault):
+    def __init__(self, label):
+        super().__init__()
+        self.label = label
+
+
 class TestProviderPickling:
+    def test_storage_default_subclass_keeps_its_attributes(self):
+        storage = LabelledStorage(label="cache")
+        storage.post(key="a", context=Context(storage=1))
+
+        restored = roundtrip(storage)
+
+        assert restored.label == "cache"
+        assert restored.get(key="a").storage == 1
+
     def test_storage_default_keeps_its_content(self):
         storage = StorageDefault()
         storage.post(key="a", context=Context(storage=1), ttl=60)
