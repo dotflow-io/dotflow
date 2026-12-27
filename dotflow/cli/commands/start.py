@@ -1,7 +1,5 @@
 """Command start module"""
 
-from os import system
-
 from dotflow import Config, DotFlow
 from dotflow.cli.command import Command
 from dotflow.core.exception import InvalidWorkflowFactory, WorkflowFlagConflict
@@ -19,12 +17,12 @@ from dotflow.utils.basic_functions import basic_callback
 class StartCommand(Command):
     def setup(self):
         if getattr(self.params, "workflow", None):
-            self._start_from_factory()
+            manager = self._start_from_factory()
         else:
-            self._start_from_step()
+            manager = self._start_from_step()
 
         if self.params.mode == TypeExecution.BACKGROUND:
-            system("/bin/bash")
+            manager.cleanup.join()
 
     def _start_from_step(self):
         workflow = self._new_workflow()
@@ -35,7 +33,7 @@ class StartCommand(Command):
             initial_context=self.params.initial_context,
         )
 
-        workflow.start(mode=self.params.mode, resume=self.params.resume)
+        return workflow.start(mode=self.params.mode, resume=self.params.resume)
 
     def _start_from_factory(self):
         step_only_flags = {
@@ -56,7 +54,7 @@ class StartCommand(Command):
         if not isinstance(workflow, DotFlow):
             raise InvalidWorkflowFactory(factory=self.params.workflow)
 
-        workflow.start(mode=self.params.mode, resume=self.params.resume)
+        return workflow.start(mode=self.params.mode, resume=self.params.resume)
 
     def _new_workflow(self):
         storage = self._build_storage()
@@ -76,7 +74,7 @@ class StartCommand(Command):
         }
 
         storage_cls = storage_classes.get(self.params.storage)
-        storage_with_path = {StorageDefault, StorageFile}
+        storage_with_path = {StorageFile}
 
         if storage_cls in storage_with_path:
             return storage_cls(path=self.params.path)

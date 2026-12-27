@@ -1,5 +1,16 @@
 # Release Notes
 
+## v1.0.7
+
+- [📦 PyPI - Build 1.0.7](https://pypi.org/project/dotflow/1.0.7)
+- [🪲 Bug: `dotflow start --storage default` no longer crashes (#341)](https://github.com/dotflow-io/dotflow/issues/341)
+- [🪲 Bug: `dotflow start --mode background` waits for the run instead of opening a shell (#342)](https://github.com/dotflow-io/dotflow/issues/342)
+- [📘 Docs: The failure notification example defines the functions it calls (#343)](https://github.com/dotflow-io/dotflow/issues/343)
+- [📌 CI: Bump `actions/checkout` to 7.0.1 (#348)](https://github.com/dotflow-io/dotflow/pull/348)
+- [📌 CI: Bump `actions/setup-python` to 7.1.0 in the package build action (#349)](https://github.com/dotflow-io/dotflow/pull/349)
+- [📌 CI: Bump `actions/cache` to 6.1.0 (#350)](https://github.com/dotflow-io/dotflow/pull/350)
+- [📌 CI: Bump `actions/setup-python` to 7.1.0 in the Poetry setup action (#351)](https://github.com/dotflow-io/dotflow/pull/351)
+
 ## v1.0.6
 
 - [📦 PyPI - Build 1.0.6](https://pypi.org/project/dotflow/1.0.6)

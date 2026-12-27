@@ -4,7 +4,7 @@ Configure your workflow to send notifications only when tasks fail. Useful for m
 
 ## Example with Telegram
 
-{* ./docs_src/advanced/notifications_on_failure.py hl[2,25:30,36] *}
+{* ./docs_src/advanced/notifications_on_failure.py hl[2,37:42,48] *}
 
 ## How it works
 
