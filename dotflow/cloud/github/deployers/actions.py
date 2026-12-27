@@ -101,7 +101,7 @@ class ActionsDeployer(Deployer):
                 continue
 
             try:
-                content = filepath.read_text()
+                content = filepath.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
 

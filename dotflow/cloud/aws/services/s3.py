@@ -6,6 +6,7 @@ from json import dumps, loads
 
 from dotflow.cloud.core import ObjectStorage
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 
 _PRECONDITION_CODES = {
     "PreconditionFailed",
@@ -13,7 +14,7 @@ _PRECONDITION_CODES = {
 }
 
 
-class S3(ObjectStorage):
+class S3(Rebuildable, ObjectStorage):
     """Amazon S3 object storage."""
 
     def __init__(self, bucket: str, prefix: str = "", region: str = None):
