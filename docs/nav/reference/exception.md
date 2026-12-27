@@ -15,3 +15,5 @@
 ::: dotflow.core.exception.InvalidWorkflowFactory
 
 ::: dotflow.core.exception.WorkflowFlagConflict
+
+::: dotflow.core.exception.InvalidChainGroups
