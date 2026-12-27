@@ -749,6 +749,11 @@ class Parallel(ProcessFlow):
 
     def run(self) -> None:
         previous_context = Context(workflow_id=self.workflow_id)
+        pending = [
+            task
+            for task in self.tasks
+            if self._try_restore_checkpoint(task) is None
+        ]
 
         self._run_workers(
             (
@@ -758,5 +763,5 @@ class Parallel(ProcessFlow):
                 previous_context,
                 self._flow_callback,
             )
-            for task in self.tasks
+            for task in pending
         )
