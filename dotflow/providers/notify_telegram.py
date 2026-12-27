@@ -87,7 +87,7 @@ class NotifyTelegram(Notify):
         except Exception as error:
             logger.error(
                 "Internal problem sending notification on Telegram: %s",
-                str(error),
+                str(error).replace(str(self.token), "***"),
             )
 
     def _build_message(self, task: Any) -> str:

@@ -1,11 +1,38 @@
 # Release Notes
 
+## v1.0.6
+
+- [📦 PyPI - Build 1.0.6](https://pypi.org/project/dotflow/1.0.6)
+- [⚠️ Security: Lambda API Gateway routes require AWS IAM authorization (#330)](https://github.com/dotflow-io/dotflow/issues/330)
+- [⚠️ Security: Least-privilege EventBridge role for ECS schedules and ECR scan on push (#331)](https://github.com/dotflow-io/dotflow/issues/331)
+- [⚠️ Security: Redact Telegram token and Discord webhook URL from logs (#332)](https://github.com/dotflow-io/dotflow/issues/332)
+- [⚠️ Security: Cache cloud templates in the user directory (#333)](https://github.com/dotflow-io/dotflow/issues/333)
+- [⚠️ Security: GitHub Actions deploy skips secret files and refuses public repositories (#334)](https://github.com/dotflow-io/dotflow/issues/334)
+- [⚠️ Security: Protect the cloud API token and validate storage keys (#335)](https://github.com/dotflow-io/dotflow/issues/335)
+- [⚠️ Security: Harden the publish pipeline (#336)](https://github.com/dotflow-io/dotflow/issues/336)
+- [🪲 Bug: `dotflow[sentry]` and `dotflow[otel]` install SDK versions that break the providers (#340)](https://github.com/dotflow-io/dotflow/issues/340)
+- [📌 CI: Publish the docs to GitHub Pages through a platform scope (#339)](https://github.com/dotflow-io/dotflow/issues/339)
+
+## v1.0.5
+
+- [📦 PyPI - Build 1.0.5](https://pypi.org/project/dotflow/1.0.5)
+- [📌 CI: Publish to PyPI through the platform scopes (#326)](https://github.com/dotflow-io/dotflow/pull/326)
+- [📌 CI: Publish the releases cut by the platform (#323)](https://github.com/dotflow-io/dotflow/pull/323)
+
+## v1.0.4
+
+- [📦 PyPI - Build 1.0.4](https://pypi.org/project/dotflow/1.0.4)
+- [⚠️ Security: Bump filelock to 4.3.0 (#319)](https://github.com/dotflow-io/dotflow/pull/319)
+- [📘 Docs: Adopt Conventional Commits in the guides (#318)](https://github.com/dotflow-io/dotflow/pull/318)
+
 ## v1.0.3
 
+- [📦 PyPI - Build 1.0.3](https://pypi.org/project/dotflow/1.0.3)
 - [⚠️ Security: Resolve remaining filelock alerts — restrict tox dev dependency to Python >= 3.11 (#315)](https://github.com/dotflow-io/dotflow/pull/316)
 
 ## v1.0.2
 
+- [📦 PyPI - Build 1.0.2](https://pypi.org/project/dotflow/1.0.2)
 - [⚠️ Security: Patch open Dependabot alerts — bump urllib3, certifi, filelock, virtualenv, pytest, Werkzeug, mkdocs-material, cryptography (#307)](https://github.com/dotflow-io/dotflow/pull/308)
 - [⚠️ Security: Bump pylint to 4.0.9+ to fix pickle cache code execution, CVE-2026-114608 (#309)](https://github.com/dotflow-io/dotflow/issues/309)
 - [🪲 Bug: `dotflow cloud generate --platform github-actions` fails on nested template path (#311)](https://github.com/dotflow-io/dotflow/issues/311)

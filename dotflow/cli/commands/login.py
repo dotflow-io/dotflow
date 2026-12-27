@@ -12,6 +12,7 @@ from rich import print  # type: ignore
 from dotflow.cli.command import Command
 from dotflow.core.config_file import save_cloud_config
 from dotflow.settings import Settings as settings
+from dotflow.utils.url import is_secure_url, is_web_url
 
 DEFAULT_BASE_URL = "https://www.host.dotflow.io/api/v1"
 DEVICE_ENDPOINT = "/cli/device"
@@ -25,6 +26,10 @@ class LoginCommand(Command):
     def setup(self):
         base_url = self._resolve_base_url()
 
+        if not is_secure_url(base_url):
+            print(settings.ERROR_ALERT, "SERVER_BASE_URL must use https.")
+            return
+
         handshake = self._start_device(base_url)
         if handshake is None:
             return
@@ -32,7 +37,8 @@ class LoginCommand(Command):
         print(settings.INFO_ALERT, f"Opening {handshake['verification_uri']}")
         print(settings.INFO_ALERT, f"Code: {handshake['user_code']}")
 
-        webbrowser.open(handshake["verification_uri"])
+        if is_web_url(handshake["verification_uri"]):
+            webbrowser.open(handshake["verification_uri"])
 
         token = self._poll_token(base_url, handshake)
 

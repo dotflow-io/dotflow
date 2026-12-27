@@ -35,6 +35,7 @@ class LambdaApiDeployer(BaseLambdaDeployer):
             apigw.create_route(
                 ApiId=api_id,
                 RouteKey="POST /workflow",
+                AuthorizationType="AWS_IAM",
                 Target=f"integrations/{integration['IntegrationId']}",
             )
 
@@ -61,6 +62,10 @@ class LambdaApiDeployer(BaseLambdaDeployer):
             f"{self._region}.amazonaws.com/workflow"
         )
         print(f"  {settings.STEP_ICON} Endpoint: {url}")
+        print(
+            f"  {settings.STEP_ICON} New routes require AWS IAM "
+            "authorization (SigV4 signed requests)."
+        )
 
     def _find_api(self, apigw, name: str) -> str | None:
         """Find existing API by name."""

@@ -34,7 +34,9 @@ dotflow cloud generate --platform github-actions
 dotflow deploy --platform github-actions --project my_pipeline
 ```
 
-Creates a private repo on GitHub, pushes all project files, and GitHub Actions runs automatically.
+Creates a private repo on GitHub, pushes the project files, and GitHub Actions runs automatically.
+
+Files that look like secrets (`.env*`, `*.pem`, `*.key`, `credentials.json`, `.npmrc`, `.pypirc`, `.netrc`) are never uploaded. An existing repository is only used when it is private.
 
 ### Option 2: Manual
 

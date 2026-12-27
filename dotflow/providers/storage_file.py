@@ -33,8 +33,8 @@ class StorageFile(Storage):
         with self._lock:
             task_context = []
 
-            if Path(self.path, key).exists():
-                data = read_file(path=Path(self.path, key))
+            if self._resolve(key).exists():
+                data = read_file(path=self._resolve(key))
 
                 if isinstance(data, list):
                     task_context = data
@@ -46,7 +46,7 @@ class StorageFile(Storage):
             else:
                 task_context.append(self._dumps(storage=context.storage))
 
-            write_file(path=Path(self.path, key), content=task_context)
+            write_file(path=self._resolve(key), content=task_context)
 
             meta = {}
 
@@ -68,8 +68,8 @@ class StorageFile(Storage):
 
             task_context = []
 
-            if Path(self.path, key).exists():
-                data = read_file(path=Path(self.path, key))
+            if self._resolve(key).exists():
+                data = read_file(path=self._resolve(key))
 
                 if isinstance(data, list):
                     task_context = data
@@ -89,11 +89,11 @@ class StorageFile(Storage):
 
     def delete(self, key: str) -> bool:
         with self._lock:
-            target = Path(self.path, key)
+            target = self._resolve(key)
             existed = target.exists()
 
             target.unlink(missing_ok=True)
-            Path(self.path, f"{key}.meta").unlink(missing_ok=True)
+            self._resolve(f"{key}.meta").unlink(missing_ok=True)
 
             return existed
 
@@ -112,7 +112,7 @@ class StorageFile(Storage):
                     continue
 
                 entry.unlink(missing_ok=True)
-                Path(self.path, f"{entry.name}.meta").unlink(missing_ok=True)
+                self._resolve(f"{entry.name}.meta").unlink(missing_ok=True)
                 removed += 1
 
             return removed
@@ -170,11 +170,17 @@ class StorageFile(Storage):
     def key(self, task: Callable) -> str:
         return f"{task.workflow_id}-{task.task_id}.json"
 
+    def _resolve(self, key: str) -> Path:
+        if Path(key).name != key or "\\" in key:
+            raise ValueError(f"Invalid storage key: {key!r}")
+
+        return Path(self.path, key)
+
     def _write_meta(self, key: str, meta: dict) -> None:
-        Path(self.path, f"{key}.meta").write_text(dumps(meta))
+        self._resolve(f"{key}.meta").write_text(dumps(meta))
 
     def _read_meta(self, key: str) -> dict:
-        meta_path = Path(self.path, f"{key}.meta")
+        meta_path = self._resolve(f"{key}.meta")
 
         if not meta_path.exists():
             return {}
