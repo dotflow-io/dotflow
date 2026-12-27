@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import os
 import pickle
+import sys
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import datetime
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
+from multiprocessing.reduction import ForkingPickler
 from pickle import PicklingError
 from uuid import UUID, uuid4
 
 from dotflow.abc.flow import Flow
 from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
-from dotflow.core.engine import TaskEngine
+from dotflow.core.engine import TaskEngine, discard_checkpoint
 from dotflow.core.exception import (
     ExecutionModeNotExist,
     InputChangedError,
@@ -36,6 +38,8 @@ from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
 
 READY = "ready"
+WINDOWS_WAIT_LIMIT = 60
+WINDOWS_WAIT_INTERVAL = 0.05
 
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
@@ -365,6 +369,14 @@ class Sequential(Flow):
 class ProcessFlow(Flow):
     """Base for the modes that run tasks in worker processes."""
 
+    def _discard_failed(self, reports: dict) -> None:
+        """Repeats the removal in the parent, for in-memory storages."""
+        for task in self.tasks:
+            report = reports.get(task.task_id)
+
+            if report and report["status"] == TypeStatus.FAILED:
+                discard_checkpoint(task=task)
+
     def __getstate__(self) -> dict:
         return {
             **self.__dict__,
@@ -388,6 +400,8 @@ class ProcessFlow(Flow):
         contexts = {}
         for report in self.queue:
             contexts.update(report)
+
+        self._discard_failed(reports=contexts)
 
         for task in self.tasks:
             if task.task_id in contexts:
@@ -435,14 +449,34 @@ class ProcessFlow(Flow):
             return
 
         try:
-            self._report_connection.send({task.task_id: report})
-        except OSError:
-            raise
+            report["current_context"] = bytes(
+                ForkingPickler.dumps(task.current_context)
+            )
         except Exception as error:
-            report["current_context"] = Context()
-            report["errors"] = [*task.errors, TaskError(error)]
-            report["status"] = TypeStatus.FAILED
-            self._report_connection.send({task.task_id: report})
+            self._reject_output(report=report, error=error)
+
+        self._report_connection.send({task.task_id: report})
+
+    def _load_outputs(self, reports: dict) -> dict:
+        """Unpickles each output; one that fails only fails its own task."""
+        for report in reports.values():
+            if not isinstance(report["current_context"], bytes):
+                continue
+
+            try:
+                report["current_context"] = ForkingPickler.loads(
+                    report["current_context"]
+                )
+            except Exception as error:
+                self._reject_output(report=report, error=error)
+
+        return reports
+
+    @staticmethod
+    def _reject_output(report: dict, error: Exception) -> None:
+        report["current_context"] = Context()
+        report["errors"] = [*report["errors"], TaskError(error)]
+        report["status"] = TypeStatus.FAILED
 
     def _run_workers(self, jobs: Iterable[tuple]) -> None:
         """Runs one process per job and reads the reports while they work."""
@@ -494,6 +528,23 @@ class ProcessFlow(Flow):
         self._report_connection = connection
         target(*args)
 
+    @staticmethod
+    def _wait_any(items: list) -> None:
+        """Blocks until one item is ready, within the Windows handle limit."""
+        if sys.platform != "win32" or len(items) <= WINDOWS_WAIT_LIMIT:
+            wait(items)
+            return
+
+        batches = [
+            items[start : start + WINDOWS_WAIT_LIMIT]
+            for start in range(0, len(items), WINDOWS_WAIT_LIMIT)
+        ]
+
+        while not any(
+            wait(batch, timeout=WINDOWS_WAIT_INTERVAL) for batch in batches
+        ):
+            continue
+
     def _receive(self, connection: Connection) -> None:
         """Reads a report, or sends the work to a worker that is ready."""
         message = connection.recv()
@@ -502,13 +553,13 @@ class ProcessFlow(Flow):
             connection.send_bytes(self._payloads.pop(connection))
             return
 
-        self.queue.append(message)
+        self.queue.append(self._load_outputs(message))
 
     def _read_reports(self) -> None:
         sentinels = [
             process.sentinel for process in self._connections.values()
         ]
-        wait([*self._connections, *sentinels])
+        self._wait_any([*self._connections, *sentinels])
 
         for connection, process in list(self._connections.items()):
             ended = not process.is_alive()

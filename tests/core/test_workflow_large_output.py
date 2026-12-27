@@ -3,12 +3,15 @@
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
 
 from dotflow import Config, action
+from dotflow.core import workflow
 from dotflow.core.exception import CallableNotImportable
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus
@@ -47,6 +50,23 @@ def exits_without_reporting():
 @action
 def returns_what_cannot_be_pickled():
     return lambda: None
+
+
+class TwoArgumentsError(Exception):
+    def __init__(self, first, second):
+        super().__init__(first)
+
+
+@action
+def returns_what_cannot_be_unpickled():
+    return [TwoArgumentsError(1, 2)]
+
+
+@action
+def finishes_later():
+    time.sleep(1)
+
+    return "done"
 
 
 def build_tasks(steps):
@@ -105,6 +125,17 @@ class TestWorkerReports:
         assert tasks[0].status == TypeStatus.FAILED
         assert "lambda" in tasks[0].errors[-1].message
 
+    def test_output_that_cannot_be_unpickled_fails_only_its_task(self, flow):
+        tasks = run(
+            flow,
+            build_tasks([returns_what_cannot_be_unpickled, finishes_later]),
+        )
+
+        assert tasks[0].status == TypeStatus.FAILED
+        assert tasks[0].errors[-1].exception == "TypeError"
+        assert tasks[1].status == TypeStatus.COMPLETED
+        assert tasks[1].current_context.storage == "done"
+
     def test_workers_are_terminated_when_one_cannot_start(
         self, flow, monkeypatch
     ):
@@ -126,3 +157,53 @@ class TestWorkerReports:
         started[0].join(timeout=30)
 
         assert not started[0].is_alive()
+
+
+def test_wait_stays_within_the_windows_handle_limit(monkeypatch):
+    connections = [Mock(**{"poll.return_value": False}) for _ in range(70)]
+    ready = connections[-1]
+    ready.poll.return_value = True
+    ready.recv.return_value = {"task": {"current_context": "done"}}
+    sizes = []
+
+    def limited_wait(items, timeout=None):
+        sizes.append(len(items))
+
+        if len(items) > 63:
+            raise ValueError("need at most 63 handles")
+
+        return [item for item in items if item is ready]
+
+    monkeypatch.setattr(workflow, "wait", limited_wait)
+    monkeypatch.setattr(workflow.sys, "platform", "win32")
+
+    flow = object.__new__(SequentialGroup)
+    flow.queue = []
+    flow._payloads = {}
+    flow._connections = {
+        connection: Mock(**{"is_alive.return_value": True})
+        for connection in connections
+    }
+
+    flow._read_reports()
+
+    assert flow.queue == [{"task": {"current_context": "done"}}]
+    assert max(sizes) <= 63
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows handle limit")
+def test_more_groups_than_the_windows_handle_limit():
+    tasks = [
+        Task(
+            task_id=f"01ARZ3NDEKTSV4RRFFQ69G5F{index:02d}",
+            step=action_step,
+            callback=simple_callback,
+            config=Config(),
+            group_name=str(index),
+        )
+        for index in range(33)
+    ]
+
+    run(SequentialGroup, tasks)
+
+    assert {task.status for task in tasks} == {TypeStatus.COMPLETED}
