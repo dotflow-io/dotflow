@@ -191,3 +191,12 @@ class TestStorageFile(unittest.TestCase):
         result = storage.get(key=self.file_name)
 
         self.assertEqual(result.storage, [1, 2, 3])
+
+    def test_post_list_mixing_context_and_values(self):
+        storage = StorageFile(path=self.path)
+        value = [Context(storage="a"), 2]
+
+        storage.post(key=self.file_name, context=Context(storage=value))
+        result = storage.get(key=self.file_name)
+
+        self.assertEqual(result.storage, ["a", 2])

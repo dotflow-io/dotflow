@@ -38,13 +38,18 @@ class Storage(ABC):
     @staticmethod
     def _split(value: Any) -> list:
         """Entries to persist: one per Context in a class step result."""
-        if not isinstance(value, list) or not value:
+        if not isinstance(value, list):
             return [value]
 
-        if not all(isinstance(item, Context) for item in value):
-            return [value]
+        items = [
+            item.storage if isinstance(item, Context) else item
+            for item in value
+        ]
 
-        return [item.storage for item in value]
+        if value and all(isinstance(item, Context) for item in value):
+            return items
+
+        return [items]
 
     def clear(self, workflow_id: str) -> None:
         """Remove every entry under workflow_id.
