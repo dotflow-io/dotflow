@@ -1,8 +1,8 @@
 # Release Notes
 
-## v1.0.9
+## v1.1.0
 
-- [📦 PyPI - Build 1.0.9](https://pypi.org/project/dotflow/1.0.9)
+- [📦 PyPI - Build 1.1.0](https://pypi.org/project/dotflow/1.1.0)
 - [⚙️ Feature: Behaviour change: worker processes start with `spawn` on every system; opt back with `Config(mp_context="fork")` or `DOTFLOW_MP_CONTEXT=fork` (#291)](https://github.com/dotflow-io/dotflow/issues/291)
 - [⚙️ Feature: Behaviour change: `parallel` mode runs at most as many task processes at a time as there are CPUs by default (#293)](https://github.com/dotflow-io/dotflow/issues/293)
 - [⚙️ Feature: `workflow.start(chain_groups=True)` runs the groups in order and passes the context from one to the next (#248)](https://github.com/dotflow-io/dotflow/issues/248)
