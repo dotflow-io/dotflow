@@ -52,6 +52,10 @@ MESSAGE_CHAIN_GROUPS_MODE = (
     "receive the context of other tasks."
 )
 
+MESSAGE_INVALID_CONCURRENCY_LIMIT = (
+    "{name} must be a positive integer or None; got '{value}'."
+)
+
 
 class MissingActionDecorator(Exception):
     def __init__(self):
@@ -148,6 +152,13 @@ class ResultNotPicklable(Exception):
 
 class RemoteTraceback(Exception):
     """Traceback text of an error raised in another process."""
+
+
+class InvalidConcurrencyLimit(Exception):
+    def __init__(self, name: str, value):
+        super().__init__(
+            MESSAGE_INVALID_CONCURRENCY_LIMIT.format(name=name, value=value)
+        )
 
 
 class InvalidChainGroups(Exception):

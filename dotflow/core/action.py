@@ -6,6 +6,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from types import FunctionType
 
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
 from dotflow.core.exception import ExecutionWithClassError, InvalidTimeoutMode
 from dotflow.core.types import VALID_TIMEOUT_MODES, TypeTimeout
@@ -93,9 +94,19 @@ class Action:
 
         backoff (bool): Exponential backoff. Doubles retry_delay after each attempt.
 
+        max_concurrency (int): Maximum number of tasks of this step running
+            at the same time in parallel mode.
+
     """
 
-    OPTIONS = ("retry", "timeout", "retry_delay", "backoff", "timeout_mode")
+    OPTIONS = (
+        "retry",
+        "timeout",
+        "retry_delay",
+        "backoff",
+        "max_concurrency",
+        "timeout_mode",
+    )
 
     def __init__(
         self,
@@ -105,6 +116,7 @@ class Action:
         timeout: int = 0,
         retry_delay: int = 1,
         backoff: bool = False,
+        max_concurrency: int = None,
         timeout_mode: str = TypeTimeout.THREAD,
     ) -> None:
         if timeout_mode not in VALID_TIMEOUT_MODES:
@@ -116,6 +128,9 @@ class Action:
         self.timeout = timeout
         self.retry_delay = retry_delay
         self.backoff = backoff
+        self.max_concurrency = validate_limit(
+            name="max_concurrency", value=max_concurrency
+        )
         self.timeout_mode = timeout_mode
         self.params = []
 
