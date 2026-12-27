@@ -18,6 +18,7 @@ runs:
   using: composite
   steps:
     - name: 🐍 Set up Python ${{ inputs.python-version }}
+      id: python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: ${{ inputs.python-version }}
@@ -36,9 +37,9 @@ runs:
         path: |
           .venv
           ~/.cache/pypoetry
-        key: ${{ runner.os }}-poetry-${{ hashFiles('**/poetry.lock') }}
+        key: ${{ runner.os }}-poetry-py${{ steps.python.outputs.python-version }}-${{ hashFiles('**/poetry.lock') }}
         restore-keys: |
-          ${{ runner.os }}-poetry-
+          ${{ runner.os }}-poetry-py${{ steps.python.outputs.python-version }}-
 
     - name: 🔒 Verify lock file
       shell: bash
