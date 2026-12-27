@@ -505,12 +505,13 @@ class TestTaskEngine(unittest.TestCase):
         ):
             attempts = []
 
-            @action(retry=3, retry_delay=0)
-            def step():
-                attempts.append(1)
-                raise ValueError(message)
+            def raise_error(calls=attempts, text=message):
+                calls.append(1)
+                raise ValueError(text)
 
-            task = self._run_with_retry(step)
+            task = self._run_with_retry(
+                action(retry=3, retry_delay=0)(raise_error)
+            )
 
             self.assertEqual(len(attempts), 3)
             self.assertEqual(task.errors[-1].message, message)
