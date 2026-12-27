@@ -28,6 +28,12 @@
 
 ::: dotflow.core.exception.WorkflowFlagConflict
 
+::: dotflow.core.exception.InvalidTimeoutMode
+
+::: dotflow.core.exception.ResultNotPicklable
+
+::: dotflow.core.exception.StepProcessTerminated
+
 ::: dotflow.core.exception.ModuleNotFound
 
 ::: dotflow.core.exception.InvalidFlowTarget

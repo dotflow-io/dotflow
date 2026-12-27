@@ -7,6 +7,7 @@
             - task
             - retry
             - timeout
+            - timeout_mode
             - retry_delay
             - backoff
             - params
