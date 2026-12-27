@@ -48,7 +48,7 @@ if task.errors:
 
 ## Exception Hierarchy
 
-Every exception that Dotflow defines inherits from `DotflowError`. Catch it to handle library failures apart from errors in your own code.
+Every exception that Dotflow defines inherits from `DotflowError`. Catch it to handle Dotflow's own exceptions apart from errors in your own code. Some failures still raise built-in exceptions such as `ValueError` or `TypeError`.
 
 ```python
 from dotflow import DotFlow
@@ -65,7 +65,7 @@ except DotflowError as error:
 | Exception                 | Raised when                                                  |
 |---------------------------|--------------------------------------------------------------|
 | `MissingActionDecorator`  | A step has no `@action` decorator                            |
-| `NotCallableObject`       | A step or callback is not callable                           |
+| `NotCallableObject`       | A callback or a `Config` provider has the wrong type         |
 | `CallableNotImportable`   | A step or callback cannot be sent to a worker process        |
 | `ImportModuleError`       | A step given as a string cannot be imported                  |
 | `ModuleNotFound`          | An optional dependency is not installed                      |
@@ -74,7 +74,7 @@ except DotflowError as error:
 | `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
 | `InvalidChainGroups`      | `chain_groups` is used with the `parallel` mode              |
 | `InvalidConcurrencyLimit` | A concurrency limit is not a positive integer                |
-| `InputChangedError`       | `initial_context` differs from the stored checkpoint         |
+| `InputChangedError`       | `initial_context` changed, with `resume=True` and `on_input_change="raise"` |
 | `InvalidWorkflowFactory`  | `--workflow` does not return a `DotFlow` instance            |
 | `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |
 | `WorkflowFlagConflict`    | A `--step` only flag is used with `--workflow`               |

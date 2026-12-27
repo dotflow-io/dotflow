@@ -50,7 +50,7 @@ MESSAGE_INVALID_CONCURRENCY_LIMIT = (
 
 
 class DotflowError(Exception):
-    """Root of all library-raised exceptions."""
+    """Root of the exceptions that Dotflow defines."""
 
 
 class RetryExhausted(DotflowError):
