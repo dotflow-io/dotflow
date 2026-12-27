@@ -3,6 +3,18 @@ from dotflow.core.types.status import TypeStatus
 from dotflow.providers import NotifyTelegram, StorageFile
 
 
+def fetch_data():
+    raise ConnectionError("Data source is unreachable")
+
+
+def process(data):
+    return data
+
+
+def save(data):
+    print(data)
+
+
 @action
 def extract():
     return {"data": fetch_data()}
