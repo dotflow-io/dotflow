@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.1 — 2026-12-27
+
+### Bug Fixes
+- **core:** run the workflow on every scheduler tick (#400)
+
+### Docs
+- add the v1.1.1 release notes (#403) (#404)
+
+### Tests
+- make the unit tests faster (#401) (#402)
+
+### CI
+- install Poetry from PyPI with retries (#388) (#389)
+
 ## v1.1.0 — 2026-12-27
 
 ### Breaking Changes
