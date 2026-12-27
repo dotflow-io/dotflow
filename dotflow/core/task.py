@@ -288,7 +288,8 @@ class Task(TaskInstance):
     @property
     def config(self):
         if not self._config:
-            return Config()
+            self._config = Config()
+
         return self._config
 
     @config.setter
