@@ -3,7 +3,6 @@ from types import SimpleNamespace
 
 from dotflow import action
 from dotflow.cli.commands.start import StartCommand
-from dotflow.utils.basic_functions import basic_callback
 
 FINISHED = []
 
