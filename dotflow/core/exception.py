@@ -7,6 +7,11 @@ MESSAGE_UNKNOWN_ERROR = (
 )
 MESSAGE_MISSING_STEP_DECORATOR = "A step function necessarily needs an '@action' decorator to circulate in the workflow. For more implementation details, access the documentation: https://dotflow-io.github.io/dotflow/#3-task-function."
 MESSAGE_NOT_CALLABLE_OBJECT = "Problem validating the '{name}' object type; this is not a callable object"
+MESSAGE_CALLABLE_NOT_IMPORTABLE = (
+    "'{name}' cannot be sent to a worker process because it cannot be "
+    "imported by name. Define steps and callbacks at the top level of a "
+    "module, not inside a function or as a lambda."
+)
 MESSAGE_EXECUTION_NOT_EXIST = "The execution mode does not exist. Allowed parameter is 'sequential', 'background' and 'parallel'."
 MESSAGE_IMPORT_MODULE_ERROR = "Error importing Python module '{module}'."
 MESSAGE_PROBLEM_ORDERING = (
@@ -57,6 +62,11 @@ class ImportModuleError(Exception):
 class NotCallableObject(Exception):
     def __init__(self, name: str):
         super().__init__(MESSAGE_NOT_CALLABLE_OBJECT.format(name=name))
+
+
+class CallableNotImportable(Exception):
+    def __init__(self, name: str):
+        super().__init__(MESSAGE_CALLABLE_NOT_IMPORTABLE.format(name=name))
 
 
 class ProblemOrdering(Exception):

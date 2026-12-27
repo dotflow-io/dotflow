@@ -63,8 +63,11 @@ def save_cloud_config(token: str, base_url: str) -> Path:
         os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
         0o600,
     )
-    with contextlib.suppress(OSError):
-        os.fchmod(fd, 0o600)
+
+    if hasattr(os, "fchmod"):
+        with contextlib.suppress(OSError):
+            os.fchmod(fd, 0o600)
+
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(content)
 

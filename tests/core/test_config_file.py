@@ -1,5 +1,7 @@
 """Tests for the CLI config file helpers and env>file precedence."""
 
+import os
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -31,10 +33,20 @@ class TestSaveAndLoad:
             "token": "dtf_sk_abc",
         }
 
+    @pytest.mark.skipif(
+        sys.platform == "win32",
+        reason="Windows has no POSIX permission bits",
+    )
     def test_file_is_written_with_0600_perms(self, tmp_home):
         save_cloud_config(token="t", base_url="b")
         mode = config_path().stat().st_mode & 0o777
         assert mode == 0o600
+
+    def test_saves_on_a_system_without_fchmod(self, tmp_home, monkeypatch):
+        monkeypatch.delattr(os, "fchmod", raising=False)
+        save_cloud_config(token="t", base_url="b")
+
+        assert load_cloud_config() == {"token": "t", "base_url": "b"}
 
     def test_load_returns_empty_when_missing(self, tmp_home):
         assert load_cloud_config() == {}

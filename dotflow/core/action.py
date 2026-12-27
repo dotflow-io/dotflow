@@ -83,6 +83,8 @@ class Action:
 
     """
 
+    OPTIONS = ("retry", "timeout", "retry_delay", "backoff")
+
     def __init__(
         self,
         func: Callable = None,
@@ -140,10 +142,10 @@ class Action:
                 workflow_id=task.workflow_id,
             )
 
-        action.retry = self.retry
-        action.timeout = self.timeout
-        action.retry_delay = self.retry_delay
-        action.backoff = self.backoff
+        action.func = args[0]
+
+        for option in self.OPTIONS:
+            setattr(action, option, getattr(self, option))
 
         return action
 
