@@ -1,6 +1,6 @@
 """Dotflow __init__ module."""
 
-__version__ = "1.0.6"
+__version__ = "1.0.7"
 __description__ = "🎲 Dotflow turns an idea into flow!"
 
 from .core.action import Action as action
