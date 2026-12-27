@@ -31,6 +31,16 @@ def action_step_counted():
     return {"foo": "bar"}
 
 
+class StorageWithoutDelete(StorageDefault):
+    def delete(self, key):
+        raise NotImplementedError
+
+
+class StorageWithFailingDelete(StorageDefault):
+    def delete(self, key):
+        raise ConnectionError("storage is down")
+
+
 class FailingStorage(StorageDefault):
     def post(self, *args, **kwargs):
         raise ConnectionError("storage is down")
@@ -110,6 +120,51 @@ class TestCheckpointCommit(unittest.TestCase):
 
         self.assertEqual(len(CALLS), 1)
         self.assertEqual(task.retry_count, 0)
+
+    def fail_after_checkpoint(self, storage, **kwargs):
+        workflow_id = uuid4()
+        task = self.build_task(storage=storage, step=action_step_with_error)
+        task.workflow_id = workflow_id
+        key = storage.key(task=task)
+        storage.post(key=key, context=Context(storage="stale"))
+
+        Manager(tasks=[task], workflow_id=workflow_id, **kwargs)
+
+        return task, storage.get(key=key).storage
+
+    def test_failed_task_removes_the_checkpoint_of_an_earlier_run(self):
+        task, saved = self.fail_after_checkpoint(storage=StorageDefault())
+
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertIsNone(saved)
+
+    def test_failed_worker_removes_the_checkpoint_of_the_parent(self):
+        for mode in ("parallel", "sequential_group"):
+            with self.subTest(mode=mode):
+                task, saved = self.fail_after_checkpoint(
+                    storage=StorageDefault(), mode=mode
+                )
+
+                self.assertEqual(task.status, TypeStatus.FAILED)
+                self.assertIsNone(saved)
+
+    def test_storage_without_delete_receives_an_empty_context(self):
+        task, saved = self.fail_after_checkpoint(
+            storage=StorageWithoutDelete()
+        )
+
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertIsNone(saved)
+
+    def test_failing_delete_keeps_the_task_error(self):
+        task, _ = self.fail_after_checkpoint(
+            storage=StorageWithFailingDelete()
+        )
+
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertNotIn(
+            "ConnectionError", [error.exception for error in task.errors]
+        )
 
     def test_failed_task_does_not_pass_a_stale_checkpoint_forward(self):
         received = []

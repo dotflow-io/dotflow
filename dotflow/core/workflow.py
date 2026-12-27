@@ -18,7 +18,7 @@ from uuid import UUID, uuid4
 from dotflow.abc.flow import Flow
 from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
-from dotflow.core.engine import TaskEngine
+from dotflow.core.engine import TaskEngine, discard_checkpoint
 from dotflow.core.exception import (
     ExecutionModeNotExist,
     InputChangedError,
@@ -369,6 +369,14 @@ class Sequential(Flow):
 class ProcessFlow(Flow):
     """Base for the modes that run tasks in worker processes."""
 
+    def _discard_failed(self, reports: dict) -> None:
+        """Repeats the removal in the parent, for in-memory storages."""
+        for task in self.tasks:
+            report = reports.get(task.task_id)
+
+            if report and report["status"] == TypeStatus.FAILED:
+                discard_checkpoint(task=task)
+
     def __getstate__(self) -> dict:
         return {
             **self.__dict__,
@@ -392,6 +400,8 @@ class ProcessFlow(Flow):
         contexts = {}
         for report in self.queue:
             contexts.update(report)
+
+        self._discard_failed(reports=contexts)
 
         for task in self.tasks:
             if task.task_id in contexts:
