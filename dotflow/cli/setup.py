@@ -7,6 +7,7 @@ from dotflow.cli.commands import (
     CloudGenerateCommand,
     CloudListCommand,
     DeployCommand,
+    FlowCommand,
     InitCommand,
     LogCommand,
     LoginCommand,
@@ -50,6 +51,7 @@ class Command:
         self.setup_schedule()
         self.setup_cloud()
         self.setup_deploy()
+        self.setup_flow()
         self.command()
 
     def setup_login(self):
@@ -237,6 +239,49 @@ class Command:
             help="Cron expression (e.g. '*/5 * * * *')",
         )
         self.cmd_deploy.set_defaults(exec=DeployCommand)
+
+    def setup_flow(self):
+        cmd_flow_parser = self.subparsers.add_parser(
+            "flow",
+            help="Visualize a workflow pipeline in the terminal",
+        )
+        entry_group = cmd_flow_parser.add_mutually_exclusive_group(
+            required=True
+        )
+        entry_group.add_argument(
+            "-s",
+            "--step",
+            help="Dotted path to a DotFlow instance, TaskBuilder, or task list",
+        )
+        entry_group.add_argument(
+            "-w",
+            "--workflow",
+            help="Dotted path to a factory that returns a DotFlow instance",
+        )
+
+        self.cmd_flow = cmd_flow_parser.add_argument_group(
+            "Usage: dotflow flow [OPTIONS]"
+        )
+        self.cmd_flow.add_argument(
+            "-m",
+            "--mode",
+            default=TypeExecution.SEQUENTIAL,
+            choices=[
+                TypeExecution.SEQUENTIAL,
+                TypeExecution.BACKGROUND,
+                TypeExecution.PARALLEL,
+                "sequential_group",
+            ],
+            help="Execution mode to visualize (default: sequential)",
+        )
+        self.cmd_flow.add_argument(
+            "--format",
+            default="terminal",
+            choices=["terminal", "mermaid"],
+            help="Output format: terminal (default) or mermaid",
+        )
+
+        cmd_flow_parser.set_defaults(exec=FlowCommand)
 
     def setup_logs(self):
         self.cmd_logs = self.subparsers.add_parser("logs", help="Logs")
