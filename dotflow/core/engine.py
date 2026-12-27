@@ -283,7 +283,7 @@ class TaskEngine:
             ordered_list.sort()
             return ordered_list
 
-        except TypeError as err:
+        except (OSError, TypeError) as err:
             logger.error(
                 "Internal problem with ordering the class functions, "
                 "but don't worry, it was executed.: %s",
@@ -303,6 +303,9 @@ class TaskEngine:
             for func in dir(class_instance)
             if self._is_action(class_instance, func)
         ]
+
+        if not callable_list:
+            return Context(storage=class_instance)
 
         ordered_list = self._execution_orderer(
             callable_list=callable_list, class_instance=class_instance
@@ -334,8 +337,5 @@ class TaskEngine:
                 subcontext.task_id = task_ulid
                 new_context.storage.append(subcontext)
                 previous_context = subcontext
-
-        if not new_context.storage:
-            return Context(storage=class_instance)
 
         return new_context
