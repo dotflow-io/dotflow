@@ -43,7 +43,9 @@ class AWSSchedule:
         if not path.exists():
             return None
         try:
-            match = cls.SCHEDULE_PATTERN.search(path.read_text())
+            match = cls.SCHEDULE_PATTERN.search(
+                path.read_text(encoding="utf-8")
+            )
             return match.group(1) if match else None
         except Exception:
             return None

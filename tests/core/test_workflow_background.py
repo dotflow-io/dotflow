@@ -107,6 +107,7 @@ class TestWorkflowBackground(unittest.TestCase):
             groups=groups,
         )
 
+        execution.thread.join()
         execution.setup_queue()
 
         self.assertListEqual(execution.queue, [])
@@ -126,6 +127,7 @@ class TestWorkflowBackground(unittest.TestCase):
             groups=groups,
         )
 
+        execution.thread.join()
         execution.setup_queue()
         execution._flow_callback(task=task)
 
