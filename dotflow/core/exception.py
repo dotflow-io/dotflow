@@ -102,6 +102,7 @@ class InvalidOnInputChange(Exception):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
 
+
 class InvalidConcurrencyLimit(Exception):
     def __init__(self, name: str, value):
         super().__init__(
