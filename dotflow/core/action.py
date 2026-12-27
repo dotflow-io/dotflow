@@ -8,18 +8,8 @@ from types import FunctionType
 
 from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
-from dotflow.core.exception import ExecutionWithClassError, InvalidTimeoutMode
+from dotflow.core.exception import InvalidTimeoutMode
 from dotflow.core.types import VALID_TIMEOUT_MODES, TypeTimeout
-
-
-def is_execution_with_class_internal_error(error: Exception) -> bool:
-    message = str(error)
-    patterns = [
-        "initial_context",
-        "previous_context",
-        "missing 1 required positional argument: 'self'",
-    ]
-    return any(pattern in message for pattern in patterns)
 
 
 class Action:
@@ -184,14 +174,6 @@ class Action:
     def _run_action(self, *args, **kwargs):
         is_async = inspect.iscoroutinefunction(self.func)
 
-        try:
-            return self._call_func(is_async, *args, **kwargs)
-        except Exception as error:
-            if is_execution_with_class_internal_error(error=error):
-                raise ExecutionWithClassError() from None
-            raise
-
-    def _call_func(self, is_async, *args, **kwargs):
         if not is_async:
             return self.func(*args, **kwargs)
 

@@ -12,7 +12,7 @@ from concurrent.futures import (
 )
 from contextlib import contextmanager
 from datetime import datetime
-from inspect import getsourcelines
+from inspect import getsourcelines, signature
 from time import sleep
 from types import FunctionType
 from uuid import UUID
@@ -26,7 +26,7 @@ except ImportError:
 
 from dotflow.core.action import Action
 from dotflow.core.context import Context
-from dotflow.core.exception import ExecutionWithClassError, TaskError
+from dotflow.core.exception import TaskError
 from dotflow.core.isolation import run_in_process
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus, TypeTimeout
@@ -167,9 +167,6 @@ class TaskEngine:
                 raise
 
             except Exception as error:
-                if self._is_class_internal_error(error):
-                    raise
-
                 if attempt == max_attempts:
                     raise
 
@@ -240,17 +237,17 @@ class TaskEngine:
             executor.shutdown(wait=False, cancel_futures=True)
 
     @staticmethod
-    def _is_class_internal_error(error: Exception) -> bool:
-        """Checks if an error is an internal class execution error."""
-        if isinstance(error, ExecutionWithClassError):
-            return True
-        message = str(error)
-        patterns = [
-            "initial_context",
-            "previous_context",
-            "missing 1 required positional argument: 'self'",
-        ]
-        return any(pattern in message for pattern in patterns)
+    def _instance_args(class_instance: Callable, method: Callable) -> tuple:
+        """Arguments for an action that was not bound to its instance."""
+        if not isinstance(method, Action):
+            return ()
+
+        parameters = signature(method.func).parameters
+
+        if next(iter(parameters), None) != "self":
+            return ()
+
+        return (class_instance,)
 
     def _is_action(self, class_instance: Callable, func: Callable):
         try:
@@ -314,28 +311,14 @@ class TaskEngine:
         for new in ordered_list:
             new_object = getattr(class_instance, new[1])
             task_ulid = str(ULID())
-            try:
-                subcontext = new_object(
-                    initial_context=self.task.initial_context,
-                    previous_context=previous_context,
-                    task=self.task,
-                )
-                subcontext.task_id = task_ulid
-                new_context.storage.append(subcontext)
-                previous_context = subcontext
-
-            except Exception as error:
-                if not isinstance(error, ExecutionWithClassError):
-                    raise error
-
-                subcontext = new_object(
-                    class_instance,
-                    initial_context=self.task.initial_context,
-                    previous_context=previous_context,
-                    task=self.task,
-                )
-                subcontext.task_id = task_ulid
-                new_context.storage.append(subcontext)
-                previous_context = subcontext
+            subcontext = new_object(
+                *self._instance_args(class_instance, new_object),
+                initial_context=self.task.initial_context,
+                previous_context=previous_context,
+                task=self.task,
+            )
+            subcontext.task_id = task_ulid
+            new_context.storage.append(subcontext)
+            previous_context = subcontext
 
         return new_context
