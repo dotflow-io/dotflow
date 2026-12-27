@@ -35,6 +35,17 @@ class Storage(ABC):
     def key(self, task: Callable) -> str:
         """Storage key for task."""
 
+    @staticmethod
+    def _split(value: Any) -> list:
+        """Entries to persist: one per Context in a class step result."""
+        if not isinstance(value, list) or not value:
+            return [value]
+
+        if not all(isinstance(item, Context) for item in value):
+            return [value]
+
+        return [item.storage for item in value]
+
     def clear(self, workflow_id: str) -> None:
         """Remove every entry under workflow_id.
 

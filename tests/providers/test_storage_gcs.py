@@ -156,3 +156,12 @@ class TestStorageGCS(unittest.TestCase):
         result = self.storage.key(task=task)
 
         self.assertEqual(result, f"{workflow_id}-01ARZ3NDEKTSV4RRFFQ69G5FAV")
+
+    def test_post_plain_list(self):
+        mock_blob = MagicMock()
+        self.mock_bucket.blob.return_value = mock_blob
+
+        self.storage.post(key="test", context=Context(storage=[1, 2, 3]))
+
+        data = loads(mock_blob.upload_from_string.call_args[0][0])
+        self.assertEqual(data, [dumps([1, 2, 3])])

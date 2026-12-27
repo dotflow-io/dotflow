@@ -26,6 +26,25 @@ class StorageContract:
 
         self.assertEqual(result.storage, {"v": 1})
 
+    def test_post_get_list_roundtrip(self):
+        for value in ([1, 2, 3], [{"v": 1}], [[1], [2]], []):
+            with self.subTest(value=value):
+                self.storage.post(key="list", context=Context(storage=value))
+
+                result = self.storage.get(key="list")
+
+                self.assertEqual(result.storage, value)
+                self.storage.delete(key="list")
+
+    def test_post_get_context_list_roundtrip(self):
+        value = [Context(storage="a"), Context(storage="b")]
+
+        self.storage.post(key="steps", context=Context(storage=value))
+
+        result = self.storage.get(key="steps")
+
+        self.assertEqual([item.storage for item in result.storage], ["a", "b"])
+
     def test_get_missing_key_returns_empty_context(self):
         result = self.storage.get(key="missing")
 

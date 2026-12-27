@@ -157,3 +157,11 @@ class TestStorageS3(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             storage._s3.delete_prefix("")
+
+    def test_post_plain_list(self):
+        storage = StorageS3(bucket=BUCKET, prefix=PREFIX, region=REGION)
+        storage.post(key="test", context=Context(storage=[1, 2, 3]))
+
+        result = storage.get(key="test")
+
+        self.assertEqual(result.storage, [1, 2, 3])
