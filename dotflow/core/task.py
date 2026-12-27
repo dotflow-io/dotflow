@@ -19,6 +19,7 @@ from dotflow.core.exception import (
     TaskError,
 )
 from dotflow.core.module import Module
+from dotflow.core.pickling import CallableReference
 from dotflow.core.serializers.task import SerializerTask
 from dotflow.core.serializers.workflow import SerializerWorkflow
 from dotflow.core.types.status import TypeStatus
@@ -120,6 +121,20 @@ class Task(TaskInstance):
         self.finished_at = None
         self.status = TypeStatus.NOT_STARTED
         self.config.server.create_task(task=self)
+
+    def __getstate__(self) -> dict:
+        state = self.__dict__.copy()
+        state["_step"] = CallableReference.of(self._step)
+        state["_callback"] = CallableReference.of(self._callback)
+
+        return state
+
+    def __setstate__(self, state: dict) -> None:
+        for name in ("_step", "_callback"):
+            if isinstance(state[name], CallableReference):
+                state[name] = state[name].resolve()
+
+        self.__dict__.update(state)
 
     @property
     def step(self):
@@ -268,7 +283,8 @@ class Task(TaskInstance):
     @property
     def config(self):
         if not self._config:
-            return Config()
+            self._config = Config()
+
         return self._config
 
     @config.setter

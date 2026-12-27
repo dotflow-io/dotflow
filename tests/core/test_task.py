@@ -277,6 +277,9 @@ class TestTaskSetter(unittest.TestCase):
         self.task.status = expected_value
         self.assertEqual(self.task.status, expected_value)
 
+    def test_default_config_is_created_once(self):
+        self.assertIs(self.task.config, self.task.config)
+
     def test_set_config(self):
         expected_value = Config()
 

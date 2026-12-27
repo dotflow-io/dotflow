@@ -6,10 +6,11 @@ from typing import Any
 
 from dotflow.abc.tracer import Tracer
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 from dotflow.core.types.status import TypeStatus
 
 
-class TracerOpenTelemetry(Tracer):
+class TracerOpenTelemetry(Rebuildable, Tracer):
     """
     Import:
         You can import the **TracerOpenTelemetry** class with:

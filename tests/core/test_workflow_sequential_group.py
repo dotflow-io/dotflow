@@ -1,7 +1,7 @@
 """Test context of controller"""
 
 import unittest
-from multiprocessing import get_context
+from multiprocessing.queues import Queue
 from uuid import uuid4
 
 from dotflow.core.task import Task, TaskError
@@ -12,8 +12,6 @@ from tests.mocks import (
     action_step_with_error,
     simple_callback,
 )
-
-Queue = type(get_context("fork").Queue())
 
 
 class TestWorkflowSequentialGroup(unittest.TestCase):
