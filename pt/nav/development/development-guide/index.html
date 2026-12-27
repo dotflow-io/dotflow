@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../../assets/logo.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -35,10 +35,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -7063,6 +7063,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#code-quality" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7602,6 +7613,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#code-quality" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7751,7 +7773,7 @@
 <li>💬 <a href="https://github.com/dotflow-io/dotflow/issues/new/choose">General Question</a></li>
 </ul>
 <h2 id="git-workflow">Git Workflow<a class="headerlink" href="#git-workflow" title="Permanent link">&para;</a></h2>
-<p>This project follows a <strong>Git Flow</strong> branching model. All development happens on the <code>develop</code> branch — never commit directly to <code>master</code>.</p>
+<p>This project follows a <strong>Git Flow</strong> branching model. Work starts from the <code>develop</code> branch — never commit directly to <code>master</code> or <code>develop</code>.</p>
 <pre class="mermaid"><code>---
 config:
   gitGraph:
@@ -7764,57 +7786,75 @@ gitGraph
     commit id: "start dev"
     branch feature/173
     checkout feature/173
-    commit id: "FEATURE-#173"
-    commit id: "PEP8-#173"
+    commit id: "feat: deployer"
+    commit id: "style: format"
     checkout develop
     merge feature/173 id: "PR #183"
-    branch bug/143
-    checkout bug/143
-    commit id: "BUG-#143"
+    branch bugfix/143
+    checkout bugfix/143
+    commit id: "fix: retry"
     checkout develop
-    merge bug/143 id: "PR #159"
+    merge bugfix/143 id: "PR #159"
     branch docs/95
     checkout docs/95
-    commit id: "DOCS-#95"
+    commit id: "docs: readme"
     checkout develop
     merge docs/95 id: "PR develop"
     checkout master
     merge develop id: "Release v0.15.0" tag: "v0.15.0"</code></pre>
 <h3 id="branch-naming">Branch Naming<a class="headerlink" href="#branch-naming" title="Permanent link">&para;</a></h3>
-<p>All branches must be created <strong>from <code>develop</code></strong> and follow the pattern:</p>
+<p>Branches follow <code>&lt;kind&gt;/&lt;code&gt;[-slug]</code>, where <code>code</code> is the issue number:</p>
 <table>
 <thead>
 <tr>
-<th>Type</th>
-<th>Pattern</th>
+<th>Kind</th>
 <th>Example</th>
-<th>When to use</th>
+<th>Created from</th>
+<th>Merged into</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Feature</td>
-<td><code>feature/&lt;ISSUE-NUMBER&gt;</code></td>
+<td><code>feature</code></td>
 <td><code>feature/173</code></td>
-<td>New functionality</td>
+<td><code>develop</code></td>
+<td><code>develop</code></td>
 </tr>
 <tr>
-<td>Bug Fix</td>
-<td><code>bug/&lt;ISSUE-NUMBER&gt;</code></td>
-<td><code>bug/143</code></td>
-<td>Fixing a reported bug</td>
+<td><code>bugfix</code></td>
+<td><code>bugfix/143</code></td>
+<td><code>develop</code></td>
+<td><code>develop</code></td>
 </tr>
 <tr>
-<td>Documentation</td>
-<td><code>docs/&lt;ISSUE-NUMBER&gt;</code></td>
+<td><code>docs</code></td>
 <td><code>docs/95</code></td>
-<td>Documentation-only changes</td>
+<td><code>develop</code></td>
+<td><code>develop</code></td>
 </tr>
 <tr>
-<td>Release</td>
-<td><code>release/&lt;VERSION&gt;</code></td>
+<td><code>chore</code>, <code>refactor</code>, <code>test</code>, <code>ci</code>, <code>perf</code></td>
+<td><code>refactor/201-storage</code></td>
+<td><code>develop</code></td>
+<td><code>develop</code></td>
+</tr>
+<tr>
+<td><code>release</code></td>
 <td><code>release/1.0.0</code></td>
-<td>Preparing a new release</td>
+<td><code>develop</code></td>
+<td><code>master</code> and <code>develop</code></td>
+</tr>
+<tr>
+<td><code>hotfix</code></td>
+<td><code>hotfix/316</code></td>
+<td><code>master</code></td>
+<td><code>master</code> and <code>develop</code></td>
+</tr>
+<tr>
+<td><code>support</code></td>
+<td><code>support/0.15</code></td>
+<td><code>master</code></td>
+<td>not merged</td>
 </tr>
 </tbody>
 </table>
@@ -7824,79 +7864,78 @@ gitGraph
 </span><span id="__span-0-3">git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/123
 </span></code></pre></div>
 <h2 id="commit-style">Commit Style<a class="headerlink" href="#commit-style" title="Permanent link">&para;</a></h2>
-<p>Every commit must follow the format:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1">&lt;emoji&gt; &lt;TYPE&gt;-#&lt;ISSUE-NUMBER&gt;: &lt;Description&gt;
+<p>Every commit follows <a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits 1.0.0</a>:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1">type(scope)!: description
 </span></code></pre></div>
+<p>The scope is optional and <code>!</code> marks a breaking change. Git hooks (<code>action-platform install</code>) and CI enforce the format.</p>
 <table>
 <thead>
 <tr>
-<th>Icon</th>
 <th>Type</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>⚙️</td>
-<td>FEATURE</td>
+<td><code>feat</code></td>
 <td>New feature</td>
 </tr>
 <tr>
-<td>📝</td>
-<td>PEP8</td>
-<td>Formatting fixes following PEP8</td>
-</tr>
-<tr>
-<td>📌</td>
-<td>ISSUE</td>
-<td>Reference to issue</td>
-</tr>
-<tr>
-<td>🪲</td>
-<td>BUG</td>
+<td><code>fix</code></td>
 <td>Bug fix</td>
 </tr>
 <tr>
-<td>📘</td>
-<td>DOCS</td>
+<td><code>docs</code></td>
 <td>Documentation changes</td>
 </tr>
 <tr>
-<td>📦</td>
-<td>PyPI</td>
-<td>PyPI releases</td>
+<td><code>style</code></td>
+<td>Formatting only, no change in behavior</td>
 </tr>
 <tr>
-<td>❤️️</td>
-<td>TEST</td>
+<td><code>refactor</code></td>
+<td>Code change that neither fixes nor adds</td>
+</tr>
+<tr>
+<td><code>perf</code></td>
+<td>Performance improvement</td>
+</tr>
+<tr>
+<td><code>test</code></td>
 <td>Automated tests</td>
 </tr>
 <tr>
-<td>⬆️</td>
-<td>CI/CD</td>
-<td>Changes in continuous integration/delivery</td>
+<td><code>build</code></td>
+<td>Build system, packaging or dependencies</td>
 </tr>
 <tr>
-<td>⚠️</td>
-<td>SECURITY</td>
-<td>Security improvements</td>
+<td><code>ci</code></td>
+<td>Continuous integration and delivery</td>
+</tr>
+<tr>
+<td><code>chore</code></td>
+<td>Maintenance that fits no other type</td>
+</tr>
+<tr>
+<td><code>revert</code></td>
+<td>Revert of an earlier commit</td>
 </tr>
 </tbody>
 </table>
 <h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1">⚙️ FEATURE-#173: Add GitHub Actions deployer with PyGithub SDK
-</span><span id="__span-2-2">🪲 BUG-#143: Fix retry=0 causing zero execution attempts
-</span><span id="__span-2-3">📘 DOCS-#173: Add documentation section and references to README
-</span><span id="__span-2-4">📝 PEP8-#173: Apply ruff format to CLI commands
-</span><span id="__span-2-5">❤️ TEST-#173: Add tests for all Lambda variant deployers
-</span><span id="__span-2-6">📌 ISSUE-#173: Resolve merge conflict with develop
-</span><span id="__span-2-7">📦 PyPI: Update version to 0.15.0.dev2
+<div class="highlight"><pre><span></span><code><span id="__span-2-1">feat(deploy): add GitHub Actions deployer with PyGithub SDK
+</span><span id="__span-2-2">fix(retry): run the task once when retry=0
+</span><span id="__span-2-3">docs: add documentation section and references to README
+</span><span id="__span-2-4">style(cli): apply ruff format to the commands
+</span><span id="__span-2-5">test(deploy): cover every Lambda variant deployer
+</span><span id="__span-2-6">build(deps): restrict tox dev dependency to Python &gt;= 3.11
+</span><span id="__span-2-7">feat(storage)!: require a TTL on every stored context
 </span></code></pre></div>
 <h2 id="pull-requests">Pull Requests<a class="headerlink" href="#pull-requests" title="Permanent link">&para;</a></h2>
 <h3 id="target-branch">Target Branch<a class="headerlink" href="#target-branch" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Feature/bug/docs branches → open PR against <strong><code>develop</code></strong></li>
-<li>Release branches → open PR against <strong><code>master</code></strong></li>
+<li><code>feature</code>, <code>bugfix</code>, <code>docs</code>, <code>chore</code>, <code>refactor</code>, <code>test</code>, <code>ci</code> and <code>perf</code> branches → open PR against <strong><code>develop</code></strong></li>
+<li><code>release</code> and <code>hotfix</code> branches → open PR against <strong><code>master</code></strong>, then bring the change back to <code>develop</code></li>
 </ul>
 <h3 id="pr-guidelines">PR Guidelines<a class="headerlink" href="#pr-guidelines" title="Permanent link">&para;</a></h3>
 <p>When opening a PR, fill out the provided template:</p>
@@ -7913,6 +7952,35 @@ gitGraph
 <li>[ ] No new warnings introduced</li>
 <li>[ ] Documentation updated (if applicable)</li>
 </ul>
+<h2 id="releases">Releases<a class="headerlink" href="#releases" title="Permanent link">&para;</a></h2>
+<p>Releases are cut by <a href="https://cloud.actionplatform.io">Action Platform</a>, never by hand:</p>
+<ul>
+<li>Promote <code>develop</code> to <code>master</code> with a pull request.</li>
+<li>Release from <code>master</code>. The platform computes the version from the Conventional Commits, updates <code>LAST_VERSION</code>, <code>pyproject.toml</code>, <code>dotflow/__init__.py</code> and <code>CHANGELOG.md</code>, tags and publishes the GitHub release.</li>
+<li>A release from any other branch is a pre-release (<code>X.Y.Z-rc.N</code>).</li>
+<li>Deploy the release to a scope on the platform. It runs the publish workflow on the tag, which checks and publishes the package.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Takes</th>
+<th>Publishes to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pypi</code></td>
+<td>stable releases</td>
+<td>PyPI</td>
+</tr>
+<tr>
+<td><code>testpypi</code></td>
+<td>pre-releases and stable releases</td>
+<td>TestPyPI</td>
+</tr>
+</tbody>
+</table>
 <h2 id="code-quality">Code Quality<a class="headerlink" href="#code-quality" title="Permanent link">&para;</a></h2>
 <h3 id="linting-formatting">Linting &amp; Formatting<a class="headerlink" href="#linting-formatting" title="Permanent link">&para;</a></h3>
 <p>This project uses <strong>ruff</strong> for formatting and <strong>flake8</strong> + <strong>pylint</strong> for linting.</p>
@@ -7956,7 +8024,7 @@ gitGraph
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Branch from <code>develop</code></strong> using the naming convention</li>
-<li><strong>Commit</strong> with emoji + type + issue number</li>
+<li><strong>Commit</strong> with Conventional Commits</li>
 <li><strong>Open a PR</strong> against <code>develop</code> (or <code>master</code> for releases)</li>
 <li><strong>Pass all checks</strong> — linting, tests, and self-review</li>
 <li>Wait for code review and approval before merging</li>
@@ -8060,10 +8128,10 @@ gitGraph
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.tooltips", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "navigation.indexes", "search.share", "search.suggest"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.tooltips", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "navigation.indexes", "search.share", "search.suggest"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "Mais 1 nesta p\u00e1gina", "search.result.more.other": "Mais # nesta p\u00e1gina", "search.result.none": "Nenhum resultado encontrado", "search.result.one": "1 resultado encontrado", "search.result.other": "# resultados encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

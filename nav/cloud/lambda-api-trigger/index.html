@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../../assets/logo.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
     
     
       
@@ -35,10 +35,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -7622,8 +7622,12 @@
 </span><span id="__span-3-3">sam<span class="w"> </span>deploy
 </span></code></pre></div>
 <h2 id="invoke">Invoke<a class="headerlink" href="#invoke" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1">curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;api_id&gt;.execute-api.us-east-1.amazonaws.com/workflow
+<p>Routes created by <code>dotflow deploy</code> require AWS IAM authorization. Sign the request with SigV4:</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1">curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>https://&lt;api_id&gt;.execute-api.us-east-1.amazonaws.com/workflow<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><span class="w">  </span>--aws-sigv4<span class="w"> </span><span class="s2">&quot;aws:amz:us-east-1:execute-api&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-3"><span class="w">  </span>--user<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$AWS_ACCESS_KEY_ID</span><span class="s2">:</span><span class="nv">$AWS_SECRET_ACCESS_KEY</span><span class="s2">&quot;</span>
 </span></code></pre></div>
+<p>With temporary credentials, also send <code>-H "x-amz-security-token: $AWS_SESSION_TOKEN"</code>.</p>
 <h2 id="view-logs">View logs<a class="headerlink" href="#view-logs" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-5-1">aws<span class="w"> </span>logs<span class="w"> </span>tail<span class="w"> </span>/aws/lambda/my_pipeline<span class="w"> </span>--region<span class="w"> </span>us-east-1<span class="w"> </span>--since<span class="w"> </span>5m
 </span></code></pre></div>
@@ -7631,6 +7635,7 @@
 <ul>
 <li>The endpoint accepts POST requests at <code>/workflow</code></li>
 <li>The request body is parsed as JSON and available in <code>handler.py</code></li>
+<li>An API deployed by dotflow 1.0.5 or earlier keeps its open route. Set its authorization to <code>AWS_IAM</code> in API Gateway, or delete the API and deploy again</li>
 </ul>
 
 
@@ -7731,10 +7736,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.tooltips", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "navigation.indexes", "search.share", "search.suggest"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.tooltips", "navigation.footer", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.path", "navigation.indexes", "search.share", "search.suggest"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
