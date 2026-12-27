@@ -1,5 +1,26 @@
 # Release Notes
 
+## v1.0.9
+
+- [📦 PyPI - Build 1.0.9](https://pypi.org/project/dotflow/1.0.9)
+- [⚙️ Feature: Behaviour change: worker processes start with `spawn` on every system; opt back with `Config(mp_context="fork")` or `DOTFLOW_MP_CONTEXT=fork` (#291)](https://github.com/dotflow-io/dotflow/issues/291)
+- [⚙️ Feature: Behaviour change: `parallel` mode runs at most as many task processes at a time as there are CPUs by default (#293)](https://github.com/dotflow-io/dotflow/issues/293)
+- [⚙️ Feature: `workflow.start(chain_groups=True)` runs the groups in order and passes the context from one to the next (#248)](https://github.com/dotflow-io/dotflow/issues/248)
+- [⚙️ Feature: `@action(timeout_mode="process")` stops a step that exceeds its timeout (#233)](https://github.com/dotflow-io/dotflow/issues/233)
+- [⚙️ Feature: `DotflowError` exception hierarchy, the common base of the library exceptions (#284)](https://github.com/dotflow-io/dotflow/issues/284)
+- [🪲 Bug: Behaviour change: failed tasks write no checkpoint, and a storage error while saving one no longer reruns the step (#286)](https://github.com/dotflow-io/dotflow/issues/286)
+- [🪲 Bug: A failed task removes the checkpoint of an earlier run, so `resume=True` does not reuse its output (#376)](https://github.com/dotflow-io/dotflow/issues/376)
+- [🪲 Bug: Large task results no longer hang `parallel` and group runs (#365)](https://github.com/dotflow-io/dotflow/issues/365)
+- [🪲 Bug: The in-memory storage of the parent process keeps the results of worker processes (#374)](https://github.com/dotflow-io/dotflow/issues/374)
+- [🪲 Bug: A result that cannot be unpickled fails only its own task (#377)](https://github.com/dotflow-io/dotflow/issues/377)
+- [🪲 Bug: `parallel`, `sequential_group`, multi-group workflows and `dotflow login` work on Windows (#364)](https://github.com/dotflow-io/dotflow/issues/364)
+- [🪲 Bug: Runs with 32 or more workers work on Windows (#378)](https://github.com/dotflow-io/dotflow/issues/378)
+- [🪲 Bug: `StorageDefault` subclasses with plain attributes reach worker processes (#379)](https://github.com/dotflow-io/dotflow/issues/379)
+- [🪲 Bug: CLI output no longer raises `UnicodeEncodeError` when the output encoding lacks emoji (#384)](https://github.com/dotflow-io/dotflow/issues/384)
+- [📌 CI: Run the tests on Windows as well as Linux (#364)](https://github.com/dotflow-io/dotflow/issues/364)
+- [📌 CI: Cache the virtualenv per operating system and Python version (#386)](https://github.com/dotflow-io/dotflow/issues/386)
+- [📌 CI: Remove macOS from the test matrix for now (#390)](https://github.com/dotflow-io/dotflow/issues/390)
+
 ## v1.0.8
 
 - [📦 PyPI - Build 1.0.8](https://pypi.org/project/dotflow/1.0.8)
