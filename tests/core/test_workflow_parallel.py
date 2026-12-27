@@ -3,7 +3,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 from dotflow import action
@@ -145,6 +145,57 @@ def recording_step(initial_context):
         file.write("run\n")
 
     return path.name
+
+
+def raising_callback(task):
+    raise ValueError("callback")
+
+
+def exiting_callback(task):
+    raise SystemExit(1)
+
+
+class TestWorkflowParallelCallback(unittest.TestCase):
+    def build_task(self, step=action_step, callback=raising_callback):
+        return Task(task_id="1", step=step, callback=callback)
+
+    def test_broken_callback_keeps_a_completed_task(self):
+        for callback in (raising_callback, exiting_callback):
+            with self.subTest(callback=callback.__name__):
+                on_success = Mock()
+
+                manager = Manager(
+                    tasks=[self.build_task(callback=callback)],
+                    mode="parallel",
+                    on_success=on_success,
+                )
+
+                task = manager.tasks[0]
+                self.assertEqual(task.status, TypeStatus.COMPLETED)
+                self.assertEqual(task.current_context.storage, {"foo": "bar"})
+                self.assertEqual(task.errors, [])
+                on_success.assert_called_once_with(tasks=manager.tasks)
+
+    def test_raising_callback_keeps_the_error_of_a_failed_task(self):
+        manager = Manager(
+            tasks=[self.build_task(step=action_step_with_error)],
+            mode="parallel",
+        )
+
+        task = manager.tasks[0]
+        self.assertEqual(task.status, TypeStatus.FAILED)
+        self.assertEqual([error.message for error in task.errors], ["Fail!"])
+
+    def test_callback_error_is_logged(self):
+        report = Mock()
+        task = self.build_task()
+
+        with patch("dotflow.core.workflow.logger") as logger:
+            Parallel._run_task(task, uuid4(), None, report)
+
+        logger.error.assert_called_once()
+        self.assertEqual(str(logger.error.call_args.args[-1]), "callback")
+        report.assert_called_once_with(task=task)
 
 
 class TestWorkflowParallelResume(unittest.TestCase):

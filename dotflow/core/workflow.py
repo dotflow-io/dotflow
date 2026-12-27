@@ -35,6 +35,7 @@ from dotflow.core.start_method import dump_work, resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
+from dotflow.logging import logger
 from dotflow.utils import basic_callback
 
 READY = "ready"
@@ -744,8 +745,17 @@ class Parallel(ProcessFlow):
         with engine.start():
             engine.execute_with_retry()
 
-        task.callback(task=task)
-        flow_callback(task=task)
+        try:
+            task.callback(task=task)
+        except Exception as error:
+            logger.error(
+                "The callback of the task %s raised an error: %s",
+                task.task_id,
+                error,
+                exc_info=True,
+            )
+        finally:
+            flow_callback(task=task)
 
     def run(self) -> None:
         previous_context = Context(workflow_id=self.workflow_id)
