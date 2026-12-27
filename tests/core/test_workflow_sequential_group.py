@@ -1,7 +1,6 @@
 """Test context of controller"""
 
 import unittest
-from multiprocessing.queues import Queue
 from uuid import uuid4
 
 from dotflow.core.task import Task, TaskError
@@ -107,7 +106,7 @@ class TestWorkflowSequentialGroup(unittest.TestCase):
 
         execution.setup_queue()
 
-        self.assertIsInstance(execution.queue, Queue)
+        self.assertListEqual(execution.queue, [])
 
     def test_instantiating_sequential_group_flow_callback(self):
         task = Task(
