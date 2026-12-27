@@ -45,6 +45,10 @@ else:
     _mp = get_context("fork")
 
 
+WINDOWS_WAIT_LIMIT = 60
+WINDOWS_WAIT_INTERVAL = 0.05
+
+
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
     """Grouper"""
     groups = {}
@@ -454,11 +458,28 @@ class ProcessFlow(Flow):
         self._report_connection = connection
         target(*args)
 
+    @staticmethod
+    def _wait_any(items: list) -> None:
+        """Blocks until one item is ready, within the Windows handle limit."""
+        if sys.platform != "win32" or len(items) <= WINDOWS_WAIT_LIMIT:
+            wait(items)
+            return
+
+        batches = [
+            items[start : start + WINDOWS_WAIT_LIMIT]
+            for start in range(0, len(items), WINDOWS_WAIT_LIMIT)
+        ]
+
+        while not any(
+            wait(batch, timeout=WINDOWS_WAIT_INTERVAL) for batch in batches
+        ):
+            continue
+
     def _read_reports(self) -> None:
         sentinels = [
             process.sentinel for process in self._connections.values()
         ]
-        wait([*self._connections, *sentinels])
+        self._wait_any([*self._connections, *sentinels])
 
         for connection, process in list(self._connections.items()):
             ended = not process.is_alive()
