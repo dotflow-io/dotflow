@@ -3,7 +3,7 @@
 import unittest
 from json import dumps, loads
 from pathlib import Path
-from shutil import rmtree
+from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from dotflow.core.context import Context
@@ -14,11 +14,10 @@ from tests.mocks import action_step
 
 class TestStorageFile(unittest.TestCase):
     def setUp(self):
-        self.path = Path("tests")
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name)
         self.file_name = "file.json"
-
-    def tearDown(self):
-        rmtree(self.path.joinpath("tasks"))
 
     def test_storage_file_instance(self):
         storage = StorageFile(path=self.path)

@@ -2,6 +2,7 @@
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from dotflow.utils import write_file
 from tests.mocks import simple_step
@@ -9,10 +10,9 @@ from tests.mocks import simple_step
 
 class TestWriteFile(unittest.TestCase):
     def setUp(self):
-        self.file_path = Path("tests", "test.txt")
-
-    def tearDown(self):
-        self.file_path.unlink()
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.file_path = Path(directory.name, "test.txt")
 
     def test_write_file_with_str(self):
         expected_value = '"str"'
