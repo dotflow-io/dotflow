@@ -23,7 +23,7 @@ from dotflow.core.fingerprint import (
     read_fingerprint,
     write_fingerprint,
 )
-from dotflow.core.start_method import resolve_context
+from dotflow.core.start_method import check_picklable, resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
@@ -407,6 +407,7 @@ class ProcessFlow(Flow):
             )
 
             try:
+                check_picklable((self._work, target, args))
                 process.start()
             except (AttributeError, PicklingError, TypeError) as error:
                 receiver.close()

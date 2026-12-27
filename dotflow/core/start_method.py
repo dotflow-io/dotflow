@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import os
 import sys
+from contextlib import suppress
 from multiprocessing import get_all_start_methods, get_context
 from multiprocessing.context import BaseContext
+from multiprocessing.reduction import ForkingPickler
+from typing import Any
 
 from dotflow.core.exception import InvalidStartMethod
 
@@ -26,3 +29,12 @@ def resolve_context(name: str | None = None) -> BaseContext:
         os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
 
     return get_context(name)
+
+
+def check_picklable(value: Any) -> None:
+    """Raises before Windows creates a process that cannot get its task."""
+    if sys.platform != "win32":
+        return
+
+    with suppress(RuntimeError):
+        ForkingPickler.dumps(value)

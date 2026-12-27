@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 from multiprocessing import get_all_start_methods
+from multiprocessing.context import SpawnProcess
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,7 @@ from dotflow.core.exception import (
 )
 from dotflow.core.start_method import resolve_context
 from dotflow.core.types import TypeStatus
+from dotflow.utils import basic_callback
 from tests.mocks import action_step
 
 ROOT = Path(__file__).parents[2]
@@ -119,6 +121,32 @@ class TestWorkflowStartMethod:
 
         with pytest.raises(TaskNotPicklable, match="lock.*initial_context"):
             workflow.start(mode=mode)
+
+    @pytest.mark.parametrize(
+        ("context", "callback", "error"),
+        [
+            (threading.Lock(), basic_callback, TaskNotPicklable),
+            (None, lambda _: None, CallableNotImportable),
+        ],
+    )
+    def test_refused_task_leaves_no_process_on_windows(
+        self, mode, context, callback, error, monkeypatch
+    ):
+        started = []
+        monkeypatch.setattr(
+            SpawnProcess, "start", lambda process: started.append(process)
+        )
+        monkeypatch.setattr(start_method_module.sys, "platform", "win32")
+
+        workflow = DotFlow()
+        workflow.task.add(
+            step=action_step, callback=callback, initial_context=context
+        )
+
+        with pytest.raises(error):
+            workflow.start(mode=mode)
+
+        assert started == []
 
     @pytest.mark.skipif(
         "fork" not in START_METHODS, reason="This system cannot fork"
