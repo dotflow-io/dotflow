@@ -40,12 +40,8 @@ class StorageFile(Rebuildable, Storage):
                 if isinstance(data, list):
                     task_context = data
 
-            if isinstance(context.storage, list):
-                for item in context.storage:
-                    if isinstance(item, Context):
-                        task_context.append(self._dumps(storage=item.storage))
-            else:
-                task_context.append(self._dumps(storage=context.storage))
+            for value in self._split(context.storage):
+                task_context.append(self._dumps(storage=value))
 
             write_file(path=self._resolve(key), content=task_context)
 

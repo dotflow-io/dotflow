@@ -59,12 +59,8 @@ class StorageGCS(Storage):
     ) -> None:
         task_context = []
 
-        if isinstance(context.storage, list):
-            for item in context.storage:
-                if isinstance(item, Context):
-                    task_context.append(self._dumps(storage=item.storage))
-        else:
-            task_context.append(self._dumps(storage=context.storage))
+        for value in self._split(context.storage):
+            task_context.append(self._dumps(storage=value))
 
         self._gcs.write(key=key, data=task_context)
 
