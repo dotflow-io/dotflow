@@ -33,6 +33,10 @@ MESSAGE_INPUT_CHANGED = (
 MESSAGE_INVALID_ON_INPUT_CHANGE = (
     "on_input_change must be one of 'reuse', 'reset', 'raise'; got '{value}'."
 )
+MESSAGE_CHAIN_GROUPS_MODE = (
+    "chain_groups cannot be used with the '{mode}' mode, where tasks do not "
+    "receive the context of other tasks."
+)
 
 
 class MissingActionDecorator(Exception):
@@ -97,6 +101,11 @@ class InputChangedError(Exception):
 class InvalidOnInputChange(Exception):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
+
+
+class InvalidChainGroups(Exception):
+    def __init__(self, mode: str):
+        super().__init__(MESSAGE_CHAIN_GROUPS_MODE.format(mode=mode))
 
 
 class TaskError:
