@@ -46,6 +46,43 @@ if task.errors:
 `task.error` is deprecated. Use `task.errors` instead.
 ///
 
+## Exception Hierarchy
+
+Every exception that Dotflow defines inherits from `DotflowError`. Catch it to handle Dotflow's own exceptions apart from errors in your own code. Some failures still raise built-in exceptions such as `ValueError` or `TypeError`.
+
+```python
+from dotflow import DotFlow
+from dotflow.core.exception import DotflowError
+
+workflow = DotFlow()
+
+try:
+    workflow.start(mode="unknown")
+except DotflowError as error:
+    print(f"Dotflow refused the workflow: {error}")
+```
+
+| Exception                 | Raised when                                                  |
+|---------------------------|--------------------------------------------------------------|
+| `MissingActionDecorator`  | A step has no `@action` decorator                            |
+| `NotCallableObject`       | A callback or a `Config` provider has the wrong type         |
+| `CallableNotImportable`   | A step or callback cannot be sent to a worker process        |
+| `ImportModuleError`       | A step given as a string cannot be imported                  |
+| `ModuleNotFound`          | An optional dependency is not installed                      |
+| `ExecutionModeNotExist`   | The execution mode does not exist                            |
+| `ExecutionWithClassError` | A class step method is called without its instance           |
+| `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
+| `InvalidChainGroups`      | `chain_groups` is used with the `parallel` mode              |
+| `InvalidConcurrencyLimit` | A concurrency limit is not a positive integer                |
+| `InputChangedError`       | `initial_context` changed, with `resume=True` and `on_input_change="raise"` |
+| `InvalidWorkflowFactory`  | `--workflow` does not return a `DotFlow` instance            |
+| `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |
+| `WorkflowFlagConflict`    | A `--step` only flag is used with `--workflow`               |
+
+`ProblemOrdering`, `RetryExhausted`, `TaskTimeout`, `CycleError` and `CompensationFailed` are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs, including `ExecutionWithClassError`, is not propagated by `start()`. It is recorded in `task.errors`, as are retries and timeouts.
+
+`TaskError` is a record of a failure, not an exception, so it does not inherit from `DotflowError`.
+
 ## References
 
 - [TaskError](https://dotflow-io.github.io/dotflow/nav/reference/task-error/)
