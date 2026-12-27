@@ -116,6 +116,8 @@ class TaskEngine:
             )
 
         self.task.current_context = current_context
+        self._commit_checkpoint()
+
         return current_context
 
     def execute_with_retry(self):
@@ -138,8 +140,7 @@ class TaskEngine:
                 else:
                     result = self._execute_single()
 
-                self.task.current_context = result
-                return result
+                break
 
             except (TimeoutError, FuturesTimeoutError):
                 raise
@@ -161,6 +162,20 @@ class TaskEngine:
                 sleep(current_delay)
                 if backoff:
                     current_delay *= 2
+
+        self.task.current_context = result
+        self._commit_checkpoint()
+
+        return result
+
+    def _commit_checkpoint(self):
+        """Persists the context of a successful task."""
+        storage = self.task.config.storage
+
+        storage.post(
+            key=storage.key(task=self.task),
+            context=self.task.current_context,
+        )
 
     def _execute_single(self):
         """Executes the task function once, handling class-based steps."""

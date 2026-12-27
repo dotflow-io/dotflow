@@ -200,11 +200,6 @@ class Task(TaskInstance):
             task_id=self.task_id, workflow_id=self.workflow_id, storage=value
         )
 
-        self.config.storage.post(
-            key=self.config.storage.key(task=self),
-            context=self.current_context,
-        )
-
     @property
     def duration(self):
         return self._duration
