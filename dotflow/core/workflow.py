@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 import threading
 from collections.abc import Callable, Iterable
 from datetime import datetime
-from multiprocessing import get_context
 from multiprocessing.connection import Connection, wait
+from pickle import PicklingError
 from uuid import UUID, uuid4
 
 from dotflow.abc.flow import Flow
@@ -17,29 +16,18 @@ from dotflow.core.exception import (
     ExecutionModeNotExist,
     InputChangedError,
     InvalidOnInputChange,
+    TaskNotPicklable,
 )
 from dotflow.core.fingerprint import (
     fingerprint_of,
     read_fingerprint,
     write_fingerprint,
 )
+from dotflow.core.start_method import resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
-
-if sys.platform == "win32":
-    _mp = get_context("spawn")
-else:
-    import multiprocessing
-
-    if sys.platform == "darwin" and hasattr(
-        multiprocessing, "set_forkserver_preload"
-    ):
-        import os
-
-        os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
-    _mp = get_context("fork")
 
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
@@ -172,6 +160,7 @@ class Manager:
             ignore=keep_going,
             groups=groups,
             resume=resume,
+            mp_context=getattr(self.config, "mp_context", None),
         )
 
         if mode != TypeExecution.BACKGROUND:
@@ -335,6 +324,7 @@ class ProcessFlow(Flow):
             "groups": {},
             "_processes": [],
             "_connections": {},
+            "_context": None,
         }
 
     def setup_queue(self) -> None:
@@ -342,6 +332,7 @@ class ProcessFlow(Flow):
         self._processes = []
         self._connections = {}
         self._report_connection = None
+        self._context = resolve_context(self.mp_context)
 
     def get_tasks(self) -> list[Task]:
         contexts = {}
@@ -408,13 +399,19 @@ class ProcessFlow(Flow):
             process.join()
 
     def _start_worker(self, target: Callable, *args) -> None:
-        receiver, sender = _mp.Pipe(duplex=False)
+        receiver, sender = self._context.Pipe(duplex=False)
 
         with sender:
-            process = _mp.Process(
+            process = self._context.Process(
                 target=self._work, args=(sender, target, *args)
             )
-            process.start()
+
+            try:
+                process.start()
+            except (AttributeError, PicklingError, TypeError) as error:
+                receiver.close()
+
+                raise TaskNotPicklable(error=error) from error
 
         self._processes.append(process)
         self._connections[receiver] = process

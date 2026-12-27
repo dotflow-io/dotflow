@@ -15,3 +15,7 @@
 ::: dotflow.core.exception.InvalidWorkflowFactory
 
 ::: dotflow.core.exception.WorkflowFlagConflict
+
+::: dotflow.core.exception.InvalidStartMethod
+
+::: dotflow.core.exception.TaskNotPicklable

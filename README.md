@@ -190,8 +190,11 @@ workflow.task.add(step=task_a)
 workflow.task.add(step=task_b)
 workflow.task.add(step=task_c)
 
-workflow.start(mode="parallel")
+if __name__ == "__main__":
+    workflow.start(mode="parallel")
 ```
+
+Worker processes start with `spawn`, so define steps at the top level of a module and keep the `if __name__ == "__main__":` guard. See [Worker processes](https://dotflow-io.github.io/dotflow/nav/concepts/worker-processes/) to choose another start method.
 
 ```mermaid
 flowchart TD
@@ -209,7 +212,8 @@ workflow.task.add(step=save_users, group_name="users")
 workflow.task.add(step=fetch_orders, group_name="orders")
 workflow.task.add(step=save_orders, group_name="orders")
 
-workflow.start()
+if __name__ == "__main__":
+    workflow.start()
 ```
 
 ```mermaid
@@ -447,7 +451,8 @@ workflow.task.add(step=scrape_site_b, group_name="scraping")
 workflow.task.add(step=process_data, group_name="processing")
 workflow.task.add(step=save_results, group_name="processing")
 
-workflow.start()  # groups run in parallel, tasks within each group run sequentially
+if __name__ == "__main__":
+    workflow.start()  # groups run in parallel, tasks within each group run sequentially
 ```
 
 ---

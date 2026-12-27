@@ -38,6 +38,14 @@ MESSAGE_INPUT_CHANGED = (
 MESSAGE_INVALID_ON_INPUT_CHANGE = (
     "on_input_change must be one of 'reuse', 'reset', 'raise'; got '{value}'."
 )
+MESSAGE_INVALID_START_METHOD = (
+    "The multiprocessing start method must be one of {allowed} on this "
+    "system; got {value!r}."
+)
+MESSAGE_TASK_NOT_PICKLABLE = (
+    "A task cannot be sent to a worker process: {error}. Pass plain data in "
+    "initial_context and open connections, files and locks inside the step."
+)
 
 
 class MissingActionDecorator(Exception):
@@ -107,6 +115,18 @@ class InputChangedError(Exception):
 class InvalidOnInputChange(Exception):
     def __init__(self, value: str):
         super().__init__(MESSAGE_INVALID_ON_INPUT_CHANGE.format(value=value))
+
+
+class InvalidStartMethod(ValueError):
+    def __init__(self, value: object, allowed: list[str]):
+        super().__init__(
+            MESSAGE_INVALID_START_METHOD.format(value=value, allowed=allowed)
+        )
+
+
+class TaskNotPicklable(TypeError):
+    def __init__(self, error: object):
+        super().__init__(MESSAGE_TASK_NOT_PICKLABLE.format(error=error))
 
 
 class TaskError:

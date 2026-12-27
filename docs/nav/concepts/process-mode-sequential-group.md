@@ -4,6 +4,10 @@ Tasks are organized into named groups. Groups run sequentially one after another
 
 This mode is automatically selected when you use `mode="sequential"` with multiple groups. You can also use `mode="sequential_group"` explicitly.
 
+/// note
+Worker processes start with `spawn`. Define steps at the top level of a module and call `start()` under `if __name__ == "__main__":`. See [Worker processes](worker-processes.md).
+///
+
 ## Implementation
 
 {* ./docs_src/process_mode/sequential_group.py hl[32] *}

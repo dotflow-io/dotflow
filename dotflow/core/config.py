@@ -10,6 +10,7 @@ from dotflow.abc.server import Server
 from dotflow.abc.storage import Storage
 from dotflow.abc.tracer import Tracer
 from dotflow.core.exception import NotCallableObject
+from dotflow.core.start_method import resolve_context
 from dotflow.providers.log_default import LogDefault
 from dotflow.providers.metrics_default import MetricsDefault
 from dotflow.providers.notify_default import NotifyDefault
@@ -49,6 +50,9 @@ class Config:
         scheduler (Optional[Scheduler]): Type of the scheduler.
         tracer (Optional[Tracer]): Type of the tracer.
         metrics (Optional[Metrics]): Type of the metrics.
+        mp_context (Optional[str]): How worker processes start: **spawn**,
+            **fork** or **forkserver**. Defaults to the environment variable
+            DOTFLOW_MP_CONTEXT, then to **spawn**.
 
     Attributes:
         storage (Optional[Storage]):
@@ -57,6 +61,7 @@ class Config:
         scheduler (Optional[Scheduler]):
         tracer (Optional[Tracer]):
         metrics (Optional[Metrics]):
+        mp_context (Optional[str]):
     """
 
     _PROVIDERS = {
@@ -78,6 +83,7 @@ class Config:
         scheduler: Scheduler | None = None,
         tracer: Tracer | None = None,
         metrics: Metrics | None = None,
+        mp_context: str | None = None,
     ) -> None:
         self.storage = storage if storage is not None else StorageDefault()
         self.notify = notify if notify is not None else NotifyDefault()
@@ -88,10 +94,14 @@ class Config:
         )
         self.tracer = tracer if tracer is not None else TracerDefault()
         self.metrics = metrics if metrics is not None else MetricsDefault()
+        self.mp_context = mp_context
 
         self._validate()
 
     def _validate(self) -> None:
+        if self.mp_context is not None:
+            resolve_context(self.mp_context)
+
         for name, abc in self._PROVIDERS.items():
             value = getattr(self, name)
             if value is not None and not isinstance(value, abc):

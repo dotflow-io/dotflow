@@ -2,6 +2,10 @@
 
 All tasks run simultaneously in separate processes. Each task executes independently without receiving context from other tasks.
 
+/// note
+Worker processes start with `spawn`. Define steps at the top level of a module and call `start()` under `if __name__ == "__main__":`. See [Worker processes](worker-processes.md).
+///
+
 ## Implementation
 
 {* ./docs_src/process_mode/parallel.py hl[26] *}
