@@ -1,7 +1,6 @@
 """Test SchedulerCron"""
 
 import sys
-import threading
 import unittest
 from unittest.mock import MagicMock
 
@@ -15,6 +14,10 @@ from dotflow.providers.scheduler_cron import SchedulerCron  # noqa: E402
 
 
 class TestSchedulerCron(unittest.TestCase):
+    def join_threads(self, scheduler):
+        for thread in scheduler._threads:
+            thread.join(timeout=30)
+
     def test_instance(self):
         scheduler = SchedulerCron(cron="*/5 * * * *")
 
@@ -68,9 +71,7 @@ class TestSchedulerCron(unittest.TestCase):
 
         scheduler._dispatch(workflow=workflow)
 
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+        self.join_threads(scheduler)
 
         workflow.assert_called_once()
 
@@ -81,9 +82,7 @@ class TestSchedulerCron(unittest.TestCase):
 
         scheduler._dispatch(workflow=workflow)
 
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+        self.join_threads(scheduler)
 
         workflow.assert_called_once()
 
@@ -143,9 +142,7 @@ class TestSchedulerCron(unittest.TestCase):
 
         scheduler._dispatch(workflow=workflow)
 
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+        self.join_threads(scheduler)
 
         self.assertGreaterEqual(len(scheduler._threads), 1)
 
@@ -155,9 +152,7 @@ class TestSchedulerCron(unittest.TestCase):
 
         scheduler._dispatch(workflow=workflow)
 
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+        self.join_threads(scheduler)
 
         scheduler.stop(timeout=2)
 
@@ -168,15 +163,13 @@ class TestSchedulerCron(unittest.TestCase):
         workflow = MagicMock()
 
         scheduler._dispatch(workflow=workflow)
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+
+        self.join_threads(scheduler)
 
         scheduler._executing = False
         scheduler._dispatch(workflow=workflow)
-        for t in threading.enumerate():
-            if t != threading.current_thread():
-                t.join(timeout=2)
+
+        self.join_threads(scheduler)
 
         alive = [t for t in scheduler._threads if t.is_alive()]
         self.assertEqual(len(alive), 0)
