@@ -9,6 +9,7 @@ from dotflow.abc.scheduler import Scheduler
 from dotflow.abc.server import Server
 from dotflow.abc.storage import Storage
 from dotflow.abc.tracer import Tracer
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.exception import NotCallableObject
 from dotflow.core.start_method import resolve_context
 from dotflow.providers.log_default import LogDefault
@@ -50,6 +51,8 @@ class Config:
         scheduler (Optional[Scheduler]): Type of the scheduler.
         tracer (Optional[Tracer]): Type of the tracer.
         metrics (Optional[Metrics]): Type of the metrics.
+        max_concurrency (Optional[int]): Maximum number of worker processes
+            in parallel mode. Defaults to the number of CPUs.
         mp_context (Optional[str]): How worker processes start: **spawn**,
             **fork** or **forkserver**. Defaults to the environment variable
             DOTFLOW_MP_CONTEXT, then to **spawn**.
@@ -61,6 +64,7 @@ class Config:
         scheduler (Optional[Scheduler]):
         tracer (Optional[Tracer]):
         metrics (Optional[Metrics]):
+        max_concurrency (Optional[int]):
         mp_context (Optional[str]):
     """
 
@@ -83,6 +87,7 @@ class Config:
         scheduler: Scheduler | None = None,
         tracer: Tracer | None = None,
         metrics: Metrics | None = None,
+        max_concurrency: int | None = None,
         mp_context: str | None = None,
     ) -> None:
         self.storage = storage if storage is not None else StorageDefault()
@@ -94,6 +99,9 @@ class Config:
         )
         self.tracer = tracer if tracer is not None else TracerDefault()
         self.metrics = metrics if metrics is not None else MetricsDefault()
+        self.max_concurrency = validate_limit(
+            name="max_concurrency", value=max_concurrency
+        )
         self.mp_context = mp_context
 
         self._validate()

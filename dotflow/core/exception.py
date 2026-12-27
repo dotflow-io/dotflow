@@ -51,6 +51,10 @@ MESSAGE_CHAIN_GROUPS_MODE = (
     "receive the context of other tasks."
 )
 
+MESSAGE_INVALID_CONCURRENCY_LIMIT = (
+    "{name} must be a positive integer or None; got '{value}'."
+)
+
 
 class MissingActionDecorator(Exception):
     def __init__(self):
@@ -131,6 +135,13 @@ class InvalidStartMethod(ValueError):
 class TaskNotPicklable(TypeError):
     def __init__(self, error: object):
         super().__init__(MESSAGE_TASK_NOT_PICKLABLE.format(error=error))
+
+
+class InvalidConcurrencyLimit(Exception):
+    def __init__(self, name: str, value):
+        super().__init__(
+            MESSAGE_INVALID_CONCURRENCY_LIMIT.format(name=name, value=value)
+        )
 
 
 class InvalidChainGroups(Exception):

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import os
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import datetime
 from multiprocessing.connection import Connection, wait
+from multiprocessing.process import BaseProcess
 from pickle import PicklingError
 from uuid import UUID, uuid4
 
 from dotflow.abc.flow import Flow
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
 from dotflow.core.exception import (
@@ -85,6 +89,10 @@ class Manager:
 
         workflow_id (UUID): Workflow ID.
 
+        max_workers (int):
+            Maximum number of worker processes in **parallel** mode. Overrides
+            **Config.max_concurrency**. Defaults to the number of CPUs.
+
         resume (bool):
             If True, checks for existing checkpoints before executing each task.
             Tasks with a checkpoint are skipped and their saved context is used.
@@ -117,6 +125,7 @@ class Manager:
         on_input_change: str = "reuse",
         fingerprint: str | None = None,
         config=None,
+        max_workers: int | None = None,
         chain_groups: bool = False,
     ) -> None:
         self.tasks = tasks
@@ -125,6 +134,9 @@ class Manager:
         self.workflow_id = workflow_id or uuid4()
         self.started = datetime.now()
         self.config = config
+        self.max_workers = validate_limit(
+            name="max_workers", value=max_workers
+        ) or getattr(config, "max_concurrency", None)
 
         if chain_groups and mode == TypeExecution.PARALLEL:
             raise InvalidChainGroups(mode=mode)
@@ -286,7 +298,7 @@ class Manager:
 
     def parallel(self, **kwargs) -> list[Task]:
         """Run task groups in parallel using multiprocessing."""
-        process = Parallel(**kwargs)
+        process = Parallel(max_workers=self.max_workers, **kwargs)
         return process.get_tasks()
 
 
@@ -323,9 +335,7 @@ class Sequential(Flow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
@@ -400,11 +410,11 @@ class ProcessFlow(Flow):
 
     def _run_workers(self, jobs: Iterable[tuple]) -> None:
         """Runs one process per job and reads the reports while they work."""
-        try:
-            for target, *args in jobs:
-                self._start_worker(target, *args)
+        pending = list(jobs)
 
-            while self._connections:
+        try:
+            while pending or self._connections:
+                self._start_workers(pending=pending)
                 self._read_reports()
         except BaseException:
             for process in self._processes:
@@ -415,7 +425,11 @@ class ProcessFlow(Flow):
         for process in self._processes:
             process.join()
 
-    def _start_worker(self, target: Callable, *args) -> None:
+    def _start_workers(self, pending: list[tuple]) -> None:
+        while pending:
+            self._start_worker(*pending.pop(0))
+
+    def _start_worker(self, target: Callable, *args) -> BaseProcess:
         receiver, sender = self._context.Pipe(duplex=False)
 
         with sender:
@@ -433,6 +447,8 @@ class ProcessFlow(Flow):
 
         self._processes.append(process)
         self._connections[receiver] = process
+
+        return process
 
     def _work(self, connection: Connection, target: Callable, *args) -> None:
         self._report_connection = connection
@@ -489,9 +505,7 @@ class SequentialGroup(ProcessFlow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
@@ -532,9 +546,7 @@ class Background(Flow):
             task.callback(task=task)
             self._flow_callback(task=task)
 
-            previous_context = task.config.storage.get(
-                key=task.config.storage.key(task=task)
-            )
+            previous_context = self._output_of(task=task)
 
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
@@ -547,7 +559,48 @@ class Background(Flow):
 
 
 class Parallel(ProcessFlow):
-    """Execute task groups in parallel using multiprocessing."""
+    """Execute tasks in parallel using a bounded number of processes."""
+
+    def __init__(
+        self, *args, max_workers: int | None = None, **kwargs
+    ) -> None:
+        self.max_workers = max_workers
+        super().__init__(*args, **kwargs)
+
+    def __getstate__(self) -> dict:
+        return {**super().__getstate__(), "queue": [], "_active": {}}
+
+    def setup_queue(self) -> None:
+        super().setup_queue()
+        self._active = {}
+
+    def _start_workers(self, pending: list[tuple]) -> None:
+        limit = self.max_workers or os.cpu_count() or 1
+        working = set(self._connections.values())
+
+        for process in [item for item in self._active if item not in working]:
+            process.join()
+            del self._active[process]
+
+        while len(self._active) < limit:
+            job = self._next_job(pending=pending)
+
+            if job is None:
+                break
+
+            _, task, *_ = job
+            self._active[self._start_worker(*job)] = task.step
+
+    def _next_job(self, pending: list[tuple]) -> tuple | None:
+        running = Counter(self._active.values())
+
+        for index, (_, task, *_) in enumerate(pending):
+            step_limit = getattr(task.step, "max_concurrency", None)
+
+            if step_limit is None or running[task.step] < step_limit:
+                return pending.pop(index)
+
+        return None
 
     @staticmethod
     def _run_task(task, workflow_id, previous_context, flow_callback):

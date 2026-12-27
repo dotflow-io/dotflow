@@ -5,6 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from uuid import UUID
 
+from dotflow.core.context import Context
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus
 
@@ -45,6 +46,13 @@ class Flow(ABC):
     @abstractmethod
     def run(self) -> None:
         return None
+
+    def _output_of(self, task: Task) -> Context:
+        """Returns the context a finished task hands to the next one."""
+        if task.status == TypeStatus.FAILED:
+            return Context(workflow_id=self.workflow_id)
+
+        return task.config.storage.get(key=task.config.storage.key(task=task))
 
     def _try_restore_checkpoint(self, task: Task):
         """Attempts to restore a checkpoint. Returns the Context if found, None otherwise."""
