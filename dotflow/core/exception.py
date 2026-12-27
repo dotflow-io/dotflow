@@ -46,6 +46,10 @@ MESSAGE_TASK_NOT_PICKLABLE = (
     "A task cannot be sent to a worker process: {error}. Pass plain data in "
     "initial_context and open connections, files and locks inside the step."
 )
+MESSAGE_CHAIN_GROUPS_MODE = (
+    "chain_groups cannot be used with the '{mode}' mode, where tasks do not "
+    "receive the context of other tasks."
+)
 
 
 class MissingActionDecorator(Exception):
@@ -127,6 +131,11 @@ class InvalidStartMethod(ValueError):
 class TaskNotPicklable(TypeError):
     def __init__(self, error: object):
         super().__init__(MESSAGE_TASK_NOT_PICKLABLE.format(error=error))
+
+
+class InvalidChainGroups(Exception):
+    def __init__(self, mode: str):
+        super().__init__(MESSAGE_CHAIN_GROUPS_MODE.format(mode=mode))
 
 
 class TaskError:

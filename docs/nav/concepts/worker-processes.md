@@ -1,6 +1,6 @@
 # Worker processes
 
-`parallel`, `sequential_group` and the default mode with more than one group run tasks in worker processes. `sequential` with one group and `background` run them in the process that called `start()`, and nothing on this page applies to them.
+`parallel`, `sequential_group` and the default mode with more than one group run tasks in worker processes. `sequential` with one group, `background` and any run with `chain_groups=True` run them in the process that called `start()`, and nothing on this page applies to them.
 
 ## Start method
 
