@@ -7,7 +7,6 @@ import pickle
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
-from contextlib import suppress
 from datetime import datetime
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
@@ -36,6 +35,8 @@ from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
 
+READY = "ready"
+
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
     """Grouper"""
@@ -51,6 +52,7 @@ def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
 def _run_worker(connection: Connection, work: tuple | None) -> None:
     """Runs in the worker process, which reads its work from the parent."""
     if work is None:
+        connection.send(READY)
         work = pickle.loads(connection.recv_bytes())
 
     run, target, args = work
@@ -370,6 +372,7 @@ class ProcessFlow(Flow):
             "groups": {},
             "_processes": [],
             "_connections": {},
+            "_payloads": {},
             "_context": None,
         }
 
@@ -377,6 +380,7 @@ class ProcessFlow(Flow):
         self.queue = []
         self._processes = []
         self._connections = {}
+        self._payloads = {}
         self._report_connection = None
         self._context = resolve_context(self.mp_context)
 
@@ -479,8 +483,7 @@ class ProcessFlow(Flow):
                 raise TaskNotPicklable(error=error) from error
 
         if payload:
-            with suppress(OSError):
-                connection.send_bytes(payload)
+            self._payloads[connection] = payload
 
         self._processes.append(process)
         self._connections[connection] = process
@@ -490,6 +493,16 @@ class ProcessFlow(Flow):
     def _work(self, connection: Connection, target: Callable, args) -> None:
         self._report_connection = connection
         target(*args)
+
+    def _receive(self, connection: Connection) -> None:
+        """Reads a report, or sends the work to a worker that is ready."""
+        message = connection.recv()
+
+        if connection in self._payloads:
+            connection.send_bytes(self._payloads.pop(connection))
+            return
+
+        self.queue.append(message)
 
     def _read_reports(self) -> None:
         sentinels = [
@@ -502,7 +515,7 @@ class ProcessFlow(Flow):
 
             try:
                 if connection.poll():
-                    self.queue.append(connection.recv())
+                    self._receive(connection)
                     continue
             except (EOFError, OSError):
                 ended = True
@@ -510,6 +523,7 @@ class ProcessFlow(Flow):
             if ended:
                 connection.close()
                 del self._connections[connection]
+                self._payloads.pop(connection, None)
 
 
 class SequentialGroup(ProcessFlow):
