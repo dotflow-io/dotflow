@@ -18,7 +18,9 @@ ROOT = Path(__file__).parents[2]
         (["flow", "-w", "tests.cli.test_flow_command.factory"], "\u250c"),
     ],
 )
-def test_redirected_output_in_a_code_page_without_emoji(tmp_path, arguments, expected):
+def test_redirected_output_in_a_code_page_without_emoji(
+    tmp_path, arguments, expected
+):
     env = {
         **os.environ,
         "HOME": str(tmp_path),
