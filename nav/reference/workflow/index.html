@@ -7953,7 +7953,10 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 <span class="normal">278</span>
 <span class="normal">279</span>
 <span class="normal">280</span>
-<span class="normal">281</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-56"><span class="k">class</span><span class="w"> </span><span class="nc">Manager</span><span class="p">:</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-56"><span class="k">class</span><span class="w"> </span><span class="nc">Manager</span><span class="p">:</span>
 </span><span id="__span-0-57"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 </span><span id="__span-0-58"><span class="sd">    Import:</span>
 </span><span id="__span-0-59"><span class="sd">        You can import the **Manager** class with:</span>
@@ -8082,103 +8085,106 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 </span><span id="__span-0-182">                <span class="bp">self</span><span class="o">.</span><span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 </span><span id="__span-0-183">                <span class="bp">self</span><span class="o">.</span><span class="n">_callback_workflow</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">tasks</span><span class="p">)</span>
 </span><span id="__span-0-184">
-</span><span id="__span-0-185">            <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_background_cleanup</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-</span><span id="__span-0-186">
-</span><span id="__span-0-187">    <span class="k">def</span><span class="w"> </span><span class="nf">_enforce_input_fingerprint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-188">        <span class="n">storage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span>
-</span><span id="__span-0-189">        <span class="n">workflow_key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">)</span>
-</span><span id="__span-0-190">
-</span><span id="__span-0-191">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fingerprint</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-192">            <span class="n">current_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fingerprint</span>
-</span><span id="__span-0-193">        <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-0-194">            <span class="n">initial_payloads</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-0-195">                <span class="nb">getattr</span><span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">initial_context</span><span class="p">,</span> <span class="s2">&quot;storage&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span id="__span-0-196">                <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span>
-</span><span id="__span-0-197">            <span class="p">]</span>
-</span><span id="__span-0-198">            <span class="n">current_fp</span> <span class="o">=</span> <span class="n">fingerprint_of</span><span class="p">(</span><span class="n">initial_payloads</span><span class="p">)</span>
-</span><span id="__span-0-199">
-</span><span id="__span-0-200">        <span class="n">stored_fp</span> <span class="o">=</span> <span class="n">read_fingerprint</span><span class="p">(</span><span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span> <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
-</span><span id="__span-0-201">
-</span><span id="__span-0-202">        <span class="k">if</span> <span class="n">stored_fp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-203">            <span class="n">write_fingerprint</span><span class="p">(</span>
-</span><span id="__span-0-204">                <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
-</span><span id="__span-0-205">                <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">,</span>
-</span><span id="__span-0-206">                <span class="n">value</span><span class="o">=</span><span class="n">current_fp</span><span class="p">,</span>
-</span><span id="__span-0-207">            <span class="p">)</span>
-</span><span id="__span-0-208">            <span class="k">return</span>
-</span><span id="__span-0-209">
-</span><span id="__span-0-210">        <span class="k">if</span> <span class="n">stored_fp</span> <span class="o">==</span> <span class="n">current_fp</span><span class="p">:</span>
+</span><span id="__span-0-185">            <span class="bp">self</span><span class="o">.</span><span class="n">cleanup</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+</span><span id="__span-0-186">                <span class="n">target</span><span class="o">=</span><span class="n">_background_cleanup</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span>
+</span><span id="__span-0-187">            <span class="p">)</span>
+</span><span id="__span-0-188">            <span class="bp">self</span><span class="o">.</span><span class="n">cleanup</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</span><span id="__span-0-189">
+</span><span id="__span-0-190">    <span class="k">def</span><span class="w"> </span><span class="nf">_enforce_input_fingerprint</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-191">        <span class="n">storage</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">storage</span>
+</span><span id="__span-0-192">        <span class="n">workflow_key</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">)</span>
+</span><span id="__span-0-193">
+</span><span id="__span-0-194">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">fingerprint</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-195">            <span class="n">current_fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fingerprint</span>
+</span><span id="__span-0-196">        <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-197">            <span class="n">initial_payloads</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-0-198">                <span class="nb">getattr</span><span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">initial_context</span><span class="p">,</span> <span class="s2">&quot;storage&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span id="__span-0-199">                <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span>
+</span><span id="__span-0-200">            <span class="p">]</span>
+</span><span id="__span-0-201">            <span class="n">current_fp</span> <span class="o">=</span> <span class="n">fingerprint_of</span><span class="p">(</span><span class="n">initial_payloads</span><span class="p">)</span>
+</span><span id="__span-0-202">
+</span><span id="__span-0-203">        <span class="n">stored_fp</span> <span class="o">=</span> <span class="n">read_fingerprint</span><span class="p">(</span><span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span> <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
+</span><span id="__span-0-204">
+</span><span id="__span-0-205">        <span class="k">if</span> <span class="n">stored_fp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-206">            <span class="n">write_fingerprint</span><span class="p">(</span>
+</span><span id="__span-0-207">                <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
+</span><span id="__span-0-208">                <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">,</span>
+</span><span id="__span-0-209">                <span class="n">value</span><span class="o">=</span><span class="n">current_fp</span><span class="p">,</span>
+</span><span id="__span-0-210">            <span class="p">)</span>
 </span><span id="__span-0-211">            <span class="k">return</span>
 </span><span id="__span-0-212">
-</span><span id="__span-0-213">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_input_change</span> <span class="o">==</span> <span class="s2">&quot;reuse&quot;</span><span class="p">:</span>
+</span><span id="__span-0-213">        <span class="k">if</span> <span class="n">stored_fp</span> <span class="o">==</span> <span class="n">current_fp</span><span class="p">:</span>
 </span><span id="__span-0-214">            <span class="k">return</span>
 </span><span id="__span-0-215">
-</span><span id="__span-0-216">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_input_change</span> <span class="o">==</span> <span class="s2">&quot;raise&quot;</span><span class="p">:</span>
-</span><span id="__span-0-217">            <span class="k">raise</span> <span class="n">InputChangedError</span><span class="p">(</span><span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
+</span><span id="__span-0-216">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_input_change</span> <span class="o">==</span> <span class="s2">&quot;reuse&quot;</span><span class="p">:</span>
+</span><span id="__span-0-217">            <span class="k">return</span>
 </span><span id="__span-0-218">
-</span><span id="__span-0-219">        <span class="n">storage</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
-</span><span id="__span-0-220">        <span class="n">write_fingerprint</span><span class="p">(</span>
-</span><span id="__span-0-221">            <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
-</span><span id="__span-0-222">            <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">,</span>
-</span><span id="__span-0-223">            <span class="n">value</span><span class="o">=</span><span class="n">current_fp</span><span class="p">,</span>
-</span><span id="__span-0-224">        <span class="p">)</span>
-</span><span id="__span-0-225">
-</span><span id="__span-0-226">    <span class="k">def</span><span class="w"> </span><span class="nf">_callback_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]):</span>
-</span><span id="__span-0-227">        <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">started</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
-</span><span id="__span-0-228">        <span class="n">final_status</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
-</span><span id="__span-0-229">        <span class="n">failed</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="ow">in</span> <span class="n">final_status</span>
-</span><span id="__span-0-230">
-</span><span id="__span-0-231">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
-</span><span id="__span-0-232">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">tracer</span><span class="o">.</span><span class="n">end_workflow</span><span class="p">(</span>
-</span><span id="__span-0-233">                <span class="n">workflow_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
-</span><span id="__span-0-234">                <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
-</span><span id="__span-0-235">                <span class="n">failed</span><span class="o">=</span><span class="n">failed</span><span class="p">,</span>
-</span><span id="__span-0-236">            <span class="p">)</span>
-</span><span id="__span-0-237">            <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
-</span><span id="__span-0-238">                <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_failed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
-</span><span id="__span-0-239">            <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-0-240">                <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_completed</span><span class="p">(</span>
-</span><span id="__span-0-241">                    <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span>
-</span><span id="__span-0-242">                <span class="p">)</span>
-</span><span id="__span-0-243">
-</span><span id="__span-0-244">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
-</span><span id="__span-0-245">            <span class="n">wf_status</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-0-246">                <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="k">if</span> <span class="n">failed</span> <span class="k">else</span> <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
-</span><span id="__span-0-247">            <span class="p">)</span>
-</span><span id="__span-0-248">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">update_workflow</span><span class="p">(</span>
-</span><span id="__span-0-249">                <span class="n">workflow</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
-</span><span id="__span-0-250">                <span class="n">status</span><span class="o">=</span><span class="n">wf_status</span><span class="p">,</span>
-</span><span id="__span-0-251">            <span class="p">)</span>
-</span><span id="__span-0-252">
-</span><span id="__span-0-253">        <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
-</span><span id="__span-0-254">            <span class="bp">self</span><span class="o">.</span><span class="n">on_failure</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
-</span><span id="__span-0-255">        <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-0-256">            <span class="bp">self</span><span class="o">.</span><span class="n">on_success</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
-</span><span id="__span-0-257">
-</span><span id="__span-0-258">    <span class="k">def</span><span class="w"> </span><span class="nf">sequential</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-259"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run tasks sequentially. Auto-selects SequentialGroup when multiple groups exist.&quot;&quot;&quot;</span>
-</span><span id="__span-0-260">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;groups&quot;</span><span class="p">,</span> <span class="p">{}))</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="__span-0-261">            <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-262">            <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
-</span><span id="__span-0-263">
-</span><span id="__span-0-264">        <span class="n">process</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-265">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-219">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_input_change</span> <span class="o">==</span> <span class="s2">&quot;raise&quot;</span><span class="p">:</span>
+</span><span id="__span-0-220">            <span class="k">raise</span> <span class="n">InputChangedError</span><span class="p">(</span><span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
+</span><span id="__span-0-221">
+</span><span id="__span-0-222">        <span class="n">storage</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">)</span>
+</span><span id="__span-0-223">        <span class="n">write_fingerprint</span><span class="p">(</span>
+</span><span id="__span-0-224">            <span class="n">storage</span><span class="o">=</span><span class="n">storage</span><span class="p">,</span>
+</span><span id="__span-0-225">            <span class="n">workflow_id</span><span class="o">=</span><span class="n">workflow_key</span><span class="p">,</span>
+</span><span id="__span-0-226">            <span class="n">value</span><span class="o">=</span><span class="n">current_fp</span><span class="p">,</span>
+</span><span id="__span-0-227">        <span class="p">)</span>
+</span><span id="__span-0-228">
+</span><span id="__span-0-229">    <span class="k">def</span><span class="w"> </span><span class="nf">_callback_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]):</span>
+</span><span id="__span-0-230">        <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">started</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+</span><span id="__span-0-231">        <span class="n">final_status</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
+</span><span id="__span-0-232">        <span class="n">failed</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="ow">in</span> <span class="n">final_status</span>
+</span><span id="__span-0-233">
+</span><span id="__span-0-234">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
+</span><span id="__span-0-235">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">tracer</span><span class="o">.</span><span class="n">end_workflow</span><span class="p">(</span>
+</span><span id="__span-0-236">                <span class="n">workflow_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
+</span><span id="__span-0-237">                <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+</span><span id="__span-0-238">                <span class="n">failed</span><span class="o">=</span><span class="n">failed</span><span class="p">,</span>
+</span><span id="__span-0-239">            <span class="p">)</span>
+</span><span id="__span-0-240">            <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
+</span><span id="__span-0-241">                <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_failed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
+</span><span id="__span-0-242">            <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-243">                <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_completed</span><span class="p">(</span>
+</span><span id="__span-0-244">                    <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span>
+</span><span id="__span-0-245">                <span class="p">)</span>
+</span><span id="__span-0-246">
+</span><span id="__span-0-247">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
+</span><span id="__span-0-248">            <span class="n">wf_status</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-0-249">                <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="k">if</span> <span class="n">failed</span> <span class="k">else</span> <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
+</span><span id="__span-0-250">            <span class="p">)</span>
+</span><span id="__span-0-251">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">update_workflow</span><span class="p">(</span>
+</span><span id="__span-0-252">                <span class="n">workflow</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
+</span><span id="__span-0-253">                <span class="n">status</span><span class="o">=</span><span class="n">wf_status</span><span class="p">,</span>
+</span><span id="__span-0-254">            <span class="p">)</span>
+</span><span id="__span-0-255">
+</span><span id="__span-0-256">        <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
+</span><span id="__span-0-257">            <span class="bp">self</span><span class="o">.</span><span class="n">on_failure</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
+</span><span id="__span-0-258">        <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-259">            <span class="bp">self</span><span class="o">.</span><span class="n">on_success</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
+</span><span id="__span-0-260">
+</span><span id="__span-0-261">    <span class="k">def</span><span class="w"> </span><span class="nf">sequential</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-262"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run tasks sequentially. Auto-selects SequentialGroup when multiple groups exist.&quot;&quot;&quot;</span>
+</span><span id="__span-0-263">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;groups&quot;</span><span class="p">,</span> <span class="p">{}))</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="__span-0-264">            <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-265">            <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span><span id="__span-0-266">
-</span><span id="__span-0-267">    <span class="k">def</span><span class="w"> </span><span class="nf">sequential_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-268"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run task groups sequentially, with tasks within each group also sequential.&quot;&quot;&quot;</span>
-</span><span id="__span-0-269">        <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-270">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
-</span><span id="__span-0-271">
-</span><span id="__span-0-272">    <span class="k">def</span><span class="w"> </span><span class="nf">background</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-273"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run tasks in a background thread.&quot;&quot;&quot;</span>
-</span><span id="__span-0-274">        <span class="n">process</span> <span class="o">=</span> <span class="n">Background</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-275">        <span class="bp">self</span><span class="o">.</span><span class="n">thread</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">thread</span>
-</span><span id="__span-0-276">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
-</span><span id="__span-0-277">
-</span><span id="__span-0-278">    <span class="k">def</span><span class="w"> </span><span class="nf">parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-279"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run task groups in parallel using multiprocessing.&quot;&quot;&quot;</span>
-</span><span id="__span-0-280">        <span class="n">process</span> <span class="o">=</span> <span class="n">Parallel</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-281">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-267">        <span class="n">process</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-268">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-269">
+</span><span id="__span-0-270">    <span class="k">def</span><span class="w"> </span><span class="nf">sequential_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-271"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run task groups sequentially, with tasks within each group also sequential.&quot;&quot;&quot;</span>
+</span><span id="__span-0-272">        <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-273">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-274">
+</span><span id="__span-0-275">    <span class="k">def</span><span class="w"> </span><span class="nf">background</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-276"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run tasks in a background thread.&quot;&quot;&quot;</span>
+</span><span id="__span-0-277">        <span class="n">process</span> <span class="o">=</span> <span class="n">Background</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-278">        <span class="bp">self</span><span class="o">.</span><span class="n">thread</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">thread</span>
+</span><span id="__span-0-279">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-280">
+</span><span id="__span-0-281">    <span class="k">def</span><span class="w"> </span><span class="nf">parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-282"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Run task groups in parallel using multiprocessing.&quot;&quot;&quot;</span>
+</span><span id="__span-0-283">        <span class="n">process</span> <span class="o">=</span> <span class="n">Parallel</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-284">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -8209,10 +8215,7 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/core/workflow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">229</span>
 <span class="normal">230</span>
 <span class="normal">231</span>
 <span class="normal">232</span>
@@ -8239,37 +8242,40 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 <span class="normal">253</span>
 <span class="normal">254</span>
 <span class="normal">255</span>
-<span class="normal">256</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-226"><span class="k">def</span><span class="w"> </span><span class="nf">_callback_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]):</span>
-</span><span id="__span-0-227">    <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">started</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
-</span><span id="__span-0-228">    <span class="n">final_status</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
-</span><span id="__span-0-229">    <span class="n">failed</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="ow">in</span> <span class="n">final_status</span>
-</span><span id="__span-0-230">
-</span><span id="__span-0-231">    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
-</span><span id="__span-0-232">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">tracer</span><span class="o">.</span><span class="n">end_workflow</span><span class="p">(</span>
-</span><span id="__span-0-233">            <span class="n">workflow_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
-</span><span id="__span-0-234">            <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
-</span><span id="__span-0-235">            <span class="n">failed</span><span class="o">=</span><span class="n">failed</span><span class="p">,</span>
-</span><span id="__span-0-236">        <span class="p">)</span>
-</span><span id="__span-0-237">        <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
-</span><span id="__span-0-238">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_failed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
-</span><span id="__span-0-239">        <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-0-240">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_completed</span><span class="p">(</span>
-</span><span id="__span-0-241">                <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span>
-</span><span id="__span-0-242">            <span class="p">)</span>
-</span><span id="__span-0-243">
-</span><span id="__span-0-244">    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
-</span><span id="__span-0-245">        <span class="n">wf_status</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-0-246">            <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="k">if</span> <span class="n">failed</span> <span class="k">else</span> <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
-</span><span id="__span-0-247">        <span class="p">)</span>
-</span><span id="__span-0-248">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">update_workflow</span><span class="p">(</span>
-</span><span id="__span-0-249">            <span class="n">workflow</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
-</span><span id="__span-0-250">            <span class="n">status</span><span class="o">=</span><span class="n">wf_status</span><span class="p">,</span>
-</span><span id="__span-0-251">        <span class="p">)</span>
-</span><span id="__span-0-252">
-</span><span id="__span-0-253">    <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
-</span><span id="__span-0-254">        <span class="bp">self</span><span class="o">.</span><span class="n">on_failure</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
-</span><span id="__span-0-255">    <span class="k">else</span><span class="p">:</span>
-</span><span id="__span-0-256">        <span class="bp">self</span><span class="o">.</span><span class="n">on_success</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-229"><span class="k">def</span><span class="w"> </span><span class="nf">_callback_workflow</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]):</span>
+</span><span id="__span-0-230">    <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">started</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span>
+</span><span id="__span-0-231">    <span class="n">final_status</span> <span class="o">=</span> <span class="p">[</span><span class="n">task</span><span class="o">.</span><span class="n">status</span> <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">]</span>
+</span><span id="__span-0-232">    <span class="n">failed</span> <span class="o">=</span> <span class="n">TypeStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="ow">in</span> <span class="n">final_status</span>
+</span><span id="__span-0-233">
+</span><span id="__span-0-234">    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
+</span><span id="__span-0-235">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">tracer</span><span class="o">.</span><span class="n">end_workflow</span><span class="p">(</span>
+</span><span id="__span-0-236">            <span class="n">workflow_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
+</span><span id="__span-0-237">            <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span>
+</span><span id="__span-0-238">            <span class="n">failed</span><span class="o">=</span><span class="n">failed</span><span class="p">,</span>
+</span><span id="__span-0-239">        <span class="p">)</span>
+</span><span id="__span-0-240">        <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
+</span><span id="__span-0-241">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_failed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span><span class="p">)</span>
+</span><span id="__span-0-242">        <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-243">            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">workflow_completed</span><span class="p">(</span>
+</span><span id="__span-0-244">                <span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span> <span class="n">duration</span>
+</span><span id="__span-0-245">            <span class="p">)</span>
+</span><span id="__span-0-246">
+</span><span id="__span-0-247">    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">:</span>
+</span><span id="__span-0-248">        <span class="n">wf_status</span> <span class="o">=</span> <span class="p">(</span>
+</span><span id="__span-0-249">            <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">FAILED</span> <span class="k">if</span> <span class="n">failed</span> <span class="k">else</span> <span class="n">WorkflowStatus</span><span class="o">.</span><span class="n">COMPLETED</span>
+</span><span id="__span-0-250">        <span class="p">)</span>
+</span><span id="__span-0-251">        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">server</span><span class="o">.</span><span class="n">update_workflow</span><span class="p">(</span>
+</span><span id="__span-0-252">            <span class="n">workflow</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">workflow_id</span><span class="p">,</span>
+</span><span id="__span-0-253">            <span class="n">status</span><span class="o">=</span><span class="n">wf_status</span><span class="p">,</span>
+</span><span id="__span-0-254">        <span class="p">)</span>
+</span><span id="__span-0-255">
+</span><span id="__span-0-256">    <span class="k">if</span> <span class="n">failed</span><span class="p">:</span>
+</span><span id="__span-0-257">        <span class="bp">self</span><span class="o">.</span><span class="n">on_failure</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
+</span><span id="__span-0-258">    <span class="k">else</span><span class="p">:</span>
+</span><span id="__span-0-259">        <span class="bp">self</span><span class="o">.</span><span class="n">on_success</span><span class="p">(</span><span class="n">tasks</span><span class="o">=</span><span class="n">tasks</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8293,21 +8299,21 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/core/workflow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">261</span>
 <span class="normal">262</span>
 <span class="normal">263</span>
 <span class="normal">264</span>
-<span class="normal">265</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-258"><span class="k">def</span><span class="w"> </span><span class="nf">sequential</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-259"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run tasks sequentially. Auto-selects SequentialGroup when multiple groups exist.&quot;&quot;&quot;</span>
-</span><span id="__span-0-260">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;groups&quot;</span><span class="p">,</span> <span class="p">{}))</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span id="__span-0-261">        <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-262">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
-</span><span id="__span-0-263">
-</span><span id="__span-0-264">    <span class="n">process</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-265">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-261"><span class="k">def</span><span class="w"> </span><span class="nf">sequential</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-262"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run tasks sequentially. Auto-selects SequentialGroup when multiple groups exist.&quot;&quot;&quot;</span>
+</span><span id="__span-0-263">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;groups&quot;</span><span class="p">,</span> <span class="p">{}))</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span id="__span-0-264">        <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-265">        <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+</span><span id="__span-0-266">
+</span><span id="__span-0-267">    <span class="n">process</span> <span class="o">=</span> <span class="n">Sequential</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-268">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8331,13 +8337,13 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/core/workflow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-267"><span class="k">def</span><span class="w"> </span><span class="nf">sequential_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-268"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run task groups sequentially, with tasks within each group also sequential.&quot;&quot;&quot;</span>
-</span><span id="__span-0-269">    <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-270">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-270"><span class="k">def</span><span class="w"> </span><span class="nf">sequential_group</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-271"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run task groups sequentially, with tasks within each group also sequential.&quot;&quot;&quot;</span>
+</span><span id="__span-0-272">    <span class="n">process</span> <span class="o">=</span> <span class="n">SequentialGroup</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-273">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8361,15 +8367,15 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/core/workflow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-272"><span class="k">def</span><span class="w"> </span><span class="nf">background</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-273"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run tasks in a background thread.&quot;&quot;&quot;</span>
-</span><span id="__span-0-274">    <span class="n">process</span> <span class="o">=</span> <span class="n">Background</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-275">    <span class="bp">self</span><span class="o">.</span><span class="n">thread</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">thread</span>
-</span><span id="__span-0-276">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-275"><span class="k">def</span><span class="w"> </span><span class="nf">background</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-276"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run tasks in a background thread.&quot;&quot;&quot;</span>
+</span><span id="__span-0-277">    <span class="n">process</span> <span class="o">=</span> <span class="n">Background</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-278">    <span class="bp">self</span><span class="o">.</span><span class="n">thread</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">thread</span>
+</span><span id="__span-0-279">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8393,13 +8399,13 @@ Requires a persistent storage provider and a fixed workflow_id.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/core/workflow.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-278"><span class="k">def</span><span class="w"> </span><span class="nf">parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
-</span><span id="__span-0-279"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run task groups in parallel using multiprocessing.&quot;&quot;&quot;</span>
-</span><span id="__span-0-280">    <span class="n">process</span> <span class="o">=</span> <span class="n">Parallel</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span id="__span-0-281">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-281"><span class="k">def</span><span class="w"> </span><span class="nf">parallel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Task</span><span class="p">]:</span>
+</span><span id="__span-0-282"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Run task groups in parallel using multiprocessing.&quot;&quot;&quot;</span>
+</span><span id="__span-0-283">    <span class="n">process</span> <span class="o">=</span> <span class="n">Parallel</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span id="__span-0-284">    <span class="k">return</span> <span class="n">process</span><span class="o">.</span><span class="n">get_tasks</span><span class="p">()</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
