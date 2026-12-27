@@ -45,7 +45,11 @@ class TestLambdaS3Deployer(unittest.TestCase):
         mock_s3.exceptions.BucketAlreadyOwnedByYou = _BucketExists
         deployer._boto3.client.return_value = mock_s3
 
-        deployer.deploy("test")
+        with patch(
+            "dotflow.cloud.aws.deployers.lambda_s3.time.sleep"
+        ) as mock_sleep:
+            deployer.deploy("test")
 
+        mock_sleep.assert_called_once_with(5)
         mock_s3.create_bucket.assert_called_once()
         mock_s3.put_bucket_notification_configuration.assert_called_once()

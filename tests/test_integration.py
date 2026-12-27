@@ -1,6 +1,7 @@
 """Integrations Test"""
 
 import unittest
+from unittest.mock import patch
 
 from examples.cli_with_callback import main as cli_with_callback
 from examples.cli_with_initial_context import main as cli_with_initial_context
@@ -60,6 +61,14 @@ from examples.workflow_with_timeout import main as workflow_with_timeout
 
 
 class TestIntegration(unittest.TestCase):
+    def assert_retry_delays(self, example, expected):
+        with patch("dotflow.core.engine.sleep") as sleep:
+            example()
+
+        delays = [call.args[0] for call in sleep.call_args_list]
+
+        self.assertEqual(delays, expected)
+
     def test_cli_with_callback(self):
         cli_with_callback()
 
@@ -118,7 +127,7 @@ class TestIntegration(unittest.TestCase):
         workflow_keep_going_true()
 
     def test_workflow_retry(self):
-        workflow_with_retry()
+        self.assert_retry_delays(workflow_with_retry, [1] * 6)
 
     def test_workflow_step_callback(self):
         workflow_step_callback()
@@ -145,10 +154,10 @@ class TestIntegration(unittest.TestCase):
         workflow_sequential_mode()
 
     def test_workflow_with_backoff(self):
-        workflow_with_backoff()
+        self.assert_retry_delays(workflow_with_backoff, [1, 2, 4, 8] * 2)
 
     def test_workflow_with_retry_delay(self):
-        workflow_with_retry_delay()
+        self.assert_retry_delays(workflow_with_retry_delay, [5] * 4)
 
     def test_workflow_with_timeout(self):
         workflow_with_timeout()
