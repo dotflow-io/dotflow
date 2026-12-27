@@ -76,7 +76,7 @@ class StartCommand(Command):
         }
 
         storage_cls = storage_classes.get(self.params.storage)
-        storage_with_path = {StorageDefault, StorageFile}
+        storage_with_path = {StorageFile}
 
         if storage_cls in storage_with_path:
             return storage_cls(path=self.params.path)
