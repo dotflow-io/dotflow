@@ -68,7 +68,9 @@ class ECSDeployer(Deployer):
 
     def _register_from_file(self):
         """Register task definition from task-definition.json."""
-        content = json.loads((Path.cwd() / "task-definition.json").read_text())
+        content = json.loads(
+            (Path.cwd() / "task-definition.json").read_text(encoding="utf-8")
+        )
         print(f"  {settings.STEP_ICON} Registering task definition...")
         self._ecs.register_task_definition(**content)
 

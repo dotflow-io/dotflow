@@ -190,8 +190,11 @@ workflow.task.add(step=task_a)
 workflow.task.add(step=task_b)
 workflow.task.add(step=task_c)
 
-workflow.start(mode="parallel")
+if __name__ == "__main__":
+    workflow.start(mode="parallel")
 ```
+
+Worker processes start with `spawn`, so define steps at the top level of a module and keep the `if __name__ == "__main__":` guard. See [Worker processes](https://dotflow-io.github.io/dotflow/nav/concepts/worker-processes/) to choose another start method.
 
 ```mermaid
 flowchart TD
@@ -209,7 +212,8 @@ workflow.task.add(step=save_users, group_name="users")
 workflow.task.add(step=fetch_orders, group_name="orders")
 workflow.task.add(step=save_orders, group_name="orders")
 
-workflow.start()
+if __name__ == "__main__":
+    workflow.start()
 ```
 
 ```mermaid
@@ -243,6 +247,7 @@ def unreliable_api_call():
 |-----------|------|---------|-------------|
 | `retry` | `int` | `1` | Number of attempts before failing |
 | `timeout` | `int` | `0` | Max seconds per attempt (0 = no limit) |
+| `timeout_mode` | `str` | `"thread"` | `"thread"` fails the task but the step keeps running until it returns; `"process"` runs the step in its own process and stops it |
 | `retry_delay` | `int` | `1` | Seconds to wait between retries |
 | `backoff` | `bool` | `False` | Exponential backoff (delay doubles each retry) |
 
@@ -447,8 +452,11 @@ workflow.task.add(step=scrape_site_b, group_name="scraping")
 workflow.task.add(step=process_data, group_name="processing")
 workflow.task.add(step=save_results, group_name="processing")
 
-workflow.start()  # groups run in parallel, tasks within each group run sequentially
+if __name__ == "__main__":
+    workflow.start()  # groups run in parallel, tasks within each group run sequentially
 ```
+
+Use `workflow.start(chain_groups=True)` to run the groups one after another and pass the last context of each group to the next one.
 
 ---
 

@@ -6,10 +6,11 @@ import logging
 from pathlib import Path
 
 from dotflow.abc.log import LEVELS, Log
+from dotflow.core.pickling import Rebuildable
 from dotflow.settings import Settings as settings
 
 
-class LogDefault(Log):
+class LogDefault(Rebuildable, Log):
     """
     Import:
         You can import the **LogDefault** class with:

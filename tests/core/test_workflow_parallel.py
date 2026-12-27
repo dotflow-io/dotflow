@@ -1,7 +1,6 @@
 """Test context of controller"""
 
 import unittest
-from multiprocessing import get_context
 from uuid import uuid4
 
 from dotflow.core.task import Task, TaskError
@@ -12,8 +11,6 @@ from tests.mocks import (
     action_step_with_error,
     simple_callback,
 )
-
-Queue = type(get_context("fork").Queue())
 
 
 class TestWorkflowParallel(unittest.TestCase):
@@ -109,7 +106,7 @@ class TestWorkflowParallel(unittest.TestCase):
 
         execution.setup_queue()
 
-        self.assertIsInstance(execution.queue, Queue)
+        self.assertListEqual(execution.queue, [])
 
     def test_instantiating_parallel_flow_callback(self):
         task = Task(

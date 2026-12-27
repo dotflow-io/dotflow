@@ -17,10 +17,13 @@ from dotflow.cli.commands import (
 )
 from dotflow.core.exception import (
     MESSAGE_UNKNOWN_ERROR,
+    CallableNotImportable,
     ExecutionModeNotExist,
     ImportModuleError,
+    InvalidStartMethod,
     InvalidWorkflowFactory,
     MissingActionDecorator,
+    TaskNotPicklable,
     WorkflowFlagConflict,
 )
 from dotflow.core.types import TypeExecution, TypeOverlap, TypeStorage
@@ -310,6 +313,15 @@ class Command:
             print(settings.WARNING_ALERT, err)
 
         except WorkflowFlagConflict as err:
+            print(settings.WARNING_ALERT, err)
+
+        except InvalidStartMethod as err:
+            print(settings.WARNING_ALERT, err)
+
+        except CallableNotImportable as err:
+            print(settings.WARNING_ALERT, err)
+
+        except TaskNotPicklable as err:
             print(settings.WARNING_ALERT, err)
 
         except KeyboardInterrupt:

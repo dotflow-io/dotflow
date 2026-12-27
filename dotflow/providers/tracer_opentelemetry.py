@@ -6,10 +6,11 @@ from typing import Any
 
 from dotflow.abc.tracer import Tracer
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 from dotflow.core.types.status import TypeStatus
 
 
-class TracerOpenTelemetry(Tracer):
+class TracerOpenTelemetry(Rebuildable, Tracer):
     """
     Import:
         You can import the **TracerOpenTelemetry** class with:
@@ -52,6 +53,19 @@ class TracerOpenTelemetry(Tracer):
         self._status_ok = StatusCode.OK
         self._status_error = StatusCode.ERROR
         self._spans: dict = {}
+
+    def __reduce__(self):
+        contexts = {
+            key: span.get_span_context() for key, span in self._spans.items()
+        }
+
+        return (*super().__reduce__(), contexts)
+
+    def __setstate__(self, contexts: dict) -> None:
+        self._spans = {
+            key: self._trace.NonRecordingSpan(context)
+            for key, context in contexts.items()
+        }
 
     def start_workflow(self, workflow_id: Any, **kwargs) -> None:
         key = str(workflow_id)

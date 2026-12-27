@@ -6,8 +6,10 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from types import FunctionType
 
+from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
-from dotflow.core.exception import ExecutionWithClassError
+from dotflow.core.exception import ExecutionWithClassError, InvalidTimeoutMode
+from dotflow.core.types import VALID_TIMEOUT_MODES, TypeTimeout
 
 
 def is_execution_with_class_internal_error(error: Exception) -> bool:
@@ -52,6 +54,12 @@ class Action:
             def my_task():
                 print("task")
 
+        With Timeout that stops the step
+
+            @action(timeout=60, timeout_mode="process")
+            def my_task():
+                print("task")
+
         With Retry delay
 
             @action(retry=5, retry_delay=5)
@@ -77,11 +85,28 @@ class Action:
 
         timeout (int): Execution timeout for a task. Duration (in seconds)
 
+        timeout_mode (str): How the timeout is enforced. **thread** (default)
+            fails the task at the deadline but cannot stop the thread, which
+            keeps running until the step returns. **process** runs the step in
+            its own process and stops that process at the deadline.
+
         retry_delay (int): Retry delay on task on_failure. Duration (in seconds)
 
         backoff (bool): Exponential backoff. Doubles retry_delay after each attempt.
 
+        max_concurrency (int): Maximum number of tasks of this step running
+            at the same time in parallel mode.
+
     """
+
+    OPTIONS = (
+        "retry",
+        "timeout",
+        "retry_delay",
+        "backoff",
+        "max_concurrency",
+        "timeout_mode",
+    )
 
     def __init__(
         self,
@@ -91,13 +116,22 @@ class Action:
         timeout: int = 0,
         retry_delay: int = 1,
         backoff: bool = False,
+        max_concurrency: int = None,
+        timeout_mode: str = TypeTimeout.THREAD,
     ) -> None:
+        if timeout_mode not in VALID_TIMEOUT_MODES:
+            raise InvalidTimeoutMode(value=timeout_mode)
+
         self.func = func
         self.task = task
         self.retry = retry
         self.timeout = timeout
         self.retry_delay = retry_delay
         self.backoff = backoff
+        self.max_concurrency = validate_limit(
+            name="max_concurrency", value=max_concurrency
+        )
+        self.timeout_mode = timeout_mode
         self.params = []
 
     def __call__(self, *args, **kwargs):
@@ -140,10 +174,10 @@ class Action:
                 workflow_id=task.workflow_id,
             )
 
-        action.retry = self.retry
-        action.timeout = self.timeout
-        action.retry_delay = self.retry_delay
-        action.backoff = self.backoff
+        action.func = args[0]
+
+        for option in self.OPTIONS:
+            setattr(action, option, getattr(self, option))
 
         return action
 

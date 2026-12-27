@@ -6,9 +6,10 @@ from typing import Any
 
 from dotflow.abc.metrics import Metrics
 from dotflow.core.exception import ModuleNotFound
+from dotflow.core.pickling import Rebuildable
 
 
-class MetricsOpenTelemetry(Metrics):
+class MetricsOpenTelemetry(Rebuildable, Metrics):
     """
     Import:
         You can import the **MetricsOpenTelemetry** class with:

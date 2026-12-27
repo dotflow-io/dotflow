@@ -27,9 +27,30 @@ except ImportError:
 from dotflow.core.action import Action
 from dotflow.core.context import Context
 from dotflow.core.exception import ExecutionWithClassError, TaskError
+from dotflow.core.isolation import run_in_process
 from dotflow.core.task import Task
-from dotflow.core.types import TypeStatus
+from dotflow.core.types import TypeStatus, TypeTimeout
 from dotflow.logging import logger
+
+
+def discard_checkpoint(task: Task) -> None:
+    """Removes what an earlier run saved, so resume runs the task again."""
+    storage = task.config.storage
+
+    try:
+        key = storage.key(task=task)
+
+        try:
+            storage.delete(key=key)
+        except NotImplementedError:
+            if storage.get(key=key).storage is not None:
+                storage.post(key=key, context=Context())
+    except Exception as error:
+        logger.error(
+            "Could not remove the checkpoint of the failed task %s: %s",
+            task.task_id,
+            error,
+        )
 
 
 class TaskEngine:
@@ -87,6 +108,7 @@ class TaskEngine:
             self.task.errors = err
             self.task.current_context = None
             self.task.status = TypeStatus.FAILED
+            discard_checkpoint(task=self.task)
         else:
             if self.task.status in (
                 TypeStatus.IN_PROGRESS,
@@ -115,6 +137,8 @@ class TaskEngine:
             )
 
         self.task.current_context = current_context
+        self._commit_checkpoint()
+
         return current_context
 
     def execute_with_retry(self):
@@ -137,8 +161,7 @@ class TaskEngine:
                 else:
                     result = self._execute_single()
 
-                self.task.current_context = result
-                return result
+                break
 
             except (TimeoutError, FuturesTimeoutError):
                 raise
@@ -161,6 +184,20 @@ class TaskEngine:
                 if backoff:
                     current_delay *= 2
 
+        self.task.current_context = result
+        self._commit_checkpoint()
+
+        return result
+
+    def _commit_checkpoint(self):
+        """Persists the context of a successful task."""
+        storage = self.task.config.storage
+
+        storage.post(
+            key=storage.key(task=self.task),
+            context=self.task.current_context,
+        )
+
     def _execute_single(self):
         """Executes the task function once, handling class-based steps."""
         current_context = self.task.step(
@@ -177,14 +214,28 @@ class TaskEngine:
         return current_context
 
     def _execute_with_timeout(self, seconds: int):
-        """Executes the task function with a real timeout using ThreadPoolExecutor."""
+        """Executes the task function once, failing it at the deadline.
+
+        In thread mode the step keeps running after the timeout, because
+        Python cannot stop a thread. In process mode the step is stopped.
+        """
+        if self.task.step.timeout_mode == TypeTimeout.PROCESS:
+            return run_in_process(
+                self._execute_single,
+                seconds=seconds,
+                mp_context=getattr(self.task.config, "mp_context", None),
+            )
+
         executor = ThreadPoolExecutor(max_workers=1)
         try:
             future = executor.submit(self._execute_single)
             return future.result(timeout=seconds)
         except (TimeoutError, FuturesTimeoutError):
             future.cancel()
-            raise TimeoutError() from None
+            raise TimeoutError(
+                f"Task exceeded the timeout of {seconds}s; "
+                "its thread keeps running until the step returns"
+            ) from None
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 
