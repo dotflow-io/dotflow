@@ -4,6 +4,8 @@ The `Storage` provider is called once after every task that succeeds, saving the
 
 If `post` raises, the task is marked as failed, the error is recorded in `task.errors` and the step is not retried.
 
+Set `process_local = True` on a storage that keeps data in the memory of the current process. In `parallel` and `sequential_group` modes, the parent process then stores the results of the workers again. `StorageDefault` already does this.
+
 ## Methods
 
 - `post(key, context)` — save a context object under the given key

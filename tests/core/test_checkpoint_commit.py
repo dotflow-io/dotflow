@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import Mock
 from uuid import uuid4
 
+import pytest
+
 from dotflow import action
 from dotflow.core.config import Config
 from dotflow.core.context import Context
@@ -17,6 +19,7 @@ from dotflow.providers import StorageDefault, StorageFile
 from tests.mocks import action_step, action_step_with_error
 
 TASK_ID = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+OTHER_TASK_ID = "01ARZ3NDEKTSV4RRFFQ69G5FAW"
 
 CALLS = []
 
@@ -175,3 +178,48 @@ class TestCheckpointCommitFile(unittest.TestCase):
         task = self.run_tasks(resume=True)
 
         self.assert_single_checkpoint(task)
+
+
+@pytest.mark.parametrize("mode", ["parallel", "sequential_group"])
+class TestCheckpointCommitProcess:
+    def run_tasks(self, mode, storage):
+        config = Config()
+        config.storage = storage
+        workflow_id = uuid4()
+        tasks = [
+            Task(
+                task_id=task_id,
+                step=step,
+                workflow_id=workflow_id,
+                config=config,
+                group_name=task_id,
+            )
+            for task_id, step in (
+                (TASK_ID, action_step),
+                (OTHER_TASK_ID, action_step_with_error),
+            )
+        ]
+
+        Manager(
+            tasks=tasks,
+            workflow_id=workflow_id,
+            mode=mode,
+            keep_going=True,
+        )
+
+        return [storage.get(key=storage.key(task=task)) for task in tasks]
+
+    def test_parent_reads_the_results_from_memory(self, mode):
+        succeeded, failed = self.run_tasks(mode=mode, storage=StorageDefault())
+
+        assert succeeded.storage == {"foo": "bar"}
+        assert failed.storage is None
+
+    def test_parent_does_not_write_a_shared_storage(self, mode):
+        storage = StorageDefault()
+        storage.process_local = False
+        storage.post = Mock(wraps=storage.post)
+
+        self.run_tasks(mode=mode, storage=storage)
+
+        storage.post.assert_not_called()
