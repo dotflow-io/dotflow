@@ -54,6 +54,19 @@ class TracerOpenTelemetry(Rebuildable, Tracer):
         self._status_error = StatusCode.ERROR
         self._spans: dict = {}
 
+    def __reduce__(self):
+        contexts = {
+            key: span.get_span_context() for key, span in self._spans.items()
+        }
+
+        return (*super().__reduce__(), contexts)
+
+    def __setstate__(self, contexts: dict) -> None:
+        self._spans = {
+            key: self._trace.NonRecordingSpan(context)
+            for key, context in contexts.items()
+        }
+
     def start_workflow(self, workflow_id: Any, **kwargs) -> None:
         key = str(workflow_id)
         if key not in self._spans:

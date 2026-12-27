@@ -11,6 +11,7 @@ from dotflow.abc.storage import Storage
 from dotflow.abc.tracer import Tracer
 from dotflow.core.concurrency import validate_limit
 from dotflow.core.exception import NotCallableObject
+from dotflow.core.start_method import resolve_context
 from dotflow.providers.log_default import LogDefault
 from dotflow.providers.metrics_default import MetricsDefault
 from dotflow.providers.notify_default import NotifyDefault
@@ -52,6 +53,9 @@ class Config:
         metrics (Optional[Metrics]): Type of the metrics.
         max_concurrency (Optional[int]): Maximum number of worker processes
             in parallel mode. Defaults to the number of CPUs.
+        mp_context (Optional[str]): How worker processes start: **spawn**,
+            **fork** or **forkserver**. Defaults to the environment variable
+            DOTFLOW_MP_CONTEXT, then to **spawn**.
 
     Attributes:
         storage (Optional[Storage]):
@@ -61,6 +65,7 @@ class Config:
         tracer (Optional[Tracer]):
         metrics (Optional[Metrics]):
         max_concurrency (Optional[int]):
+        mp_context (Optional[str]):
     """
 
     _PROVIDERS = {
@@ -83,6 +88,7 @@ class Config:
         tracer: Tracer | None = None,
         metrics: Metrics | None = None,
         max_concurrency: int | None = None,
+        mp_context: str | None = None,
     ) -> None:
         self.storage = storage if storage is not None else StorageDefault()
         self.notify = notify if notify is not None else NotifyDefault()
@@ -96,10 +102,14 @@ class Config:
         self.max_concurrency = validate_limit(
             name="max_concurrency", value=max_concurrency
         )
+        self.mp_context = mp_context
 
         self._validate()
 
     def _validate(self) -> None:
+        if self.mp_context is not None:
+            resolve_context(self.mp_context)
+
         for name, abc in self._PROVIDERS.items():
             value = getattr(self, name)
             if value is not None and not isinstance(value, abc):

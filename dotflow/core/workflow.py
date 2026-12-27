@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import os
-import sys
+import pickle
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import datetime
-from multiprocessing import get_context
 from multiprocessing.connection import Connection, wait
 from multiprocessing.process import BaseProcess
 from multiprocessing.reduction import ForkingPickler
+from pickle import PicklingError
 from uuid import UUID, uuid4
 
 from dotflow.abc.flow import Flow
@@ -23,27 +23,20 @@ from dotflow.core.exception import (
     InputChangedError,
     InvalidChainGroups,
     InvalidOnInputChange,
+    TaskNotPicklable,
 )
 from dotflow.core.fingerprint import (
     fingerprint_of,
     read_fingerprint,
     write_fingerprint,
 )
+from dotflow.core.start_method import dump_work, resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
 from dotflow.utils import basic_callback
 
-if sys.platform == "win32":
-    _mp = get_context("spawn")
-else:
-    import multiprocessing
-
-    if sys.platform == "darwin" and hasattr(
-        multiprocessing, "set_forkserver_preload"
-    ):
-        os.environ.setdefault("OBJC_DISABLE_INITIALIZE_FORK_SAFETY", "YES")
-    _mp = get_context("fork")
+READY = "ready"
 
 
 def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
@@ -55,6 +48,16 @@ def grouper(tasks: list[Task]) -> dict[str, list[Task]]:
         groups[task.group_name].append(task)
 
     return groups
+
+
+def _run_worker(connection: Connection, work: tuple | None) -> None:
+    """Runs in the worker process, which reads its work from the parent."""
+    if work is None:
+        connection.send(READY)
+        work = pickle.loads(connection.recv_bytes())
+
+    run, target, args = work
+    run(connection, target, args)
 
 
 class Manager:
@@ -194,13 +197,18 @@ class Manager:
             if mode != TypeExecution.BACKGROUND:
                 execution = self.sequential
 
-        self.tasks = execution(
-            tasks=tasks,
-            workflow_id=self.workflow_id,
-            ignore=keep_going,
-            groups=groups,
-            resume=resume,
-        )
+        try:
+            self.tasks = execution(
+                tasks=tasks,
+                workflow_id=self.workflow_id,
+                ignore=keep_going,
+                groups=groups,
+                resume=resume,
+                mp_context=getattr(self.config, "mp_context", None),
+            )
+        except Exception:
+            self._end_workflow(failed=True)
+            raise
 
         if mode != TypeExecution.BACKGROUND:
             self._callback_workflow(tasks=self.tasks)
@@ -254,10 +262,8 @@ class Manager:
             value=current_fp,
         )
 
-    def _callback_workflow(self, tasks: list[Task]):
+    def _end_workflow(self, failed: bool) -> None:
         duration = (datetime.now() - self.started).total_seconds()
-        final_status = [task.status for task in tasks]
-        failed = TypeStatus.FAILED in final_status
 
         if self.config:
             self.config.tracer.end_workflow(
@@ -280,6 +286,12 @@ class Manager:
                 workflow=self.workflow_id,
                 status=wf_status,
             )
+
+    def _callback_workflow(self, tasks: list[Task]):
+        final_status = [task.status for task in tasks]
+        failed = TypeStatus.FAILED in final_status
+
+        self._end_workflow(failed=failed)
 
         if failed:
             self.on_failure(tasks=tasks)
@@ -361,13 +373,17 @@ class ProcessFlow(Flow):
             "groups": {},
             "_processes": [],
             "_connections": {},
+            "_payloads": {},
+            "_context": None,
         }
 
     def setup_queue(self) -> None:
         self.queue = []
         self._processes = []
         self._connections = {}
+        self._payloads = {}
         self._report_connection = None
+        self._context = resolve_context(self.mp_context)
 
     def get_tasks(self) -> list[Task]:
         contexts = {}
@@ -383,6 +399,7 @@ class ProcessFlow(Flow):
                 task.errors = contexts[task.task_id]["errors"]
                 task.retry_count = contexts[task.task_id]["retry_count"]
                 task.status = contexts[task.task_id]["status"]
+                self._keep_result(task=task)
             else:
                 task.status = TypeStatus.FAILED
                 task.errors = TaskError(
@@ -392,6 +409,18 @@ class ProcessFlow(Flow):
                 )
 
         return self.tasks
+
+    def _keep_result(self, task: Task) -> None:
+        """Copies a worker result to a storage the parent does not share."""
+        storage = task.config.storage
+
+        if not storage.process_local or task.status == TypeStatus.FAILED:
+            return
+
+        storage.post(
+            key=storage.key(task=task),
+            context=task.current_context,
+        )
 
     def _flow_callback(self, task: Task) -> None:
         report = {
@@ -458,22 +487,43 @@ class ProcessFlow(Flow):
             self._start_worker(*pending.pop(0))
 
     def _start_worker(self, target: Callable, *args) -> BaseProcess:
-        receiver, sender = _mp.Pipe(duplex=False)
+        work = (self._work, target, args)
+        connection, worker_connection = self._context.Pipe()
 
-        with sender:
-            process = _mp.Process(
-                target=self._work, args=(sender, target, *args)
-            )
-            process.start()
+        with worker_connection:
+            try:
+                payload = dump_work(context=self._context, work=work)
+                process = self._context.Process(
+                    target=_run_worker,
+                    args=(worker_connection, None if payload else work),
+                )
+                process.start()
+            except (AttributeError, PicklingError, TypeError) as error:
+                connection.close()
+
+                raise TaskNotPicklable(error=error) from error
+
+        if payload:
+            self._payloads[connection] = payload
 
         self._processes.append(process)
-        self._connections[receiver] = process
+        self._connections[connection] = process
 
         return process
 
-    def _work(self, connection: Connection, target: Callable, *args) -> None:
+    def _work(self, connection: Connection, target: Callable, args) -> None:
         self._report_connection = connection
         target(*args)
+
+    def _receive(self, connection: Connection) -> None:
+        """Reads a report, or sends the work to a worker that is ready."""
+        message = connection.recv()
+
+        if connection in self._payloads:
+            connection.send_bytes(self._payloads.pop(connection))
+            return
+
+        self.queue.append(self._load_outputs(message))
 
     def _read_reports(self) -> None:
         sentinels = [
@@ -486,7 +536,7 @@ class ProcessFlow(Flow):
 
             try:
                 if connection.poll():
-                    self.queue.append(self._load_outputs(connection.recv()))
+                    self._receive(connection)
                     continue
             except (EOFError, OSError):
                 ended = True
@@ -494,6 +544,7 @@ class ProcessFlow(Flow):
             if ended:
                 connection.close()
                 del self._connections[connection]
+                self._payloads.pop(connection, None)
 
 
 class SequentialGroup(ProcessFlow):
