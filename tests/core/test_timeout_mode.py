@@ -34,7 +34,9 @@ from tests.mocks.step_timeout import (
     step_exits,
     step_ignores_sigterm,
     step_outlives_its_worker,
+    step_overruns_with_retry,
     step_raises_custom_error,
+    step_raises_timeout_error,
     step_raises_value_error,
     step_returns_large_output,
     step_returns_lock,
@@ -155,6 +157,19 @@ class TestProcessTimeout(unittest.TestCase):
         self.assertGreater(size, 0)
         self.assertEqual(self.path.stat().st_size, size)
         self.assertEqual(active_children(), [])
+
+    def test_timeout_error_raised_by_the_step_is_retried(self):
+        task = run_step(step_raises_timeout_error)
+
+        self.assertEqual(task.retry_count, 1)
+        self.assertEqual(task.errors[-1].message, "connection timed out")
+
+    def test_task_timeout_is_not_retried(self):
+        task = run_step(step_overruns_with_retry)
+
+        self.assertEqual(task.retry_count, 0)
+        self.assertEqual(task.errors[-1].exception, "TimeoutError")
+        self.assertIn("being stopped", task.errors[-1].message)
 
     def test_step_is_stopped_at_the_deadline(self):
         started = monotonic()
