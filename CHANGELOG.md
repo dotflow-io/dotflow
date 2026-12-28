@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.1.2 — 2026-12-28
+
+### Bug Fixes
+- **core:** give each decorated function its own action (#420) (#433)
+- **core:** find class actions without evaluating properties (#418) (#431)
+- **core:** retry TimeoutError raised by the step (#417) (#430)
+- **core:** keep and retry step errors that mention context names (#416) (#426)
+- **core:** keep the task result when a group callback raises (#428) (#429)
+- **storage:** replace the stored value on StorageFile post (#413) (#427)
+- **core:** keep the task result when a parallel callback raises (#419) (#425)
+- **storage:** persist plain lists returned by a step (#412) (#422)
+- **core:** honour resume in parallel mode (#414) (#424)
+- **core:** return objects whose class has no source (#415) (#423)
+- **core:** report a broken background run as failed (#411) (#421)
+
+### Docs
+- add the v1.1.2 release notes (#432) (#434)
+
+### Chores
+- **platform:** restore platform.toml (#408) (#410)
+- **platform:** remove platform.toml (#408) (#409)
+
 ## v1.1.1 — 2026-12-27
 
 ### Bug Fixes
