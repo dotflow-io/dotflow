@@ -72,7 +72,6 @@ except DotflowError as error:
 | `ImportModuleError`       | A step given as a string cannot be imported                  |
 | `ModuleNotFound`          | An optional dependency is not installed                      |
 | `ExecutionModeNotExist`   | The execution mode does not exist                            |
-| `ExecutionWithClassError` | A class step method is called without its instance           |
 | `InvalidOnInputChange`    | `on_input_change` has an unknown value                       |
 | `InvalidChainGroups`      | `chain_groups` is used with the `parallel` mode              |
 | `InvalidConcurrencyLimit` | A concurrency limit is not a positive integer                |
@@ -81,7 +80,7 @@ except DotflowError as error:
 | `InvalidFlowTarget`       | The `flow` command target is not a workflow or task list     |
 | `WorkflowFlagConflict`    | A `--step` only flag is used with `--workflow`               |
 
-`ProblemOrdering`, `RetryExhausted`, `TaskTimeout`, `CycleError` and `CompensationFailed` are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs, including `ExecutionWithClassError`, is not propagated by `start()`. It is recorded in `task.errors`, as are retries and timeouts.
+`ProblemOrdering`, `RetryExhausted`, `TaskTimeout`, `CycleError`, `CompensationFailed` and `ExecutionWithClassError` are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs is not propagated by `start()`. It is recorded in `task.errors`, as are retries and timeouts.
 
 `TaskError` is a record of a failure, not an exception, so it does not inherit from `DotflowError`.
 
