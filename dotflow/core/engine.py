@@ -6,9 +6,7 @@ import re
 from collections.abc import Callable
 from concurrent.futures import (
     ThreadPoolExecutor,
-)
-from concurrent.futures import (
-    TimeoutError as FuturesTimeoutError,
+    wait,
 )
 from contextlib import contextmanager
 from datetime import datetime
@@ -89,6 +87,7 @@ class TaskEngine:
         self.workflow_id = workflow_id
         self.previous_context = previous_context
         self._start_time = None
+        self._deadline_reached = False
 
     @contextmanager
     def start(self):
@@ -163,11 +162,8 @@ class TaskEngine:
 
                 break
 
-            except (TimeoutError, FuturesTimeoutError):
-                raise
-
             except Exception as error:
-                if attempt == max_attempts:
+                if self._deadline_reached or attempt == max_attempts:
                     raise
 
                 self.task.retry_count += 1
@@ -221,20 +217,29 @@ class TaskEngine:
                 self._execute_single,
                 seconds=seconds,
                 mp_context=getattr(self.task.config, "mp_context", None),
+                on_deadline=self._reach_deadline,
             )
 
         executor = ThreadPoolExecutor(max_workers=1)
+
         try:
             future = executor.submit(self._execute_single)
-            return future.result(timeout=seconds)
-        except (TimeoutError, FuturesTimeoutError):
-            future.cancel()
-            raise TimeoutError(
-                f"Task exceeded the timeout of {seconds}s; "
-                "its thread keeps running until the step returns"
-            ) from None
+
+            if not wait([future], timeout=seconds).done:
+                self._reach_deadline()
+                future.cancel()
+
+                raise TimeoutError(
+                    f"Task exceeded the timeout of {seconds}s; "
+                    "its thread keeps running until the step returns"
+                )
+
+            return future.result()
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
+
+    def _reach_deadline(self) -> None:
+        self._deadline_reached = True
 
     @staticmethod
     def _instance_args(class_instance: Callable, method: Callable) -> tuple:
