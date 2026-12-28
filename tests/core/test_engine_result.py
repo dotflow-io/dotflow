@@ -43,6 +43,40 @@ def task_generated_class():
     return Generated()
 
 
+class WithProperties:
+    reads = []
+
+    @property
+    def broken(self):
+        raise RuntimeError("property was evaluated")
+
+    @property
+    def lazy(self):
+        self.reads.append(1)
+        return 1
+
+
+@action
+def task_with_properties():
+    return WithProperties()
+
+
+class WithDecoratedMethods:
+    @staticmethod
+    @action
+    def first():
+        return {"first": True}
+
+    @action(retry=2)
+    def second(self):
+        return {"second": True}
+
+
+@action
+def task_with_decorated_methods():
+    return WithDecoratedMethods()
+
+
 @action
 def task_str():
     return ""
@@ -149,4 +183,19 @@ class TestExecutionResult(unittest.TestCase):
         self.assertEqual(task.status, TypeStatus.COMPLETED)
         self.assertEqual(
             task.current_context.storage[0].storage, {"run": True}
+        )
+
+    def test_execution_result_properties_are_not_evaluated(self):
+        task = self._run(task_with_properties)
+
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertIsInstance(task.current_context.storage, WithProperties)
+        self.assertEqual(WithProperties.reads, [])
+
+    def test_execution_result_static_and_parametrized_actions(self):
+        task = self._run(task_with_decorated_methods)
+
+        self.assertEqual(
+            [context.storage for context in task.current_context.storage],
+            [{"first": True}, {"second": True}],
         )
