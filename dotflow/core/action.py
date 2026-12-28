@@ -4,6 +4,7 @@ import asyncio
 import inspect
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from copy import copy
 from types import FunctionType
 
 from dotflow.core.concurrency import validate_limit
@@ -125,7 +126,7 @@ class Action:
         self.params = []
 
     def __call__(self, *args, **kwargs):
-        if self.func:
+        if self.func is not None:
             self._set_params()
 
             task = self._get_task(kwargs=kwargs)
@@ -144,27 +145,13 @@ class Action:
                 workflow_id=task.workflow_id,
             )
 
+        step = copy(self)
+        step.func = args[0]
+
         def action(*_args, **_kwargs):
-            self.func = args[0]
-            self._set_params()
+            return step(*_args, **_kwargs)
 
-            task = self._get_task(kwargs=_kwargs)
-            contexts = self._get_context(kwargs=_kwargs)
-
-            if contexts:
-                return Context(
-                    storage=self._run_action(*_args, **contexts),
-                    task_id=task.task_id,
-                    workflow_id=task.workflow_id,
-                )
-
-            return Context(
-                storage=self._run_action(*_args),
-                task_id=task.task_id,
-                workflow_id=task.workflow_id,
-            )
-
-        action.func = args[0]
+        action.func = step.func
 
         for option in self.OPTIONS:
             setattr(action, option, getattr(self, option))
