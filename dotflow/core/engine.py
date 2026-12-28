@@ -10,7 +10,7 @@ from concurrent.futures import (
 )
 from contextlib import contextmanager
 from datetime import datetime
-from inspect import getsourcelines, signature
+from inspect import getattr_static, getsourcelines, signature
 from time import sleep
 from types import FunctionType
 from uuid import UUID
@@ -255,12 +255,18 @@ class TaskEngine:
         return (class_instance,)
 
     def _is_action(self, class_instance: Callable, func: Callable):
+        if func.startswith("__"):
+            return False
+
         try:
+            attribute = getattr_static(class_instance, func)
+
+            if isinstance(attribute, (classmethod, staticmethod)):
+                attribute = attribute.__func__
+
             return (
-                callable(getattr(class_instance, func))
-                and getattr(class_instance, func).__module__
-                == Action.__module__
-                and not func.startswith("__")
+                callable(attribute)
+                and attribute.__module__ == Action.__module__
             )
         except AttributeError:
             return False
