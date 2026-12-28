@@ -1,5 +1,21 @@
 # Release Notes
 
+## v1.1.2
+
+- [📦 PyPI - Build 1.1.2](https://pypi.org/project/dotflow/1.1.2)
+- [🪲 Bug: Behaviour change: background mode calls `on_success` only when every task completed; a broken run calls `on_failure` and the running task is marked `Failed` (#411)](https://github.com/dotflow-io/dotflow/issues/411)
+- [🪲 Bug: Behaviour change: `StorageFile`, `StorageS3` and `StorageGCS` keep a plain list returned by a step, so `resume=True` now skips completed steps that returned a list (#412)](https://github.com/dotflow-io/dotflow/issues/412)
+- [🪲 Bug: Behaviour change: `StorageFile.post` replaces the value of a key instead of appending to it, and a `post` without `ttl` clears the earlier expiry (#413)](https://github.com/dotflow-io/dotflow/issues/413)
+- [🪲 Bug: Behaviour change: `parallel` mode honours `resume=True`, also in the scheduler, which continues an incomplete run on the next tick (#414)](https://github.com/dotflow-io/dotflow/issues/414)
+- [🪲 Bug: A step can return an instance of a class without source code (#415)](https://github.com/dotflow-io/dotflow/issues/415)
+- [🪲 Bug: Behaviour change: errors that mention `initial_context` or `previous_context` keep their message and are retried; the engine no longer raises `ExecutionWithClassError` (#416)](https://github.com/dotflow-io/dotflow/issues/416)
+- [🪲 Bug: Behaviour change: a `TimeoutError` raised by the step is retried and keeps its message; the `@action(timeout=...)` deadline is still not retried (#417)](https://github.com/dotflow-io/dotflow/issues/417)
+- [🪲 Bug: Behaviour change: properties are no longer evaluated when looking for class actions, and actions exposed only through `__getattr__` or a property are no longer run (#418)](https://github.com/dotflow-io/dotflow/issues/418)
+- [🪲 Bug: Behaviour change: a raising task callback in `parallel` mode is logged and the task keeps its result, so the workflow may end in `on_success` (#419)](https://github.com/dotflow-io/dotflow/issues/419)
+- [🪲 Bug: A shared `action(...)` decorator instance no longer runs another function's body across threads; each decorated function keeps its own function and parameters (#420)](https://github.com/dotflow-io/dotflow/issues/420)
+- [🪲 Bug: Behaviour change: a raising task callback in `sequential_group` mode or in several groups is logged and the task keeps its result, so the workflow may end in `on_success` (#428)](https://github.com/dotflow-io/dotflow/issues/428)
+- [📌 Tests: Behaviour change: `StorageContract` checks list roundtrips, overwrite and TTL reset, which third-party storages may fail (#412, #413)](https://github.com/dotflow-io/dotflow/issues/413)
+
 ## v1.1.1
 
 - [📦 PyPI - Build 1.1.1](https://pypi.org/project/dotflow/1.1.1)
