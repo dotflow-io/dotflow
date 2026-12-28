@@ -2,10 +2,12 @@
 
 import logging
 import unittest
+from threading import Event
 from uuid import uuid4
 
 from pytest import fixture  # type: ignore
 
+from dotflow.core.action import Action as action
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
 from dotflow.core.task import Task
@@ -470,28 +472,97 @@ class TestTaskEngine(unittest.TestCase):
 
         self.assertEqual(task.status, TypeStatus.FAILED)
 
-    def test_futures_timeout_error_converted_to_builtin(self):
-        from concurrent.futures import (
-            TimeoutError as FuturesTimeoutError,
-        )
-        from unittest.mock import MagicMock, patch
+    def test_engine_retries_timeout_error_raised_by_the_step(self):
+        for timeout in (0, 30):
+            attempts = []
 
-        task = Task(
-            task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV",
-            step=action_step_with_timeout,
-            callback=simple_callback,
+            def raise_timeout(calls=attempts):
+                calls.append(1)
+                raise TimeoutError("connection timed out")
+
+            task = self._run_with_retry(
+                action(retry=3, retry_delay=0, timeout=timeout)(raise_timeout)
+            )
+
+            self.assertEqual(len(attempts), 3)
+            self.assertEqual(task.errors[-1].message, "connection timed out")
+
+    def test_engine_does_not_retry_the_task_timeout(self):
+        release = Event()
+
+        @action(retry=3, retry_delay=0, timeout=1)
+        def slow_step():
+            release.wait(10)
+
+        task = self._run_with_retry(slow_step)
+        release.set()
+
+        self.assertEqual(task.retry_count, 0)
+        self.assertEqual(task.errors[-1].exception, "TimeoutError")
+
+    def test_engine_retries_errors_mentioning_context_names(self):
+        for message in (
+            "column previous_context missing",
+            "bad initial_context",
+            "missing 1 required positional argument: 'self'",
+        ):
+            attempts = []
+
+            def raise_error(calls=attempts, text=message):
+                calls.append(1)
+                raise ValueError(text)
+
+            task = self._run_with_retry(
+                action(retry=3, retry_delay=0)(raise_error)
+            )
+
+            self.assertEqual(len(attempts), 3)
+            self.assertEqual(task.errors[-1].message, message)
+            self.assertEqual(task.errors[-1].exception, "ValueError")
+
+    def test_engine_class_methods_with_and_without_self(self):
+        @action
+        class Step:
+            value = 1
+
+            @action
+            def first(self):
+                return {"value": self.value}
+
+            @action
+            def second(self, previous_context):
+                return {"previous": previous_context.storage}
+
+            @action
+            def third():
+                return {"third": True}
+
+        task = self._run_with_retry(Step)
+
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertEqual(
+            [context.storage for context in task.current_context.storage],
+            [{"value": 1}, {"previous": {"value": 1}}, {"third": True}],
         )
+
+    def test_engine_class_method_error_is_kept(self):
+        @action
+        class Step:
+            @action
+            def first(self):
+                raise KeyError("previous_context")
+
+        task = self._run_with_retry(Step)
+
+        self.assertEqual(task.errors[-1].exception, "KeyError")
+
+    def _run_with_retry(self, step):
+        task = Task(task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV", step=step)
         engine = TaskEngine(
-            task=task,
-            workflow_id=self.workflow_id,
-            previous_context=Context(),
+            task=task, workflow_id=self.workflow_id, previous_context=Context()
         )
 
-        mock_future = MagicMock()
-        mock_future.result.side_effect = FuturesTimeoutError("timed out")
+        with engine.start():
+            engine.execute_with_retry()
 
-        with patch("dotflow.core.engine.ThreadPoolExecutor") as mock_pool:
-            mock_pool.return_value.submit.return_value = mock_future
-
-            with self.assertRaises(TimeoutError):
-                engine._execute_with_timeout(seconds=1)
+        return task

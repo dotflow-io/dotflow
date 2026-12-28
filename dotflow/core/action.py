@@ -4,22 +4,13 @@ import asyncio
 import inspect
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from copy import copy
 from types import FunctionType
 
 from dotflow.core.concurrency import validate_limit
 from dotflow.core.context import Context
-from dotflow.core.exception import ExecutionWithClassError, InvalidTimeoutMode
+from dotflow.core.exception import InvalidTimeoutMode
 from dotflow.core.types import VALID_TIMEOUT_MODES, TypeTimeout
-
-
-def is_execution_with_class_internal_error(error: Exception) -> bool:
-    message = str(error)
-    patterns = [
-        "initial_context",
-        "previous_context",
-        "missing 1 required positional argument: 'self'",
-    ]
-    return any(pattern in message for pattern in patterns)
 
 
 class Action:
@@ -135,7 +126,7 @@ class Action:
         self.params = []
 
     def __call__(self, *args, **kwargs):
-        if self.func:
+        if self.func is not None:
             self._set_params()
 
             task = self._get_task(kwargs=kwargs)
@@ -154,27 +145,13 @@ class Action:
                 workflow_id=task.workflow_id,
             )
 
+        step = copy(self)
+        step.func = args[0]
+
         def action(*_args, **_kwargs):
-            self.func = args[0]
-            self._set_params()
+            return step(*_args, **_kwargs)
 
-            task = self._get_task(kwargs=_kwargs)
-            contexts = self._get_context(kwargs=_kwargs)
-
-            if contexts:
-                return Context(
-                    storage=self._run_action(*_args, **contexts),
-                    task_id=task.task_id,
-                    workflow_id=task.workflow_id,
-                )
-
-            return Context(
-                storage=self._run_action(*_args),
-                task_id=task.task_id,
-                workflow_id=task.workflow_id,
-            )
-
-        action.func = args[0]
+        action.func = step.func
 
         for option in self.OPTIONS:
             setattr(action, option, getattr(self, option))
@@ -184,14 +161,6 @@ class Action:
     def _run_action(self, *args, **kwargs):
         is_async = inspect.iscoroutinefunction(self.func)
 
-        try:
-            return self._call_func(is_async, *args, **kwargs)
-        except Exception as error:
-            if is_execution_with_class_internal_error(error=error):
-                raise ExecutionWithClassError() from None
-            raise
-
-    def _call_func(self, is_async, *args, **kwargs):
         if not is_async:
             return self.func(*args, **kwargs)
 

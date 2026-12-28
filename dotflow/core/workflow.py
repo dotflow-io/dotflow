@@ -35,6 +35,7 @@ from dotflow.core.start_method import dump_work, resolve_context
 from dotflow.core.task import Task, TaskError
 from dotflow.core.types import VALID_POLICIES, TypeExecution, TypeStatus
 from dotflow.core.types.workflow import WorkflowStatus
+from dotflow.logging import logger
 from dotflow.utils import basic_callback
 
 READY = "ready"
@@ -219,7 +220,9 @@ class Manager:
 
             def _background_cleanup():
                 self.thread.join()
-                self._callback_workflow(tasks=self.tasks)
+                self._callback_workflow(
+                    tasks=self.tasks, failed=self._background.failed
+                )
 
             self.cleanup = threading.Thread(
                 target=_background_cleanup, daemon=True
@@ -290,9 +293,9 @@ class Manager:
                 status=wf_status,
             )
 
-    def _callback_workflow(self, tasks: list[Task]):
+    def _callback_workflow(self, tasks: list[Task], failed: bool = False):
         final_status = [task.status for task in tasks]
-        failed = TypeStatus.FAILED in final_status
+        failed = failed or TypeStatus.FAILED in final_status
 
         self._end_workflow(failed=failed)
 
@@ -319,6 +322,7 @@ class Manager:
         """Run tasks in a background thread."""
         process = Background(**kwargs)
         self.thread = process.thread
+        self._background = process
         return process.get_tasks()
 
     def parallel(self, **kwargs) -> list[Task]:
@@ -456,6 +460,21 @@ class ProcessFlow(Flow):
             self._reject_output(report=report, error=error)
 
         self._report_connection.send({task.task_id: report})
+
+    @staticmethod
+    def _finish_task(task: Task, flow_callback: Callable) -> None:
+        """Runs the task callback and reports the task even if it raises."""
+        try:
+            task.callback(task=task)
+        except Exception as error:
+            logger.error(
+                "The callback of the task %s raised an error: %s",
+                task.task_id,
+                error,
+                exc_info=True,
+            )
+        finally:
+            flow_callback(task=task)
 
     def _load_outputs(self, reports: dict) -> dict:
         """Unpickles each output; one that fails only fails its own task."""
@@ -604,8 +623,7 @@ class SequentialGroup(ProcessFlow):
             with engine.start():
                 engine.execute_with_retry()
 
-            task.callback(task=task)
-            self._flow_callback(task=task)
+            self._finish_task(task=task, flow_callback=self._flow_callback)
 
             previous_context = self._output_of(task=task)
 
@@ -618,7 +636,15 @@ class Background(Flow):
 
     def setup_queue(self) -> None:
         self.queue = []
+        self.error = None
         self._lock = threading.Lock()
+
+    @property
+    def failed(self) -> bool:
+        """Tells if the thread died or a task did not complete."""
+        return self.error is not None or any(
+            task.status != TypeStatus.COMPLETED for task in self.tasks
+        )
 
     def get_tasks(self) -> list[Task]:
         return self.tasks
@@ -653,10 +679,28 @@ class Background(Flow):
             if not self.ignore and task.status == TypeStatus.FAILED:
                 break
 
+    def _run_thread(self) -> None:
+        try:
+            self._run_sequential()
+        except BaseException as error:
+            self.error = error
+            self._fail_running_task(error=error)
+            raise
+
+    def _fail_running_task(self, error: BaseException) -> None:
+        """Fails the task that was running when the thread died."""
+        for task in self.tasks:
+            if task.status not in (TypeStatus.IN_PROGRESS, TypeStatus.RETRY):
+                continue
+
+            task.errors = TaskError(error)
+            task.current_context = None
+            task.status = TypeStatus.FAILED
+            discard_checkpoint(task=task)
+            task.config.server.update_task(task=task)
+
     def run(self) -> None:
-        self.thread = threading.Thread(
-            target=self._run_sequential, daemon=True
-        )
+        self.thread = threading.Thread(target=self._run_thread, daemon=True)
         self.thread.start()
 
 
@@ -715,11 +759,15 @@ class Parallel(ProcessFlow):
         with engine.start():
             engine.execute_with_retry()
 
-        task.callback(task=task)
-        flow_callback(task=task)
+        ProcessFlow._finish_task(task=task, flow_callback=flow_callback)
 
     def run(self) -> None:
         previous_context = Context(workflow_id=self.workflow_id)
+        pending = [
+            task
+            for task in self.tasks
+            if self._try_restore_checkpoint(task) is None
+        ]
 
         self._run_workers(
             (
@@ -729,5 +777,5 @@ class Parallel(ProcessFlow):
                 previous_context,
                 self._flow_callback,
             )
-            for task in self.tasks
+            for task in pending
         )

@@ -55,8 +55,7 @@ class ScheduledRunner:
         self._lock = threading.Lock()
 
     def __call__(self, **kwargs) -> Manager:
-        mode = kwargs.get("mode")
-        resume = kwargs.get("resume", False) and mode != TypeExecution.PARALLEL
+        resume = kwargs.get("resume", False)
         identity = self._claim(resume=resume)
         run = self._build(identity=identity)
 

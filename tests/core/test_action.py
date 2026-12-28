@@ -2,6 +2,9 @@
 
 import logging
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from unittest.mock import patch
 
 from pytest import fixture  # type: ignore
 
@@ -16,6 +19,62 @@ from tests.mocks import (
     simple_step_with_params,
     simple_step_with_previous_context,
 )
+
+
+class TestSharedDecorator(unittest.TestCase):
+    def test_each_function_keeps_its_own_func_and_params(self):
+        retry3 = Action(retry=3)
+
+        def with_initial(initial_context):
+            return initial_context.storage
+
+        def plain():
+            return "plain"
+
+        first = retry3(with_initial)
+        second = retry3(plain)
+        task = Task(task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV", step=first)
+
+        self.assertIsNone(retry3.func)
+        self.assertIs(first.func, with_initial)
+        self.assertIs(second.func, plain)
+        self.assertEqual(second(task=task).storage, "plain")
+        self.assertEqual(first(initial_context="a", task=task).storage, "a")
+        self.assertEqual(first.retry, 3)
+
+    def test_overlapping_calls_run_their_own_function(self):
+        retry3 = Action(retry=3)
+
+        def left():
+            return "left"
+
+        def right():
+            return "right"
+
+        first = retry3(left)
+        second = retry3(right)
+        task = Task(task_id="01ARZ3NDEKTSV4RRFFQ69G5FAV", step=first)
+        first_ready = Event()
+        second_done = Event()
+        get_task = Action._get_task
+
+        def pause_first(step, kwargs):
+            if step.func is left:
+                first_ready.set()
+                second_done.wait(10)
+
+            return get_task(step, kwargs)
+
+        with (
+            patch.object(Action, "_get_task", pause_first),
+            ThreadPoolExecutor(max_workers=1) as pool,
+        ):
+            future = pool.submit(first, task=task)
+            self.assertTrue(first_ready.wait(10))
+            self.assertEqual(second(task=task).storage, "right")
+            second_done.set()
+
+            self.assertEqual(future.result().storage, "left")
 
 
 class TestClassActions(unittest.TestCase):

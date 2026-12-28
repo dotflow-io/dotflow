@@ -61,7 +61,7 @@ class TestStorageFile(unittest.TestCase):
             self.assertEqual(loads(result[0]), expected_value_one)
             self.assertEqual(loads(result[1]), expected_value_two)
 
-    def test_post_with_existing_file(self):
+    def test_post_replaces_existing_file(self):
         expected_value_one = {"foo": "bar"}
         expected_value_two = True
 
@@ -82,8 +82,8 @@ class TestStorageFile(unittest.TestCase):
         with open(file=self.path.joinpath("tasks", self.file_name)) as file:
             result = loads(file.read())
 
-            self.assertEqual(loads(result[0]), expected_value_one)
-            self.assertEqual(loads(result[1]), expected_value_two)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(loads(result[0]), expected_value_two)
 
     def test_get(self):
         expected_value = [{"foo": "bar"}]
@@ -183,3 +183,20 @@ class TestStorageFile(unittest.TestCase):
         self.assertFalse(storage.path.joinpath("wf-A-task-1.json").exists())
         self.assertFalse(storage.path.joinpath("wf-A-task-2.json").exists())
         self.assertTrue(storage.path.joinpath("wf-B-task-1.json").exists())
+
+    def test_post_plain_list(self):
+        storage = StorageFile(path=self.path)
+        storage.post(key=self.file_name, context=Context(storage=[1, 2, 3]))
+
+        result = storage.get(key=self.file_name)
+
+        self.assertEqual(result.storage, [1, 2, 3])
+
+    def test_post_list_mixing_context_and_values(self):
+        storage = StorageFile(path=self.path)
+        value = [Context(storage="a"), 2]
+
+        storage.post(key=self.file_name, context=Context(storage=value))
+        result = storage.get(key=self.file_name)
+
+        self.assertEqual(result.storage, ["a", 2])

@@ -6,13 +6,11 @@ import re
 from collections.abc import Callable
 from concurrent.futures import (
     ThreadPoolExecutor,
-)
-from concurrent.futures import (
-    TimeoutError as FuturesTimeoutError,
+    wait,
 )
 from contextlib import contextmanager
 from datetime import datetime
-from inspect import getsourcelines
+from inspect import getattr_static, getsourcelines, signature
 from time import sleep
 from types import FunctionType
 from uuid import UUID
@@ -26,7 +24,7 @@ except ImportError:
 
 from dotflow.core.action import Action
 from dotflow.core.context import Context
-from dotflow.core.exception import ExecutionWithClassError, TaskError
+from dotflow.core.exception import TaskError
 from dotflow.core.isolation import run_in_process
 from dotflow.core.task import Task
 from dotflow.core.types import TypeStatus, TypeTimeout
@@ -89,6 +87,7 @@ class TaskEngine:
         self.workflow_id = workflow_id
         self.previous_context = previous_context
         self._start_time = None
+        self._deadline_reached = False
 
     @contextmanager
     def start(self):
@@ -163,14 +162,8 @@ class TaskEngine:
 
                 break
 
-            except (TimeoutError, FuturesTimeoutError):
-                raise
-
             except Exception as error:
-                if self._is_class_internal_error(error):
-                    raise
-
-                if attempt == max_attempts:
+                if self._deadline_reached or attempt == max_attempts:
                     raise
 
                 self.task.retry_count += 1
@@ -224,41 +217,56 @@ class TaskEngine:
                 self._execute_single,
                 seconds=seconds,
                 mp_context=getattr(self.task.config, "mp_context", None),
+                on_deadline=self._reach_deadline,
             )
 
         executor = ThreadPoolExecutor(max_workers=1)
+
         try:
             future = executor.submit(self._execute_single)
-            return future.result(timeout=seconds)
-        except (TimeoutError, FuturesTimeoutError):
-            future.cancel()
-            raise TimeoutError(
-                f"Task exceeded the timeout of {seconds}s; "
-                "its thread keeps running until the step returns"
-            ) from None
+
+            if not wait([future], timeout=seconds).done:
+                self._reach_deadline()
+                future.cancel()
+
+                raise TimeoutError(
+                    f"Task exceeded the timeout of {seconds}s; "
+                    "its thread keeps running until the step returns"
+                )
+
+            return future.result()
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
 
+    def _reach_deadline(self) -> None:
+        self._deadline_reached = True
+
     @staticmethod
-    def _is_class_internal_error(error: Exception) -> bool:
-        """Checks if an error is an internal class execution error."""
-        if isinstance(error, ExecutionWithClassError):
-            return True
-        message = str(error)
-        patterns = [
-            "initial_context",
-            "previous_context",
-            "missing 1 required positional argument: 'self'",
-        ]
-        return any(pattern in message for pattern in patterns)
+    def _instance_args(class_instance: Callable, method: Callable) -> tuple:
+        """Arguments for an action that was not bound to its instance."""
+        if not isinstance(method, Action):
+            return ()
+
+        parameters = signature(method.func).parameters
+
+        if next(iter(parameters), None) != "self":
+            return ()
+
+        return (class_instance,)
 
     def _is_action(self, class_instance: Callable, func: Callable):
+        if func.startswith("__"):
+            return False
+
         try:
+            attribute = getattr_static(class_instance, func)
+
+            if isinstance(attribute, (classmethod, staticmethod)):
+                attribute = attribute.__func__
+
             return (
-                callable(getattr(class_instance, func))
-                and getattr(class_instance, func).__module__
-                == Action.__module__
-                and not func.startswith("__")
+                callable(attribute)
+                and attribute.__module__ == Action.__module__
             )
         except AttributeError:
             return False
@@ -283,7 +291,7 @@ class TaskEngine:
             ordered_list.sort()
             return ordered_list
 
-        except TypeError as err:
+        except (OSError, TypeError) as err:
             logger.error(
                 "Internal problem with ordering the class functions, "
                 "but don't worry, it was executed.: %s",
@@ -304,6 +312,9 @@ class TaskEngine:
             if self._is_action(class_instance, func)
         ]
 
+        if not callable_list:
+            return Context(storage=class_instance)
+
         ordered_list = self._execution_orderer(
             callable_list=callable_list, class_instance=class_instance
         )
@@ -311,31 +322,14 @@ class TaskEngine:
         for new in ordered_list:
             new_object = getattr(class_instance, new[1])
             task_ulid = str(ULID())
-            try:
-                subcontext = new_object(
-                    initial_context=self.task.initial_context,
-                    previous_context=previous_context,
-                    task=self.task,
-                )
-                subcontext.task_id = task_ulid
-                new_context.storage.append(subcontext)
-                previous_context = subcontext
-
-            except Exception as error:
-                if not isinstance(error, ExecutionWithClassError):
-                    raise error
-
-                subcontext = new_object(
-                    class_instance,
-                    initial_context=self.task.initial_context,
-                    previous_context=previous_context,
-                    task=self.task,
-                )
-                subcontext.task_id = task_ulid
-                new_context.storage.append(subcontext)
-                previous_context = subcontext
-
-        if not new_context.storage:
-            return Context(storage=class_instance)
+            subcontext = new_object(
+                *self._instance_args(class_instance, new_object),
+                initial_context=self.task.initial_context,
+                previous_context=previous_context,
+                task=self.task,
+            )
+            subcontext.task_id = task_ulid
+            new_context.storage.append(subcontext)
+            previous_context = subcontext
 
         return new_context

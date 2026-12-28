@@ -26,6 +26,31 @@ class StorageContract:
 
         self.assertEqual(result.storage, {"v": 1})
 
+    def test_post_get_list_roundtrip(self):
+        for value in ([1, 2, 3], [{"v": 1}], [[1], [2]], []):
+            with self.subTest(value=value):
+                self.storage.post(key="list", context=Context(storage=value))
+
+                result = self.storage.get(key="list")
+
+                self.assertEqual(result.storage, value)
+                self.storage.delete(key="list")
+
+    def test_post_get_context_list_roundtrip(self):
+        value = [Context(storage="a"), Context(storage="b")]
+
+        self.storage.post(key="steps", context=Context(storage=value))
+
+        result = self.storage.get(key="steps")
+
+        self.assertEqual([item.storage for item in result.storage], ["a", "b"])
+
+    def test_post_replaces_existing_value(self):
+        for value in ("old", [1, 2], "new"):
+            self.storage.post(key="k", context=Context(storage=value))
+
+        self.assertEqual(self.storage.get(key="k").storage, "new")
+
     def test_get_missing_key_returns_empty_context(self):
         result = self.storage.get(key="missing")
 
@@ -124,6 +149,17 @@ class StorageContract:
         time.sleep(1.1)
 
         self.assertIsNone(self.storage.get(key="k").storage)
+
+    def test_post_clears_previous_ttl(self):
+        if not self.supports_ttl:
+            self.skipTest("driver does not support TTL")
+
+        self.storage.post(key="k", context=Context(storage="old"), ttl=1)
+        self.storage.post(key="k", context=Context(storage="new"))
+
+        time.sleep(1.2)
+
+        self.assertEqual(self.storage.get(key="k").storage, "new")
 
     def test_clear_delegates_to_delete_prefix(self):
         self.storage.post(key="wf-A-task-1", context=Context(storage="a"))

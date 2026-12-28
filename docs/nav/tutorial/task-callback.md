@@ -22,6 +22,10 @@ The parameter `keep_going` was included to keep the workflow running even if a t
 
 {* ./docs_src/callback/task_callback.py ln[25:32] hl[30] *}
 
+## Errors in a callback
+
+In `parallel` and `sequential_group` modes, and in the default mode with more than one group, an exception raised by a callback is logged, the task keeps its status and result, and the other tasks still run.
+
 ## References
 
 - [Task](https://dotflow-io.github.io/dotflow/nav/reference/task/)

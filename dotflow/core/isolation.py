@@ -28,6 +28,7 @@ def run_in_process(
     function: Callable[[], Any],
     seconds: float,
     mp_context: str | None = None,
+    on_deadline: Callable[[], None] | None = None,
 ) -> Any:
     """Runs the function in a new process and stops it at the deadline."""
     context = resolve_context(mp_context)
@@ -44,6 +45,9 @@ def run_in_process(
 
         try:
             if not wait([reader, process.sentinel], timeout=seconds):
+                if on_deadline:
+                    on_deadline()
+
                 raise TimeoutError(
                     f"Task exceeded the timeout of {seconds}s; "
                     "its process is being stopped"

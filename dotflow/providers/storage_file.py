@@ -32,20 +32,10 @@ class StorageFile(Rebuildable, Storage):
         fingerprint: str | None = None,
     ) -> None:
         with self._lock:
-            task_context = []
-
-            if self._resolve(key).exists():
-                data = read_file(path=self._resolve(key))
-
-                if isinstance(data, list):
-                    task_context = data
-
-            if isinstance(context.storage, list):
-                for item in context.storage:
-                    if isinstance(item, Context):
-                        task_context.append(self._dumps(storage=item.storage))
-            else:
-                task_context.append(self._dumps(storage=context.storage))
+            task_context = [
+                self._dumps(storage=value)
+                for value in self._split(context.storage)
+            ]
 
             write_file(path=self._resolve(key), content=task_context)
 
@@ -59,6 +49,8 @@ class StorageFile(Rebuildable, Storage):
 
             if meta:
                 self._write_meta(key=key, meta=meta)
+            else:
+                self._resolve(f"{key}.meta").unlink(missing_ok=True)
 
     def get(self, key: str) -> Context:
         with self._lock:

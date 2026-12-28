@@ -1,6 +1,7 @@
 """Test context of execution result"""
 
 import unittest
+from collections import namedtuple
 from functools import partial
 from types import FunctionType
 from uuid import uuid4
@@ -9,6 +10,7 @@ from dotflow.core.action import Action as action
 from dotflow.core.context import Context
 from dotflow.core.engine import TaskEngine
 from dotflow.core.task import Task
+from dotflow.core.types import TypeStatus
 from tests.mocks import simple_callback
 
 
@@ -19,6 +21,60 @@ def inside():
 class Inside:
     def __init__(self):
         pass
+
+
+Point = namedtuple("Point", "x y")
+
+
+def run_generated():
+    return {"run": True}
+
+
+Generated = type("Generated", (), {"run": action(run_generated)})
+
+
+@action
+def task_namedtuple():
+    return Point(1, 2)
+
+
+@action
+def task_generated_class():
+    return Generated()
+
+
+class WithProperties:
+    reads = []
+
+    @property
+    def broken(self):
+        raise RuntimeError("property was evaluated")
+
+    @property
+    def lazy(self):
+        self.reads.append(1)
+        return 1
+
+
+@action
+def task_with_properties():
+    return WithProperties()
+
+
+class WithDecoratedMethods:
+    @staticmethod
+    @action
+    def first():
+        return {"first": True}
+
+    @action(retry=2)
+    def second(self):
+        return {"second": True}
+
+
+@action
+def task_with_decorated_methods():
+    return WithDecoratedMethods()
 
 
 @action
@@ -116,3 +172,30 @@ class TestExecutionResult(unittest.TestCase):
     def test_execution_result_class(self):
         task = self._run(task_class)
         self.assertIsInstance(task.current_context.storage, Inside)
+
+    def test_execution_result_namedtuple(self):
+        task = self._run(task_namedtuple)
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertEqual(task.current_context.storage, Point(1, 2))
+
+    def test_execution_result_class_without_source(self):
+        task = self._run(task_generated_class)
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertEqual(
+            task.current_context.storage[0].storage, {"run": True}
+        )
+
+    def test_execution_result_properties_are_not_evaluated(self):
+        task = self._run(task_with_properties)
+
+        self.assertEqual(task.status, TypeStatus.COMPLETED)
+        self.assertIsInstance(task.current_context.storage, WithProperties)
+        self.assertEqual(WithProperties.reads, [])
+
+    def test_execution_result_static_and_parametrized_actions(self):
+        task = self._run(task_with_decorated_methods)
+
+        self.assertEqual(
+            [context.storage for context in task.current_context.storage],
+            [{"first": True}, {"second": True}],
+        )

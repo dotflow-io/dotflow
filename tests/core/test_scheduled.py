@@ -4,6 +4,7 @@ import pickle
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from dotflow import action
@@ -35,6 +36,23 @@ def second_step(previous_context):
         raise ValueError(failures.pop())
 
     return f"{previous_context.storage}-second"
+
+
+@action
+def fail_on_first_run(initial_context):
+    path = Path(initial_context.storage)
+
+    if not path.exists():
+        path.touch()
+        raise ValueError("boom")
+
+
+@action
+def count_run(initial_context):
+    with Path(initial_context.storage).open("a") as file:
+        file.write("run\n")
+
+    return "done"
 
 
 class SchedulerTicks(Scheduler):
@@ -133,6 +151,32 @@ class TestScheduledRuns(unittest.TestCase):
                 self.assertEqual(
                     self.outputs(scheduler)[1:], ["first-second"] * 2
                 )
+
+    def test_parallel_resume_continues_the_failed_run(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            scheduler = SchedulerTicks(ticks=3)
+            workflow = DotFlow(
+                config=Config(
+                    storage=StorageFile(path=path / "storage"),
+                    scheduler=scheduler,
+                )
+            )
+            workflow.task.add(
+                step=count_run, initial_context=str(path / "count")
+            )
+            workflow.task.add(
+                step=fail_on_first_run, initial_context=str(path / "failed")
+            )
+
+            workflow.schedule(mode="parallel", resume=True)
+
+            runs = (path / "count").read_text().splitlines()
+
+        failed, resumed, restarted = scheduler.runs
+        self.assertEqual(failed.workflow_id, resumed.workflow_id)
+        self.assertNotEqual(resumed.workflow_id, restarted.workflow_id)
+        self.assertEqual(len(runs), 2)
 
     def test_resume_after_a_failed_start(self):
         failures.append("boom")

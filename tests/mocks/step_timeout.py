@@ -97,6 +97,16 @@ def step_raises_value_error():
     raise ValueError("broken input")
 
 
+@action(timeout=60, timeout_mode="process", retry=2, retry_delay=0)
+def step_raises_timeout_error():
+    raise TimeoutError("connection timed out")
+
+
+@action(timeout=1, timeout_mode="process", retry=2, retry_delay=0)
+def step_overruns_with_retry():
+    sleep(30)
+
+
 @action(timeout=60, timeout_mode="process")
 def step_raises_custom_error():
     raise CustomError(42, "custom")
