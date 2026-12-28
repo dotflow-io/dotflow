@@ -7734,10 +7734,6 @@
 <td>The execution mode does not exist</td>
 </tr>
 <tr>
-<td><code>ExecutionWithClassError</code></td>
-<td>A class step method is called without its instance</td>
-</tr>
-<tr>
 <td><code>InvalidOnInputChange</code></td>
 <td><code>on_input_change</code> has an unknown value</td>
 </tr>
@@ -7767,7 +7763,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>ProblemOrdering</code>, <code>RetryExhausted</code>, <code>TaskTimeout</code>, <code>CycleError</code> and <code>CompensationFailed</code> are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs, including <code>ExecutionWithClassError</code>, is not propagated by <code>start()</code>. It is recorded in <code>task.errors</code>, as are retries and timeouts.</p>
+<p><code>ProblemOrdering</code>, <code>RetryExhausted</code>, <code>TaskTimeout</code>, <code>CycleError</code>, <code>CompensationFailed</code> and <code>ExecutionWithClassError</code> are part of the hierarchy, but the engine does not raise them yet. An exception raised while a task runs is not propagated by <code>start()</code>. It is recorded in <code>task.errors</code>, as are retries and timeouts.</p>
 <p><code>TaskError</code> is a record of a failure, not an exception, so it does not inherit from <code>DotflowError</code>.</p>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>

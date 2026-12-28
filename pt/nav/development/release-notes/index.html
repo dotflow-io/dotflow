@@ -7323,6 +7323,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.1.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v111" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7731,6 +7742,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v112" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v1.1.2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v111" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8133,6 +8155,22 @@
 
 
 <h1 id="release-notes">Release Notes<a class="headerlink" href="#release-notes" title="Permanent link">&para;</a></h1>
+<h2 id="v112">v1.1.2<a class="headerlink" href="#v112" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="https://pypi.org/project/dotflow/1.1.2">📦 PyPI - Build 1.1.2</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/411">🪲 Bug: Behaviour change: background mode calls <code>on_success</code> only when every task completed; a broken run calls <code>on_failure</code> and the running task is marked <code>Failed</code> (#411)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/412">🪲 Bug: Behaviour change: <code>StorageFile</code>, <code>StorageS3</code> and <code>StorageGCS</code> keep a plain list returned by a step, so <code>resume=True</code> now skips completed steps that returned a list (#412)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/413">🪲 Bug: Behaviour change: <code>StorageFile.post</code> replaces the value of a key instead of appending to it, and a <code>post</code> without <code>ttl</code> clears the earlier expiry (#413)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/414">🪲 Bug: Behaviour change: <code>parallel</code> mode honours <code>resume=True</code>, also in the scheduler, which continues an incomplete run on the next tick (#414)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/415">🪲 Bug: A step can return an instance of a class without source code (#415)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/416">🪲 Bug: Behaviour change: errors that mention <code>initial_context</code> or <code>previous_context</code> keep their message and are retried; the engine no longer raises <code>ExecutionWithClassError</code> (#416)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/417">🪲 Bug: Behaviour change: a <code>TimeoutError</code> raised by the step is retried and keeps its message; the <code>@action(timeout=...)</code> deadline is still not retried (#417)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/418">🪲 Bug: Behaviour change: properties are no longer evaluated when looking for class actions, and actions exposed only through <code>__getattr__</code> or a property are no longer run (#418)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/419">🪲 Bug: Behaviour change: a raising task callback in <code>parallel</code> mode is logged and the task keeps its result, so the workflow may end in <code>on_success</code> (#419)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/420">🪲 Bug: A shared <code>action(...)</code> decorator instance no longer runs another function's body across threads; each decorated function keeps its own function and parameters (#420)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/428">🪲 Bug: Behaviour change: a raising task callback in <code>sequential_group</code> mode or in several groups is logged and the task keeps its result, so the workflow may end in <code>on_success</code> (#428)</a></li>
+<li><a href="https://github.com/dotflow-io/dotflow/issues/413">📌 Tests: Behaviour change: <code>StorageContract</code> checks list roundtrips, overwrite and TTL reset, which third-party storages may fail (#412, #413)</a></li>
+</ul>
 <h2 id="v111">v1.1.1<a class="headerlink" href="#v111" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://pypi.org/project/dotflow/1.1.1">📦 PyPI - Build 1.1.1</a></li>

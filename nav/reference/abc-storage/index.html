@@ -7800,7 +7800,23 @@
 <span class="normal">76</span>
 <span class="normal">77</span>
 <span class="normal">78</span>
-<span class="normal">79</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><span class="k">class</span><span class="w"> </span><span class="nc">Storage</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-12"><span class="k">class</span><span class="w"> </span><span class="nc">Storage</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 </span><span id="__span-0-13"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Storage&quot;&quot;&quot;</span>
 </span><span id="__span-0-14">
 </span><span id="__span-0-15">    <span class="n">process_local</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
@@ -7826,48 +7842,64 @@
 </span><span id="__span-0-35">    <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">task</span><span class="p">:</span> <span class="n">Callable</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 </span><span id="__span-0-36"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Storage key for task.&quot;&quot;&quot;</span>
 </span><span id="__span-0-37">
-</span><span id="__span-0-38">    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-39"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove every entry under workflow_id.</span>
-</span><span id="__span-0-40">
-</span><span id="__span-0-41"><span class="sd">        Default implementation delegates to ``delete_prefix``. External</span>
-</span><span id="__span-0-42"><span class="sd">        subclasses may override directly.</span>
-</span><span id="__span-0-43"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="__span-0-44">        <span class="bp">self</span><span class="o">.</span><span class="n">delete_prefix</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">workflow_id</span><span class="si">}</span><span class="s2">-&quot;</span><span class="p">)</span>
-</span><span id="__span-0-45">
-</span><span id="__span-0-46">    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="__span-0-47"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove key. Returns True when present.</span>
+</span><span id="__span-0-38">    <span class="nd">@staticmethod</span>
+</span><span id="__span-0-39">    <span class="k">def</span><span class="w"> </span><span class="nf">_split</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span id="__span-0-40"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Entries to persist: one per Context in a class step result.&quot;&quot;&quot;</span>
+</span><span id="__span-0-41">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+</span><span id="__span-0-42">            <span class="k">return</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+</span><span id="__span-0-43">
+</span><span id="__span-0-44">        <span class="n">items</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-0-45">            <span class="n">item</span><span class="o">.</span><span class="n">storage</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">Context</span><span class="p">)</span> <span class="k">else</span> <span class="n">item</span>
+</span><span id="__span-0-46">            <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span>
+</span><span id="__span-0-47">        <span class="p">]</span>
 </span><span id="__span-0-48">
-</span><span id="__span-0-49"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-50"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="__span-0-51">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="__span-0-52">
-</span><span id="__span-0-53">    <span class="k">def</span><span class="w"> </span><span class="nf">delete_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="__span-0-54"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove keys starting with prefix. Returns count.</span>
-</span><span id="__span-0-55">
-</span><span id="__span-0-56"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-57"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="__span-0-58">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="__span-0-59">
-</span><span id="__span-0-60">    <span class="k">def</span><span class="w"> </span><span class="nf">list_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="__span-0-61"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Iterate keys starting with prefix.</span>
-</span><span id="__span-0-62">
-</span><span id="__span-0-63"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-64"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="__span-0-65">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
-</span><span id="__span-0-66">
-</span><span id="__span-0-67">    <span class="k">def</span><span class="w"> </span><span class="nf">atomic_swap</span><span class="p">(</span>
-</span><span id="__span-0-68">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-69">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="__span-0-70">        <span class="n">expected</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="__span-0-71">        <span class="n">new</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="__span-0-72">        <span class="n">ttl</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-73">        <span class="n">fingerprint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-74">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="__span-0-75"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Replace value when current equals expected.</span>
-</span><span id="__span-0-76">
-</span><span id="__span-0-77"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-78"><span class="sd">        &quot;&quot;&quot;</span>
-</span><span id="__span-0-79">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="__span-0-49">        <span class="k">if</span> <span class="n">value</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">Context</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+</span><span id="__span-0-50">            <span class="k">return</span> <span class="n">items</span>
+</span><span id="__span-0-51">
+</span><span id="__span-0-52">        <span class="k">return</span> <span class="p">[</span><span class="n">items</span><span class="p">]</span>
+</span><span id="__span-0-53">
+</span><span id="__span-0-54">    <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-55"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove every entry under workflow_id.</span>
+</span><span id="__span-0-56">
+</span><span id="__span-0-57"><span class="sd">        Default implementation delegates to ``delete_prefix``. External</span>
+</span><span id="__span-0-58"><span class="sd">        subclasses may override directly.</span>
+</span><span id="__span-0-59"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="__span-0-60">        <span class="bp">self</span><span class="o">.</span><span class="n">delete_prefix</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">workflow_id</span><span class="si">}</span><span class="s2">-&quot;</span><span class="p">)</span>
+</span><span id="__span-0-61">
+</span><span id="__span-0-62">    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-0-63"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove key. Returns True when present.</span>
+</span><span id="__span-0-64">
+</span><span id="__span-0-65"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-66"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="__span-0-67">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="__span-0-68">
+</span><span id="__span-0-69">    <span class="k">def</span><span class="w"> </span><span class="nf">delete_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-0-70"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Remove keys starting with prefix. Returns count.</span>
+</span><span id="__span-0-71">
+</span><span id="__span-0-72"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-73"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="__span-0-74">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="__span-0-75">
+</span><span id="__span-0-76">    <span class="k">def</span><span class="w"> </span><span class="nf">list_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="__span-0-77"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Iterate keys starting with prefix.</span>
+</span><span id="__span-0-78">
+</span><span id="__span-0-79"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-80"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="__span-0-81">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+</span><span id="__span-0-82">
+</span><span id="__span-0-83">    <span class="k">def</span><span class="w"> </span><span class="nf">atomic_swap</span><span class="p">(</span>
+</span><span id="__span-0-84">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-85">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-0-86">        <span class="n">expected</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="__span-0-87">        <span class="n">new</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="__span-0-88">        <span class="n">ttl</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-89">        <span class="n">fingerprint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-90">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-0-91"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Replace value when current equals expected.</span>
+</span><span id="__span-0-92">
+</span><span id="__span-0-93"><span class="sd">        Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-94"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span id="__span-0-95">        <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></code></pre></div></td></tr></table></div>
               </details>
 
@@ -7947,31 +7979,31 @@
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/storage.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
-<span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-67"><span class="k">def</span><span class="w"> </span><span class="nf">atomic_swap</span><span class="p">(</span>
-</span><span id="__span-0-68">    <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-69">    <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span id="__span-0-70">    <span class="n">expected</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="__span-0-71">    <span class="n">new</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="__span-0-72">    <span class="n">ttl</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-73">    <span class="n">fingerprint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-74"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="__span-0-75"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Replace value when current equals expected.</span>
-</span><span id="__span-0-76">
-</span><span id="__span-0-77"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-78"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-79">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-83"><span class="k">def</span><span class="w"> </span><span class="nf">atomic_swap</span><span class="p">(</span>
+</span><span id="__span-0-84">    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-85">    <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span id="__span-0-86">    <span class="n">expected</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="__span-0-87">    <span class="n">new</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="__span-0-88">    <span class="n">ttl</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-89">    <span class="n">fingerprint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-90"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-0-91"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Replace value when current equals expected.</span>
+</span><span id="__span-0-92">
+</span><span id="__span-0-93"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-94"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-95">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -7997,19 +8029,19 @@ subclasses may override directly.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/storage.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-38"><span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-39"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove every entry under workflow_id.</span>
-</span><span id="__span-0-40">
-</span><span id="__span-0-41"><span class="sd">    Default implementation delegates to ``delete_prefix``. External</span>
-</span><span id="__span-0-42"><span class="sd">    subclasses may override directly.</span>
-</span><span id="__span-0-43"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-44">    <span class="bp">self</span><span class="o">.</span><span class="n">delete_prefix</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">workflow_id</span><span class="si">}</span><span class="s2">-&quot;</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-54"><span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">workflow_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-55"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove every entry under workflow_id.</span>
+</span><span id="__span-0-56">
+</span><span id="__span-0-57"><span class="sd">    Default implementation delegates to ``delete_prefix``. External</span>
+</span><span id="__span-0-58"><span class="sd">    subclasses may override directly.</span>
+</span><span id="__span-0-59"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-60">    <span class="bp">self</span><span class="o">.</span><span class="n">delete_prefix</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">workflow_id</span><span class="si">}</span><span class="s2">-&quot;</span><span class="p">)</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8034,17 +8066,17 @@ subclasses may override directly.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/storage.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-46"><span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span id="__span-0-47"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove key. Returns True when present.</span>
-</span><span id="__span-0-48">
-</span><span id="__span-0-49"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-50"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-51">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-62"><span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span id="__span-0-63"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove key. Returns True when present.</span>
+</span><span id="__span-0-64">
+</span><span id="__span-0-65"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-66"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-67">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8069,17 +8101,17 @@ subclasses may override directly.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/storage.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-53"><span class="k">def</span><span class="w"> </span><span class="nf">delete_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span id="__span-0-54"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove keys starting with prefix. Returns count.</span>
-</span><span id="__span-0-55">
-</span><span id="__span-0-56"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-57"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-58">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-69"><span class="k">def</span><span class="w"> </span><span class="nf">delete_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span id="__span-0-70"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove keys starting with prefix. Returns count.</span>
+</span><span id="__span-0-71">
+</span><span id="__span-0-72"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-73"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-74">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -8168,17 +8200,17 @@ subclasses may override directly.</p>
 
             <details class="quote">
               <summary>Source code in <code>dotflow/abc/storage.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-60"><span class="k">def</span><span class="w"> </span><span class="nf">list_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span id="__span-0-61"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Iterate keys starting with prefix.</span>
-</span><span id="__span-0-62">
-</span><span id="__span-0-63"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
-</span><span id="__span-0-64"><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-65">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-76"><span class="k">def</span><span class="w"> </span><span class="nf">list_keys</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span id="__span-0-77"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Iterate keys starting with prefix.</span>
+</span><span id="__span-0-78">
+</span><span id="__span-0-79"><span class="sd">    Optional in 1.x. Becomes abstract in 2.0.</span>
+</span><span id="__span-0-80"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span id="__span-0-81">    <span class="k">raise</span> <span class="ne">NotImplementedError</span>
 </span></code></pre></div></td></tr></table></div>
             </details>
     </div>
