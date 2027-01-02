@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actionplatform/ci-github/gitflow@461e45c3b50963469e7517d83167bae8e3e00720
+      - uses: actionplatform/ci-github/gitflow@963e113c702b7476692ac380a31d2d3e2a305829
